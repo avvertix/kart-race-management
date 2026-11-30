@@ -9,6 +9,31 @@
                 {{ __('Public page') }}
             </a>
         @endif
+        @php
+            $markdownResults = collect(["## {$award->name} - {$championship->title}", ''])
+                ->merge(
+                    $ranking
+                        ->filter(fn ($entry) => $entry['qualified'] ?? true)
+                        ->take($award->isCategoryAward() ? 3 : 6)
+                        ->values()
+                        ->map(fn ($entry, $index) => ($index + 1).". **{$entry['first_name']} {$entry['last_name']}** ({$entry['bib']}) - ".trans_choice(':value point|:value points', $entry['total_points'], ['value' => $entry['total_points']]))
+                )
+                ->join("\n");
+        @endphp
+        @if($ranking->isNotEmpty())
+            <button type="button"
+                class="inline-flex items-center gap-2"
+                x-data="{ copied: false, markdown: @js($markdownResults) }"
+                x-on:click="navigator.clipboard?.writeText(markdown).then(() => { copied = true; setTimeout(() => copied = false, 2000) })">
+                <x-ri-markdown-line class="size-4 text-zinc-500 shrink-0" />
+                <span x-show="!copied">{{ __('Copy as Markdown') }}</span>
+                <span x-show="copied" x-cloak role="status">{{ __('Copied') }}</span>
+            </button>
+        @endif
+        <a class="inline-flex items-center gap-2" target="_blank" href="{{ route('awards.show', ['award' => $award, 'format' => 'pdf']) }}">
+            <x-ri-printer-line class="size-4 text-zinc-500 shrink-0" />
+            {{ __('Print PDF') }}
+        </a>
         @can('update', $award)
             <form action="{{ route('awards.toggle-publish', $award) }}" method="post">
                 @csrf
@@ -66,7 +91,7 @@
                 <dd class="mt-1 text-sm text-zinc-900">
                     {{ $award->ranking_mode->localizedName() }}
                     @if($award->ranking_mode === \App\Models\AwardRankingMode::BestN)
-                        ({{ $award->best_n }})
+                        ({{ $award->best_n }}@if($award->requiresMinimumRaces()), {{ __('minimum to qualify') }}@endif)
                     @endif
                 </dd>
             </div>
@@ -100,7 +125,12 @@
             </x-slot>
 
             @forelse ($ranking as $index => $entry)
-                <tr>
+                @if(! ($entry['qualified'] ?? true) && ($ranking->get($index - 1)['qualified'] ?? true))
+                    <tr>
+                        <th scope="colgroup" colspan="{{ 3 + $races->count() }}" class="bg-zinc-50 py-2 pl-4 pr-3 text-left text-sm font-semibold text-zinc-900 sm:pl-6">{{ trans_choice('Less than :count race|Less than :count races', $award->best_n, ['count' => $award->best_n]) }}</th>
+                    </tr>
+                @endif
+                <tr @class(['opacity-75' => ! ($entry['qualified'] ?? true)])>
                     <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm text-zinc-500 sm:pl-6">{{ $index + 1 }}</td>
                     <td class="whitespace-nowrap px-3 py-4 text-sm font-medium text-zinc-900">
                         <a href="{{ route('awards.participants.breakdown', ['award' => $award, 'participant' => $entry['uuid']]) }}" class="text-orange-600 hover:text-orange-900">

@@ -9,6 +9,27 @@
                 {{ __('Public page') }}
             </a>
         @endif
+        @php
+            $markdownResults = collect(["## {$award->name} - {$championship->title}", ''])
+                ->merge(
+                    $ranking
+                        ->filter(fn ($entry) => $entry['qualified'] ?? true)
+                        ->take($award->isCategoryAward() ? 3 : 6)
+                        ->values()
+                        ->map(fn ($entry, $index) => ($index + 1).". **{$entry['first_name']} {$entry['last_name']}** ({$entry['bib']}) - ".trans_choice(':value point|:value points', $entry['total_points'], ['value' => $entry['total_points']]))
+                )
+                ->join("\n");
+        @endphp
+        @if($ranking->isNotEmpty())
+            <button type="button"
+                class="inline-flex items-center gap-2"
+                x-data="{ copied: false, markdown: @js($markdownResults) }"
+                x-on:click="navigator.clipboard?.writeText(markdown).then(() => { copied = true; setTimeout(() => copied = false, 2000) })">
+                <x-ri-markdown-line class="size-4 text-zinc-500 shrink-0" />
+                <span x-show="!copied">{{ __('Copy as Markdown') }}</span>
+                <span x-show="copied" x-cloak role="status">{{ __('Copied') }}</span>
+            </button>
+        @endif
         <a class="inline-flex items-center gap-2" target="_blank" href="{{ route('awards.show', ['award' => $award, 'format' => 'pdf']) }}">
             <x-ri-printer-line class="size-4 text-zinc-500 shrink-0" />
             {{ __('Print PDF') }}

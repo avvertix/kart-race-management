@@ -24,6 +24,14 @@ class ChampionshipAwardControllerTest extends TestCase
 {
     use FastRefreshDatabase;
 
+    public static function markdownPodiumSizes(): array
+    {
+        return [
+            'category award copies the first three' => [AwardType::Category, 3],
+            'overall award copies the first six' => [AwardType::Overall, 6],
+        ];
+    }
+
     public function test_listing_awards_requires_login(): void
     {
         $championship = Championship::factory()->create();
@@ -543,6 +551,41 @@ class ChampionshipAwardControllerTest extends TestCase
 
         $response->assertSuccessful();
         $response->assertSee(route('awards.participants.breakdown', ['award' => $award, 'participant' => $participant]));
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('markdownPodiumSizes')]
+    public function test_award_show_page_offers_top_results_as_markdown(AwardType $type, int $expectedEntries): void
+    {
+        $user = User::factory()->racemanager()->create();
+        $championship = Championship::factory()->create();
+        $category = Category::factory()->create(['championship_id' => $championship->getKey()]);
+        $runResult = RunResult::factory()->published()->create([
+            'race_id' => Race::factory()->create(['championship_id' => $championship->getKey()])->getKey(),
+        ]);
+
+        foreach (range(1, 7) as $position) {
+            ParticipantResult::factory()
+                ->forParticipant(Participant::factory()->create(['championship_id' => $championship->getKey(), 'last_name' => "Driver{$position}"]))
+                ->create([
+                    'run_result_id' => $runResult->getKey(),
+                    'category_id' => $category->getKey(),
+                    'points' => 100 - $position,
+                ]);
+        }
+
+        $award = $type === AwardType::Category
+            ? ChampionshipAward::factory()->categoryAward($category)->create(['championship_id' => $championship->getKey()])
+            : ChampionshipAward::factory()->overallAward()->create(['championship_id' => $championship->getKey()]);
+        $award->categories()->sync([$category->getKey()]);
+
+        $response = $this
+            ->actingAs($user)
+            ->get(route('awards.show', $award))
+            ->assertSuccessful()
+            ->assertSee('Copy as Markdown');
+
+        $response->assertSee("{$expectedEntries}. **", false);
+        $response->assertDontSee(($expectedEntries + 1).'. **', false);
     }
 
     public function test_award_show_page_displays_races_participated_for_best_n_mode(): void

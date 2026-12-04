@@ -144,7 +144,7 @@ class EnrollmentTest extends TestCase
         Notification::fake();
 
         $championship = $this->openChampionship();
-        $licenceRequest = LicenceRequest::factory()->verified()->create(['payment_status' => LicenceRequestPaymentStatus::Paid]);
+        $licenceRequest = LicenceRequest::factory()->verified()->create(['payment_status' => LicenceRequestPaymentStatus::Paid, 'validity_year' => $championship->start_at->year]);
 
         $this->actingAs($licenceRequest->user)
             ->post(route('public.championships.enrollment.store', $championship), ['subject' => 'licence_request:'.$licenceRequest->ulid])

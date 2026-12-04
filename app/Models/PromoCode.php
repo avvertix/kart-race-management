@@ -28,6 +28,7 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
  * @property int $championship_id
  * @property EntitlementMode $mode
  * @property int $amount
+ * @property ?string $notes Why the code was issued, seen only by organizers
  * @property PromoCodeStatus $status
  * @property ?CarbonImmutable $claimed_at
  * @property ?int $claimed_by_user_id
@@ -56,6 +57,7 @@ class PromoCode extends Model
         'championship_id',
         'mode',
         'amount',
+        'notes',
         'status',
         'claimed_at',
         'claimed_by_user_id',

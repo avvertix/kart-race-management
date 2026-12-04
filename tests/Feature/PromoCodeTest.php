@@ -118,6 +118,51 @@ class PromoCodeTest extends TestCase
             ->assertDontSee('claimer@example.com');
     }
 
+    public function test_notes_explain_why_codes_were_issued_only_to_organizers(): void
+    {
+        $championship = $this->championship();
+        $organizer = User::factory()->organizer()->create();
+
+        $this->actingAs($organizer)
+            ->post(route('championships.promo-codes.store', $championship), [
+                'mode' => EntitlementMode::Credit->value,
+                'amount' => '1',
+                'count' => '2',
+                'notes' => ' Prize for the 2026 overall award ',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $codes = $championship->promoCodes()->get();
+
+        $this->assertSame(['Prize for the 2026 overall award', 'Prize for the 2026 overall award'], $codes->pluck('notes')->all());
+
+        $this->actingAs($organizer)
+            ->get(route('championships.promo-codes.index', $championship))
+            ->assertSee('Prize for the 2026 overall award');
+
+        $this->get(route('public.promo-codes.show', $codes->first()))
+            ->assertSuccessful()
+            ->assertDontSee('Prize for the 2026 overall award');
+    }
+
+    public function test_the_promo_codes_tab_replaces_the_bonus_tab_when_entitlements_are_enabled(): void
+    {
+        $organizer = User::factory()->organizer()->create();
+        $withEntitlements = $this->championship();
+
+        $this->actingAs($organizer)
+            ->get(route('championships.show', $withEntitlements))
+            ->assertSee(route('championships.promo-codes.index', $withEntitlements))
+            ->assertDontSee(route('championships.bonuses.index', $withEntitlements));
+
+        $withBonuses = Championship::factory()->create();
+
+        $this->actingAs($organizer)
+            ->get(route('championships.show', $withBonuses))
+            ->assertSee(route('championships.bonuses.index', $withBonuses))
+            ->assertDontSee(route('championships.promo-codes.index', $withBonuses));
+    }
+
     public function test_random_codes_avoid_ambiguous_characters(): void
     {
         foreach (range(1, 500) as $attempt) {

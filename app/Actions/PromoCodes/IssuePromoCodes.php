@@ -27,16 +27,20 @@ class IssuePromoCodes
      * are unique across the platform, ignoring case.
      *
      * @param  int  $amount  The number of race fees for credits, the cents for a balance
+     * @param  ?string  $notes  Why the codes are issued, e.g. the award they are a prize of; seen only by organizers
      * @return Collection<int, PromoCode>
      *
      * @throws ValidationException when the custom code is taken
      */
-    public function __invoke(Championship $championship, User $organizer, EntitlementMode $mode, int $amount, int $count = 1, ?string $code = null): Collection
+    public function __invoke(Championship $championship, User $organizer, EntitlementMode $mode, int $amount, int $count = 1, ?string $code = null, ?string $notes = null): Collection
     {
+        $notes = $notes === null ? null : mb_trim($notes);
+
         $attributes = [
             'championship_id' => $championship->getKey(),
             'mode' => $mode,
             'amount' => $amount,
+            'notes' => $notes === '' ? null : $notes,
             'status' => PromoCodeStatus::Unclaimed,
             'created_by' => $organizer->getKey(),
         ];

@@ -62,7 +62,7 @@ class CreditEnrollmentPayment
             $credit = min($locked->paidAmount(), $locked->amount) - $renewalDeduction - $alreadyDiscounted;
 
             $promoCode = $credit > 0
-                ? ($this->issuePromoCodes)($championship, $organizer, EntitlementMode::Balance, $credit)->sole()
+                ? ($this->issuePromoCodes)($championship, $organizer, EntitlementMode::Balance, $credit, notes: self::notes($locked))->sole()
                 : null;
 
             $locked->update([
@@ -72,5 +72,22 @@ class CreditEnrollmentPayment
 
             return $promoCode;
         });
+    }
+
+    /**
+     * Why the promo code was issued, e.g. "Credit of the withdrawn enrollment 7KQ2ZD of Mario Rossi".
+     */
+    private static function notes(Enrollment $enrollment): string
+    {
+        $holder = $enrollment->holder();
+
+        $replace = [
+            'status' => mb_strtolower($enrollment->status->label()),
+            'code' => $enrollment->paymentCode(),
+        ];
+
+        return $holder === null
+            ? __('Credit of the :status enrollment :code', $replace)
+            : __('Credit of the :status enrollment :code of :name', [...$replace, 'name' => "{$holder->first_name} {$holder->last_name}"]);
     }
 }

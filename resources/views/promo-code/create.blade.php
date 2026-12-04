@@ -49,6 +49,13 @@
                         <x-input-error for="code" class="mt-2" />
                     </div>
 
+                    <div>
+                        <x-label for="notes" value="{{ __('Notes (optional)') }}" />
+                        <p class="text-sm text-zinc-600">{{ __('Why the codes are issued, e.g. a prize for last season\'s results. Only organizers see them.') }}</p>
+                        <x-textarea id="notes" name="notes" class="mt-1 block w-full" rows="3" maxlength="1000">{{ old('notes') }}</x-textarea>
+                        <x-input-error for="notes" class="mt-2" />
+                    </div>
+
                     <x-button type="submit">{{ __('Issue promo codes') }}</x-button>
                 </div>
             </div>

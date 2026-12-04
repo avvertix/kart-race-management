@@ -239,6 +239,9 @@ class EnrollmentOptionChangeAndWithdrawalTest extends TestCase
         $this->assertSame(30000, $promoCode->amount);
         $this->assertSame(PromoCodeStatus::Unclaimed, $promoCode->status);
         $this->assertTrue($enrollment->fresh()->creditPromoCode->is($promoCode));
+
+        $holder = $enrollment->holder();
+        $this->assertSame("Credit of the withdrawn enrollment {$enrollment->paymentCode()} of {$holder->first_name} {$holder->last_name}", $promoCode->notes);
     }
 
     public function test_a_licence_renewal_the_enrollment_covered_is_deducted_from_the_credit(): void

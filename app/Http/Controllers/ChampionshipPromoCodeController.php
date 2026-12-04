@@ -63,6 +63,7 @@ class ChampionshipPromoCodeController extends Controller
             'amount' => ['required', 'numeric', 'min:1', 'max:100000', Rule::when($request->input('mode') === EntitlementMode::Credit->value, 'integer')],
             'count' => ['required', 'integer', 'min:1', 'max:200'],
             'code' => ['nullable', 'string', 'min:4', 'max:20', 'regex:/^[A-Za-z0-9-]+$/', 'prohibited_unless:count,1'],
+            'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
         $mode = EntitlementMode::from($validated['mode']);
@@ -74,6 +75,7 @@ class ChampionshipPromoCodeController extends Controller
             $mode->amountFromInput($validated['amount']),
             (int) $validated['count'],
             $validated['code'] ?? null,
+            $validated['notes'] ?? null,
         );
 
         return to_route('championships.promo-codes.index', $championship)

@@ -28,11 +28,10 @@ RUN \
 
 FROM php:8.4.28-fpm-trixie AS php
 
-LABEL maintainer="Alessio <alessio@avsoft.it>" \
-  org.label-schema.name="avvertix/kart-race-management" \
-  org.label-schema.description="Docker image for Kart Race Management. Collect and verify racers before entering the race track." \
-  org.label-schema.schema-version="1.0" \
-  org.label-schema.vcs-url="https://github.com/avvertix/kart-race-management"
+LABEL org.opencontainers.image.authors="Alessio <alessio@avsoft.it>" \
+  org.opencontainers.image.title="avvertix/kart-race-management" \
+  org.opencontainers.image.description="Docker image for Kart Race Management. Collect and verify racers before entering the race track." \
+  org.opencontainers.image.source="https://github.com/avvertix/kart-race-management"
 
 ## Default environment variables
 ENV PHP_MAX_EXECUTION_TIME=120

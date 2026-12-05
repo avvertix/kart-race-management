@@ -100,7 +100,7 @@ class ChampionshipPromoCodeController extends Controller
 
         abort_unless($championship->entitlements_enabled, 404);
 
-        $promoCode->load(['createdBy', 'claimedBy', 'licence', 'creditedEnrollment', 'entitlement.participants.race']);
+        $promoCode->load(['createdBy', 'claimedBy', 'licence', 'creditedEnrollment', 'award.championship', 'entitlement.participants.race']);
 
         return view('promo-code.show', [
             'championship' => $championship,

@@ -41,6 +41,15 @@
                         <dt class="text-sm text-zinc-500">{{ __('Issued by') }}</dt>
                         <dd class="text-zinc-900">{{ $promoCode->createdBy?->name }} &middot; <x-time :value="$promoCode->created_at" /></dd>
                     </div>
+                    @if ($promoCode->award)
+                        <div>
+                            <dt class="text-sm text-zinc-500">{{ __('Prize of the award') }}</dt>
+                            <dd class="text-zinc-900">
+                                <a href="{{ route('awards.prize-codes.create', $promoCode->award) }}" class="text-orange-600 hover:text-orange-900">{{ $promoCode->award->name }}</a>
+                                &middot; {{ $promoCode->award->championship->title }} &middot; {{ __('position :position', ['position' => $promoCode->award_position]) }}
+                            </dd>
+                        </div>
+                    @endif
                     @if ($promoCode->creditedEnrollment)
                         <div>
                             <dt class="text-sm text-zinc-500">{{ __('Credit of the enrollment') }}</dt>

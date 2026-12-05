@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Features\LicencesAndEnrollments;
+use App\Http\Controllers\AwardPrizeCodeController;
 use App\Http\Controllers\BibReservationController;
 use App\Http\Controllers\BibReservationImportController;
 use App\Http\Controllers\BibReservationStatusController;
@@ -283,6 +284,8 @@ Route::middleware([
                 Route::put('championships/{championship}/promo-codes/{promoCode}', [ChampionshipPromoCodeController::class, 'update'])->name('championships.promo-codes.update');
             });
             Route::delete('promo-codes/{promoCode}', [ChampionshipPromoCodeController::class, 'destroy'])->name('promo-codes.destroy');
+            Route::get('awards/{award}/prize-codes', [AwardPrizeCodeController::class, 'create'])->name('awards.prize-codes.create');
+            Route::post('awards/{award}/prize-codes', [AwardPrizeCodeController::class, 'store'])->name('awards.prize-codes.store');
             Route::post('promo-codes/{promoCode}/restore', [ChampionshipPromoCodeController::class, 'restore'])->name('promo-codes.restore');
 
             Route::post('bib-reservations/{bib_reservation}/confirm', [BibReservationStatusController::class, 'confirm'])->name('bib-reservations.confirm');

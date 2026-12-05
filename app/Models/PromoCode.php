@@ -31,6 +31,8 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
  * @property EntitlementMode $mode
  * @property int $amount
  * @property ?string $notes Why the code was issued, seen only by organizers
+ * @property ?int $championship_award_id The award the code is a prize of
+ * @property ?int $award_position The position in the award's ranking the code rewards, from 1
  * @property PromoCodeStatus $status
  * @property ?CarbonImmutable $claimed_at
  * @property ?int $claimed_by_user_id
@@ -42,6 +44,7 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
  * @property-read ?User $claimedBy
  * @property-read ?Licence $licence
  * @property-read ?Enrollment $creditedEnrollment
+ * @property-read ?ChampionshipAward $award
  * @property-read ?Entitlement $entitlement
  */
 class PromoCode extends Model
@@ -64,6 +67,8 @@ class PromoCode extends Model
         'mode',
         'amount',
         'notes',
+        'championship_award_id',
+        'award_position',
         'status',
         'claimed_at',
         'claimed_by_user_id',
@@ -155,6 +160,16 @@ class PromoCode extends Model
     }
 
     /**
+     * The award, usually of a past championship, the code is a prize of.
+     *
+     * @return BelongsTo<ChampionshipAward, $this>
+     */
+    public function award(): BelongsTo
+    {
+        return $this->belongsTo(ChampionshipAward::class, 'championship_award_id');
+    }
+
+    /**
      * The withdrawn or rejected Enrollment whose payment the code was issued for, see CreditEnrollmentPayment.
      *
      * @return HasOne<Enrollment, $this>
@@ -222,6 +237,7 @@ class PromoCode extends Model
             'mode' => EntitlementMode::class,
             'status' => PromoCodeStatus::class,
             'amount' => 'integer',
+            'award_position' => 'integer',
             'claimed_at' => 'datetime',
         ];
     }

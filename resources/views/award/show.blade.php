@@ -34,6 +34,15 @@
             <x-ri-printer-line class="size-4 text-zinc-500 shrink-0" />
             {{ __('Print PDF') }}
         </a>
+        @feature(\App\Features\LicencesAndEnrollments::class)
+            @can('create', \App\Models\PromoCode::class)
+                @if ($ranking->isNotEmpty())
+                    <x-secondary-button-link href="{{ route('awards.prize-codes.create', $award) }}">
+                        {{ __('Prize codes') }}
+                    </x-secondary-button-link>
+                @endif
+            @endcan
+        @endfeature
         @can('update', $award)
             <form action="{{ route('awards.toggle-publish', $award) }}" method="post">
                 @csrf

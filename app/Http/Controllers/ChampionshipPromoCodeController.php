@@ -24,6 +24,7 @@ class ChampionshipPromoCodeController extends Controller
 {
     /**
      * The codes of the championship by creation date: newest first, unless `direction=asc` asks for the oldest first.
+     * `s` searches the code and the notes, e.g. a driver's name or an award.
      */
     public function index(Request $request, Championship $championship): View
     {
@@ -33,10 +34,20 @@ class ChampionshipPromoCodeController extends Controller
 
         $direction = $request->query('direction') === 'asc' ? 'asc' : 'desc';
 
+        $search = mb_trim($request->string('s')->toString()) ?: null;
+
         return view('promo-code.index', [
             'championship' => $championship,
             'direction' => $direction,
+            'search' => $search,
             'promoCodes' => $championship->promoCodes()
+                ->when($search, function ($query, string $search) {
+                    $pattern = '%'.addcslashes($search, '%_\\').'%';
+
+                    $query->where(fn ($query) => $query
+                        ->where('code', 'LIKE', $pattern)
+                        ->orWhere('notes', 'LIKE', $pattern));
+                })
                 ->orderBy('created_at', $direction)
                 ->orderBy('id', $direction)
                 ->paginate(50)

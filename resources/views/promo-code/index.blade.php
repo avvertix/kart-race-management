@@ -11,11 +11,34 @@
     </x-slot>
 
     <div class="space-y-4">
+        <form method="GET" action="{{ route('championships.promo-codes.index', $championship) }}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <x-search-input
+                id="promo_code_search"
+                type="text"
+                placeholder="{{ __('Search by code or notes') }}"
+                name="s"
+                class="w-full md:grow"
+                :value="$search"
+            />
+
+            @if ($direction === 'asc')
+                <input type="hidden" name="direction" value="asc">
+            @endif
+
+            <div class="flex gap-2 sm:gap-3">
+                <x-button type="submit">{{ __('Search') }}</x-button>
+
+                @if ($search)
+                    <x-secondary-button-link href="{{ route('championships.promo-codes.index', ['championship' => $championship, 'direction' => $direction === 'asc' ? 'asc' : null]) }}" variant="ghost">{{ __('Clear search') }}</x-secondary-button-link>
+                @endif
+            </div>
+        </form>
+
         <x-table>
             <x-slot name="head">
                 <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-zinc-900 sm:pl-6">{{ __('Code') }}</th>
                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-zinc-900" aria-sort="{{ $direction === 'asc' ? 'ascending' : 'descending' }}">
-                    <a href="{{ route('championships.promo-codes.index', ['championship' => $championship, 'direction' => $direction === 'asc' ? 'desc' : 'asc']) }}" class="hover:text-orange-700">
+                    <a href="{{ route('championships.promo-codes.index', ['championship' => $championship, 'direction' => $direction === 'asc' ? 'desc' : 'asc', 's' => $search]) }}" class="hover:text-orange-700">
                         {{ __('Created') }} {{ $direction === 'asc' ? '▲' : '▼' }}
                         <span class="sr-only">{{ $direction === 'asc' ? __('Show newest first') : __('Show oldest first') }}</span>
                     </a>
@@ -57,7 +80,13 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="px-3 py-4 text-center">{{ __('No promo codes issued yet.') }}</td>
+                    <td colspan="6" class="px-3 py-4 text-center">
+                        @if ($search)
+                            {{ __('No promo codes match the search.') }}
+                        @else
+                            {{ __('No promo codes issued yet.') }}
+                        @endif
+                    </td>
                 </tr>
             @endforelse
         </x-table>

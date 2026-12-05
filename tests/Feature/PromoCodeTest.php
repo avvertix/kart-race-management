@@ -171,6 +171,38 @@ class PromoCodeTest extends TestCase
             ->assertSeeInOrder([$newest->code, $middle->code, $oldest->code]);
     }
 
+    public function test_the_listing_searches_codes_and_notes(): void
+    {
+        $championship = $this->championship();
+        $organizer = User::factory()->organizer()->create();
+        $byCode = PromoCode::factory()->recycle($championship)->create(['code' => 'SPRING-26', 'notes' => null]);
+        $byNotes = PromoCode::factory()->recycle($championship)->create(['notes' => 'KZ2 - Kartsport 2025, position 1: Alice Smith (10)']);
+        $other = PromoCode::factory()->recycle($championship)->create(['notes' => 'Promotion for 100% new drivers']);
+
+        $this->actingAs($organizer)
+            ->get(route('championships.promo-codes.index', ['championship' => $championship, 's' => 'spring']))
+            ->assertSee($byCode->code)
+            ->assertDontSee($byNotes->code)
+            ->assertDontSee($other->code);
+
+        $this->actingAs($organizer)
+            ->get(route('championships.promo-codes.index', ['championship' => $championship, 's' => 'alice smith', 'direction' => 'asc']))
+            ->assertSee($byNotes->code)
+            ->assertDontSee($byCode->code)
+            ->assertDontSee($other->code)
+            ->assertSee(route('championships.promo-codes.index', ['championship' => $championship, 'direction' => 'desc', 's' => 'alice smith']));
+
+        $this->actingAs($organizer)
+            ->get(route('championships.promo-codes.index', ['championship' => $championship, 's' => '0%']))
+            ->assertSee($other->code)
+            ->assertDontSee($byCode->code)
+            ->assertDontSee($byNotes->code);
+
+        $this->actingAs($organizer)
+            ->get(route('championships.promo-codes.index', ['championship' => $championship, 's' => 'nobody']))
+            ->assertSee(__('No promo codes match the search.'));
+    }
+
     public function test_random_codes_avoid_ambiguous_characters(): void
     {
         foreach (range(1, 500) as $attempt) {

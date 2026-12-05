@@ -11,6 +11,8 @@ Use promo codes for discounts on race fees, e.g. prizes for last season's result
 
 Codes don't expire: each one is usable only in its championship. You can revoke a code that hasn't been claimed yet, after confirming, and restore it later.
 
+The **Promo codes** tab lists the newest codes first. Search it by code or by notes, e.g. a driver's name or an award.
+
 Open a code from the **Promo codes** tab to see its details: why it was issued, who issued it, who claimed it and for which licence, and the race registrations that used it, with the discount each one got. From there you can edit its notes, whatever its status, and find its public link and QR code.
 
 ## Reward the winners of an award

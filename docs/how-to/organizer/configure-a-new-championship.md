@@ -18,8 +18,8 @@ Use this guide when creating a championship that uses enrollment, a specific lic
    - choose **Add an option** for each way to enroll: its title, amount (0 for free), whether it covers the licence renewal or reserves a race number, its race fee discount, and the licence categories it is offered to. A championship needs at least one active option.
 5. **Set up wildcards**, if only some participants score points: turn wildcards on and pick *based on enrollment*.
 6. **Choose how race fees are discounted:**
-   - for promo codes and the race fee discounts of enrollment options, turn Entitlements on, which turns bonuses off;
-   - otherwise leave bonuses as they are.
+   - new championships already use Entitlements, for promo codes and the race fee discounts of enrollment options, with bonuses off;
+   - bonuses are discouraged: switch back to them only if you must, by turning Entitlements off first.
 7. **Add categories, tyres and races** as usual.
 
 ## Check

@@ -46,8 +46,8 @@ Each championship lists the options drivers enroll with, in the order set by the
 | Setting | Meaning | Default |
 |---|---|---|
 | Registration price | Race fee, unless the category sets its own | Platform-wide price |
-| Bonuses enabled | Legacy Bonuses apply to race fees | On |
-| Entitlements enabled (**new**) | Entitlements from promo codes and enrollment options apply to race fees. Requires bonuses to be off | Off |
+| Bonuses enabled | Legacy Bonuses apply to race fees. Discouraged: use Entitlements instead | Off for championships created with early access to licences and enrollments, on otherwise |
+| Entitlements enabled (**new**) | Entitlements from promo codes and enrollment options apply to race fees. Requires bonuses to be off | On for championships created with early access to licences and enrollments, off otherwise |
 | Bonus mode, fixed bonus amount | Legacy Bonus settings | Credit |
 
 Each race can override whether bonuses or Entitlements apply to it. By default a race follows the championship.

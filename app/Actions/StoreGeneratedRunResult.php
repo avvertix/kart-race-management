@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Store a run result calculated from other results, replacing the one generated before
- * for the same race and run type (and keeping it published if it was).
+ * for the same race and run type (and keeping its publication and red flag).
  */
 class StoreGeneratedRunResult
 {
@@ -36,6 +36,7 @@ class StoreGeneratedRunResult
                 'file_name' => null,
                 'is_generated' => true,
                 'published_at' => $previous?->published_at,
+                'red_flag' => $previous->red_flag ?? false,
             ]);
 
             foreach ($rows as $row) {

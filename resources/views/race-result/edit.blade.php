@@ -55,6 +55,15 @@
                         </flux:select>
                         <x-input-error for="run_type" class="mt-2" />
                     </div>
+
+                    <div>
+                        <x-label for="red_flag" class="flex items-center">
+                            <x-checkbox id="red_flag" name="red_flag" value="1" :checked="old('red_flag', $runResult->red_flag)" />
+                            <span class="ms-2 text-sm text-zinc-600">{{ __('Red flag') }}</span>
+                        </x-label>
+                        <p class="text-zinc-500 text-sm mt-1">{{ __('Mark this session as stopped by a red flag. This may affect championship point calculations.') }}</p>
+                        <x-input-error for="red_flag" class="mt-2" />
+                    </div>
                 </div>
 
                 <div class="mb-6">

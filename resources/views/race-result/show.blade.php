@@ -18,7 +18,12 @@
                         <span class="inline-flex items-center rounded-full bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-800">{{ __('Draft') }}</span>
                     @endif
                 </div>
-                <p class="text-sm text-zinc-500">{{ $runResult->run_type->localizedName() }}</p>
+                <p class="text-sm text-zinc-500">
+                    {{ $runResult->run_type->localizedName() }}
+                    @if ($runResult->red_flag)
+                        &middot; {{ __('Red flag') }}
+                    @endif
+                </p>
 
                 @can('update', $race)
                     <div class="flex items-center gap-4 mt-2">

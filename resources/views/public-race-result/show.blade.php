@@ -23,7 +23,12 @@
             <div class="flex flex-col items-start">
                 <a class="text-sm underline text-zinc-600 hover:text-zinc-700" href="{{ route('public.races.results.index', $race) }}">{{ __('← Back to results') }}</a>
                 <h3 class="text-lg font-bold">{{ $runResult->title }}</h3>
-                <p class="text-sm text-zinc-500">{{ $runResult->run_type->localizedName() }}</p>
+                <p class="text-sm text-zinc-500">
+                    {{ $runResult->run_type->localizedName() }}
+                    @if ($runResult->red_flag)
+                        &middot; {{ __('Red flag') }}
+                    @endif
+                </p>
             </div>
 
             <a

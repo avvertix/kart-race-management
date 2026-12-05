@@ -14,9 +14,6 @@
             @if ($race->rain)
                 &middot; {{ __('Wet race') }}
             @endif
-            @if ($race->red_flag)
-                &middot; {{ __('Red flag') }}
-            @endif
         </p>
     </x-slot>
 
@@ -35,6 +32,9 @@
                     <tr>
                         <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium text-zinc-900 sm:pl-6">
                             <a class="text-orange-600 hover:text-orange-900 underline" href="{{ route('public.results.show', $runResult) }}">{{ $runResult->title }}</a>
+                            @if ($runResult->red_flag)
+                                <span class="ml-2 text-zinc-500">{{ __('Red flag') }}</span>
+                            @endif
                         </td>
                         <td class="whitespace-nowrap px-3 py-4 text-sm text-zinc-500">
                             {{ $runResult->participant_results_count }}

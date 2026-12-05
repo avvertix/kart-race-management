@@ -62,7 +62,7 @@ class AssignPointsToRunResult
 
             $points = max(0, $points * (1 + ($modifierPercentage / 100)));
 
-            if ($race->red_flag) {
+            if ($runResult->red_flag) {
                 $points = $points * (1 - ($config->redFlagPercentage / 100));
             }
 

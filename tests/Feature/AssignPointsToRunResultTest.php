@@ -150,9 +150,7 @@ class AssignPointsToRunResultTest extends TestCase
 
     public function test_applies_red_flag_modifier(): void
     {
-        $race = Race::factory()->create([
-            'red_flag' => true,
-        ]);
+        $race = Race::factory()->create();
 
         $pointScheme = ChampionshipPointScheme::factory()->create([
             'championship_id' => $race->championship_id,
@@ -161,6 +159,7 @@ class AssignPointsToRunResultTest extends TestCase
         $runResult = RunResult::factory()->create([
             'race_id' => $race->getKey(),
             'run_type' => RunType::RACE_1,
+            'red_flag' => true,
         ]);
 
         // Need enough participants to avoid small category modifier
@@ -383,7 +382,6 @@ class AssignPointsToRunResultTest extends TestCase
     {
         $race = Race::factory()->create([
             'rain' => true,
-            'red_flag' => true,
         ]);
 
         $baseConfig = ChampionshipPointScheme::factory()->make()->points_config;
@@ -403,6 +401,7 @@ class AssignPointsToRunResultTest extends TestCase
         $runResult = RunResult::factory()->create([
             'race_id' => $race->getKey(),
             'run_type' => RunType::RACE_1,
+            'red_flag' => true,
         ]);
 
         // Only 2 participants in category (below default threshold of 3)
@@ -430,7 +429,6 @@ class AssignPointsToRunResultTest extends TestCase
     {
         $race = Race::factory()->create([
             'rain' => true,
-            'red_flag' => true,
         ]);
 
         $pointScheme = ChampionshipPointScheme::factory()->create([
@@ -440,6 +438,7 @@ class AssignPointsToRunResultTest extends TestCase
         $runResult = RunResult::factory()->create([
             'race_id' => $race->getKey(),
             'run_type' => RunType::RACE_1,
+            'red_flag' => true,
         ]);
 
         // Only 2 participants in category (below default threshold of 3)

@@ -148,6 +148,29 @@ class PromoCodeTest extends TestCase
             ->assertDontSee(route('championships.promo-codes.index', $withBonuses));
     }
 
+    public function test_the_listing_is_sorted_by_creation_date_newest_first_by_default(): void
+    {
+        $championship = $this->championship();
+        $organizer = User::factory()->organizer()->create();
+        $oldest = PromoCode::factory()->recycle($championship)->create(['created_at' => now()->subDays(2)]);
+        $newest = PromoCode::factory()->recycle($championship)->create(['created_at' => now()]);
+        $middle = PromoCode::factory()->recycle($championship)->create(['created_at' => now()->subDay()]);
+
+        $this->actingAs($organizer)
+            ->get(route('championships.promo-codes.index', $championship))
+            ->assertSeeInOrder([$newest->code, $middle->code, $oldest->code])
+            ->assertSee(route('championships.promo-codes.index', ['championship' => $championship, 'direction' => 'asc']));
+
+        $this->actingAs($organizer)
+            ->get(route('championships.promo-codes.index', ['championship' => $championship, 'direction' => 'asc']))
+            ->assertSeeInOrder([$oldest->code, $middle->code, $newest->code])
+            ->assertSee(route('championships.promo-codes.index', ['championship' => $championship, 'direction' => 'desc']));
+
+        $this->actingAs($organizer)
+            ->get(route('championships.promo-codes.index', ['championship' => $championship, 'direction' => 'sideways']))
+            ->assertSeeInOrder([$newest->code, $middle->code, $oldest->code]);
+    }
+
     public function test_random_codes_avoid_ambiguous_characters(): void
     {
         foreach (range(1, 500) as $attempt) {

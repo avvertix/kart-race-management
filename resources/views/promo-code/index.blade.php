@@ -14,6 +14,12 @@
         <x-table>
             <x-slot name="head">
                 <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-zinc-900 sm:pl-6">{{ __('Code') }}</th>
+                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-zinc-900" aria-sort="{{ $direction === 'asc' ? 'ascending' : 'descending' }}">
+                    <a href="{{ route('championships.promo-codes.index', ['championship' => $championship, 'direction' => $direction === 'asc' ? 'desc' : 'asc']) }}" class="hover:text-orange-700">
+                        {{ __('Created') }} {{ $direction === 'asc' ? '▲' : '▼' }}
+                        <span class="sr-only">{{ $direction === 'asc' ? __('Show newest first') : __('Show oldest first') }}</span>
+                    </a>
+                </th>
                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-zinc-900">{{ __('Gives') }}</th>
                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-zinc-900">{{ __('Status') }}</th>
                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-zinc-900">{{ __('Notes') }}</th>
@@ -31,6 +37,7 @@
                             <a href="{{ route('public.promo-codes.show', $item) }}" class="font-mono text-zinc-900 hover:text-orange-700">{{ $item->code }}</a>
                         @endcan
                     </td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-zinc-500"><x-time :value="$item->created_at" /></td>
                     <td class="whitespace-nowrap px-3 py-4 text-sm text-zinc-500">{{ $item->benefit() }}</td>
                     <td class="whitespace-nowrap px-3 py-4 text-sm text-zinc-500">
                         {{ $item->status->label() }}
@@ -50,7 +57,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="5" class="px-3 py-4 text-center">{{ __('No promo codes issued yet.') }}</td>
+                    <td colspan="6" class="px-3 py-4 text-center">{{ __('No promo codes issued yet.') }}</td>
                 </tr>
             @endforelse
         </x-table>

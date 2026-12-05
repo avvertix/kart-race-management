@@ -23,17 +23,24 @@ use Symfony\Component\HttpFoundation\HeaderUtils;
 class ChampionshipPromoCodeController extends Controller
 {
     /**
-     * The codes of the championship, newest first.
+     * The codes of the championship by creation date: newest first, unless `direction=asc` asks for the oldest first.
      */
-    public function index(Championship $championship): View
+    public function index(Request $request, Championship $championship): View
     {
         $this->authorize('viewAny', PromoCode::class);
 
         abort_unless($championship->entitlements_enabled, 404);
 
+        $direction = $request->query('direction') === 'asc' ? 'asc' : 'desc';
+
         return view('promo-code.index', [
             'championship' => $championship,
-            'promoCodes' => $championship->promoCodes()->latest()->latest('id')->paginate(50),
+            'direction' => $direction,
+            'promoCodes' => $championship->promoCodes()
+                ->orderBy('created_at', $direction)
+                ->orderBy('id', $direction)
+                ->paginate(50)
+                ->withQueryString(),
         ]);
     }
 

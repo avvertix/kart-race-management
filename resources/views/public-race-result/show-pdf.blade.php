@@ -50,7 +50,7 @@
 
     <div class="header">
         <p class="championship-title">{{ $championship->title }} &mdash; {{ $race->title }}</p>
-        <p class="run-result-title">{{ $runResult->title }} &middot; {{ $runResult->run_type->localizedName() }}</p>
+        <p class="run-result-title">{{ $runResult->title }} &middot; {{ $runResult->run_type->localizedName() }}@if ($runResult->red_flag) &middot; {{ __('Red flag') }}@endif</p>
     </div>
 
     <table class="table">

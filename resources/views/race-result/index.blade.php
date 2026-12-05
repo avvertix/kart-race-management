@@ -50,13 +50,6 @@
                         {{ __('Wet race') }}
                     </p>
                 @endif
-                
-                @if ($race->red_flag)
-                    <p class="flex items-center gap-2">
-                        <x-ri-flag-2-fill class="size-4 text-zinc-500 shrink-0" />
-                        {{ __('Red flag') }}
-                    </p>
-                @endif
 
                 <p class="space-x-4">
                     <a class="inline-flex items-center gap-2" target="_blank" href="{{ route('championships.awards.index', $race->championship) }}">
@@ -102,6 +95,9 @@
                             @endif
                             @if ($runResult->isPromoted())
                                 <span class="ml-2 inline-flex items-center rounded-full bg-orange-100 px-2 py-0.5 text-xs font-medium text-orange-800">{{ __('Scored as :run', ['run' => $runResult->promoted_to->localizedName()]) }}</span>
+                            @endif
+                            @if ($runResult->red_flag)
+                                <span class="ml-2 inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-800"><x-ri-flag-2-fill class="size-3 shrink-0" />{{ __('Red flag') }}</span>
                             @endif
                         </td>
                         <td class="whitespace-nowrap px-3 py-4 text-sm text-zinc-500">

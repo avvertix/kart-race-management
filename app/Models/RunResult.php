@@ -27,6 +27,7 @@ class RunResult extends Model
         'file_name',
         'published_at',
         'is_generated',
+        'red_flag',
     ];
 
     /**
@@ -140,6 +141,7 @@ class RunResult extends Model
             'promoted_to' => RunType::class,
             'published_at' => 'datetime',
             'is_generated' => 'boolean',
+            'red_flag' => 'boolean',
         ];
     }
 }

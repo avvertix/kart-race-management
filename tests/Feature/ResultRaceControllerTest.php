@@ -509,6 +509,36 @@ class ResultRaceControllerTest extends TestCase
         $this->assertEquals(RunType::QUALIFY, $runResult->run_type);
     }
 
+    public function test_run_result_red_flag_can_be_set_and_unset(): void
+    {
+        $user = User::factory()->admin()->create();
+
+        $runResult = RunResult::factory()->create([
+            'run_type' => RunType::RACE_1,
+        ]);
+
+        $this
+            ->actingAs($user)
+            ->put(route('results.update', $runResult), [
+                'title' => $runResult->title,
+                'run_type' => RunType::RACE_1->value,
+                'red_flag' => '1',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertTrue($runResult->fresh()->red_flag);
+
+        $this
+            ->actingAs($user)
+            ->put(route('results.update', $runResult), [
+                'title' => $runResult->title,
+                'run_type' => RunType::RACE_1->value,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertFalse($runResult->fresh()->red_flag);
+    }
+
     public function test_participant_result_fields_updated(): void
     {
         $user = User::factory()->admin()->create();

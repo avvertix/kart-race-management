@@ -184,6 +184,7 @@ class ResultRaceController extends Controller
         $validated = $this->validate($request, [
             'title' => ['required', 'string', 'max:250'],
             'run_type' => ['required', Rule::enum(RunType::class)],
+            'red_flag' => ['nullable', 'boolean'],
             'participant_results' => ['array'],
             'participant_results.*.id' => [
                 'required',
@@ -202,6 +203,7 @@ class ResultRaceController extends Controller
             'title' => $validated['title'],
             'run_type' => $runType,
             'promoted_to' => $runType->isHeat() ? $result->promoted_to : null,
+            'red_flag' => $request->boolean('red_flag'),
         ]);
 
         $participantIds = collect($validated['participant_results'] ?? [])

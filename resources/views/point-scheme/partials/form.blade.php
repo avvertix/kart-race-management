@@ -65,7 +65,7 @@
 
                 <div class="col-span-6 sm:col-span-4">
                     <x-label for="red_flag_percentage" value="{{ __('Red flag modifier') }}" />
-                    <p class="text-sm text-zinc-500">{{ __('Percentage deducted from points when the race has a red flag. Applied after the rain and small category modifiers.') }}</p>
+                    <p class="text-sm text-zinc-500">{{ __('Percentage deducted from points when the session has a red flag. Applied after the rain and small category modifiers.') }}</p>
                     <div class="mt-1 flex items-center gap-2">
                         <x-input
                             id="red_flag_percentage"

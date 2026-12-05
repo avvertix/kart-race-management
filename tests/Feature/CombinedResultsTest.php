@@ -50,7 +50,7 @@ class CombinedResultsTest extends TestCase
         $this->assertSame(2, $race->results()->where('run_type', RunType::QUALIFY_SERIES->value)->count());
     }
 
-    public function test_combining_again_replaces_the_previous_one_and_keeps_it_published(): void
+    public function test_combining_again_replaces_the_previous_one_and_keeps_it_published_and_red_flagged(): void
     {
         $user = User::factory()->admin()->create();
         $race = Race::factory()->create();
@@ -60,7 +60,7 @@ class CombinedResultsTest extends TestCase
 
         $this->actingAs($user)->post(route('races.results.combine-qualifying', $race));
 
-        $race->results()->where('is_generated', true)->update(['published_at' => now()]);
+        $race->results()->where('is_generated', true)->update(['published_at' => now(), 'red_flag' => true]);
 
         $this->row($series, 2, ['best_lap_time' => '49.000']);
 
@@ -69,6 +69,7 @@ class CombinedResultsTest extends TestCase
         $combined = $race->results()->where('is_generated', true)->sole();
 
         $this->assertTrue($combined->isPublished());
+        $this->assertTrue($combined->red_flag);
         $this->assertSame([2, 1], $combined->participantResults()->orderBy('id')->pluck('bib')->all());
     }
 

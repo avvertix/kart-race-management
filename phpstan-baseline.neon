@@ -4909,12 +4909,6 @@ parameters:
 			path: app/Models/Participant.php
 
 		-
-			message: '#^Method App\\Models\\Participant\:\:race\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Participant.php
-
-		-
 			message: '#^Method App\\Models\\Participant\:\:racingCategory\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1

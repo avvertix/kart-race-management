@@ -5,7 +5,7 @@
     <x-slot name="actions">
         @can('create', \App\Models\PromoCode::class)
             <x-button-link href="{{ route('championships.promo-codes.create', $championship) }}">
-                {{ __('Issue promo codes') }}
+                {{ __('Issue a promo code') }}
             </x-button-link>
         @endcan
     </x-slot>
@@ -25,7 +25,11 @@
             @forelse ($promoCodes as $item)
                 <tr>
                     <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium sm:pl-6">
-                        <a href="{{ route('public.promo-codes.show', $item) }}" class="font-mono text-zinc-900 hover:text-orange-700">{{ $item->code }}</a>
+                        @can('view', $item)
+                            <a href="{{ route('championships.promo-codes.show', [$championship, $item]) }}" class="font-mono text-zinc-900 hover:text-orange-700">{{ $item->code }}</a>
+                        @else
+                            <a href="{{ route('public.promo-codes.show', $item) }}" class="font-mono text-zinc-900 hover:text-orange-700">{{ $item->code }}</a>
+                        @endcan
                     </td>
                     <td class="whitespace-nowrap px-3 py-4 text-sm text-zinc-500">{{ $item->benefit() }}</td>
                     <td class="whitespace-nowrap px-3 py-4 text-sm text-zinc-500">
@@ -36,12 +40,12 @@
                     </td>
                     <td class="px-3 py-4 text-sm text-zinc-500 whitespace-pre-line">{{ $item->notes }}</td>
                     <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                        @can('revoke', $item)
-                            <form method="POST" action="{{ route('promo-codes.revoke', $item) }}">
-                                @csrf
-                                <button type="submit" class="text-orange-600 hover:text-orange-900">{{ __('Revoke') }}<span class="sr-only">, {{ $item->code }}</span></button>
-                            </form>
-                        @endcan
+                        <div class="flex justify-end gap-4">
+                            @can('view', $item)
+                                <a href="{{ route('championships.promo-codes.show', [$championship, $item]) }}" class="text-orange-600 hover:text-orange-900">{{ __('Details') }}<span class="sr-only">, {{ $item->code }}</span></a>
+                            @endcan
+                            @include('promo-code.partials.status-actions', ['promoCode' => $item])
+                        </div>
                     </td>
                 </tr>
             @empty

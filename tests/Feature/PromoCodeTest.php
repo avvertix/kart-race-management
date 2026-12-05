@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Actions\PromoCodes\IssuePromoCodes;
+use App\Actions\PromoCodes\ClaimPromoCode;
+use App\Actions\PromoCodes\IssuePromoCode;
 use App\Enums\EntitlementMode;
 use App\Enums\PromoCodeStatus;
 use App\Features\LicencesAndEnrollments;
@@ -21,39 +22,35 @@ class PromoCodeTest extends TestCase
     use EnablesLicencesAndEnrollments;
     use FastRefreshDatabase;
 
-    public function test_the_organizer_issues_random_codes(): void
+    public function test_the_organizer_issues_a_random_code(): void
     {
         $championship = $this->championship();
         $organizer = User::factory()->organizer()->create();
 
         $this->actingAs($organizer)
             ->get(route('championships.promo-codes.create', $championship))
-            ->assertSuccessful();
+            ->assertSuccessful()
+            ->assertDontSee('name="count"', false);
 
-        $this->actingAs($organizer)
+        $response = $this->actingAs($organizer)
             ->post(route('championships.promo-codes.store', $championship), [
                 'mode' => EntitlementMode::Credit->value,
                 'amount' => '2',
-                'count' => '5',
-            ])
-            ->assertRedirect(route('championships.promo-codes.index', $championship));
+            ]);
 
-        $codes = $championship->promoCodes()->get();
+        $code = $championship->promoCodes()->sole();
 
-        $this->assertCount(5, $codes);
-        $this->assertCount(5, $codes->pluck('code')->unique());
+        $response->assertRedirect(route('championships.promo-codes.show', [$championship, $code]));
 
-        foreach ($codes as $code) {
-            $this->assertMatchesRegularExpression('/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/', $code->code);
-            $this->assertSame(PromoCodeStatus::Unclaimed, $code->status);
-            $this->assertSame(EntitlementMode::Credit, $code->mode);
-            $this->assertSame(2, $code->amount);
-            $this->assertTrue($code->createdBy->is($organizer));
-        }
+        $this->assertMatchesRegularExpression('/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{8}$/', $code->code);
+        $this->assertSame(PromoCodeStatus::Unclaimed, $code->status);
+        $this->assertSame(EntitlementMode::Credit, $code->mode);
+        $this->assertSame(2, $code->amount);
+        $this->assertTrue($code->createdBy->is($organizer));
 
         $this->actingAs($organizer)
             ->get(route('championships.promo-codes.index', $championship))
-            ->assertSee($codes->first()->code)
+            ->assertSee($code->code)
             ->assertSee(PromoCodeStatus::Unclaimed->label());
     }
 
@@ -66,7 +63,6 @@ class PromoCodeTest extends TestCase
             ->post(route('championships.promo-codes.store', $championship), [
                 'mode' => EntitlementMode::Balance->value,
                 'amount' => '50.00',
-                'count' => '1',
                 'code' => 'winter-26',
             ])
             ->assertSessionHasNoErrors();
@@ -81,17 +77,7 @@ class PromoCodeTest extends TestCase
             ->post(route('championships.promo-codes.store', $this->championship()), [
                 'mode' => EntitlementMode::Credit->value,
                 'amount' => '1',
-                'count' => '1',
                 'code' => 'WINTER-26',
-            ])
-            ->assertSessionHasErrors('code');
-
-        $this->actingAs($organizer)
-            ->post(route('championships.promo-codes.store', $championship), [
-                'mode' => EntitlementMode::Credit->value,
-                'amount' => '1',
-                'count' => '3',
-                'code' => 'SPRING-26',
             ])
             ->assertSessionHasErrors('code');
     }
@@ -99,7 +85,7 @@ class PromoCodeTest extends TestCase
     public function test_the_public_page_shows_the_code_without_personal_data(): void
     {
         $championship = $this->championship(['title' => 'Promo championship']);
-        $code = app(IssuePromoCodes::class)($championship, User::factory()->organizer()->create(), EntitlementMode::Credit, 2)->sole();
+        $code = app(IssuePromoCode::class)($championship, User::factory()->organizer()->create(), EntitlementMode::Credit, 2);
 
         $this->get(route('public.promo-codes.show', $code))
             ->assertSuccessful()
@@ -127,20 +113,19 @@ class PromoCodeTest extends TestCase
             ->post(route('championships.promo-codes.store', $championship), [
                 'mode' => EntitlementMode::Credit->value,
                 'amount' => '1',
-                'count' => '2',
                 'notes' => ' Prize for the 2026 overall award ',
             ])
             ->assertSessionHasNoErrors();
 
-        $codes = $championship->promoCodes()->get();
+        $code = $championship->promoCodes()->sole();
 
-        $this->assertSame(['Prize for the 2026 overall award', 'Prize for the 2026 overall award'], $codes->pluck('notes')->all());
+        $this->assertSame('Prize for the 2026 overall award', $code->notes);
 
         $this->actingAs($organizer)
             ->get(route('championships.promo-codes.index', $championship))
             ->assertSee('Prize for the 2026 overall award');
 
-        $this->get(route('public.promo-codes.show', $codes->first()))
+        $this->get(route('public.promo-codes.show', $code))
             ->assertSuccessful()
             ->assertDontSee('Prize for the 2026 overall award');
     }
@@ -176,7 +161,6 @@ class PromoCodeTest extends TestCase
             ->post(route('championships.promo-codes.store', $this->championship()), [
                 'mode' => EntitlementMode::Credit->value,
                 'amount' => '1.5',
-                'count' => '1',
             ])
             ->assertSessionHasErrors('amount');
     }
@@ -189,7 +173,7 @@ class PromoCodeTest extends TestCase
         $claimed = PromoCode::factory()->claimed()->recycle($championship)->create();
 
         $this->actingAs($organizer)
-            ->post(route('promo-codes.revoke', $code))
+            ->delete(route('promo-codes.destroy', $code))
             ->assertRedirect(route('championships.promo-codes.index', $championship));
 
         $this->assertSame(PromoCodeStatus::Revoked, $code->fresh()->status);
@@ -198,7 +182,131 @@ class PromoCodeTest extends TestCase
             ->assertSee(__('This code was revoked and can no longer be claimed.'));
 
         $this->actingAs($organizer)
-            ->post(route('promo-codes.revoke', $claimed))
+            ->delete(route('promo-codes.destroy', $claimed))
+            ->assertForbidden();
+    }
+
+    public function test_a_revoked_code_can_be_restored_after_confirming_the_revoke(): void
+    {
+        $championship = $this->championship();
+        $organizer = User::factory()->organizer()->create();
+        $code = PromoCode::factory()->recycle($championship)->create();
+
+        $this->actingAs($organizer)
+            ->get(route('championships.promo-codes.index', $championship))
+            ->assertSee('return confirm(', false)
+            ->assertDontSee(route('promo-codes.restore', $code));
+
+        $this->actingAs($organizer)
+            ->post(route('promo-codes.restore', $code))
+            ->assertForbidden();
+
+        $this->actingAs($organizer)->delete(route('promo-codes.destroy', $code));
+
+        $this->actingAs($organizer)
+            ->get(route('championships.promo-codes.index', $championship))
+            ->assertSee(route('promo-codes.restore', $code));
+
+        $this->actingAs($organizer)
+            ->post(route('promo-codes.restore', $code))
+            ->assertRedirect(route('championships.promo-codes.index', $championship));
+
+        $this->assertSame(PromoCodeStatus::Unclaimed, $code->fresh()->status);
+
+        $this->actingAs(User::factory()->create())
+            ->delete(route('promo-codes.destroy', $code))
+            ->assertForbidden();
+    }
+
+    public function test_the_organizer_page_shows_who_claimed_the_code_and_why_it_was_issued(): void
+    {
+        $championship = $this->championship();
+        $organizer = User::factory()->organizer()->create(['name' => 'Issuing Organizer']);
+        $claimer = User::factory()->create(['name' => 'Claiming Person']);
+        $code = PromoCode::factory()->recycle($championship)->create(['notes' => 'Overall award, 1st place', 'created_by' => $organizer->getKey()]);
+
+        app(ClaimPromoCode::class)($code, hash('sha512', 'L12345'), user: $claimer);
+
+        $this->actingAs($organizer)
+            ->get(route('championships.promo-codes.show', [$championship, $code]))
+            ->assertSuccessful()
+            ->assertSee($code->code)
+            ->assertSee('Overall award, 1st place')
+            ->assertSee('Issuing Organizer')
+            ->assertSee('Claiming Person')
+            ->assertSee(route('public.promo-codes.show', $code))
+            ->assertSee('<svg', false);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('championships.promo-codes.show', [$championship, $code]))
+            ->assertForbidden();
+
+        $this->actingAs($organizer)
+            ->get(route('championships.promo-codes.show', [$this->championship(), $code]))
+            ->assertNotFound();
+    }
+
+    public function test_the_organizer_downloads_the_qr_code_as_png_and_svg(): void
+    {
+        $championship = $this->championship();
+        $organizer = User::factory()->organizer()->create();
+        $code = PromoCode::factory()->recycle($championship)->create(['code' => 'PRIZE-26']);
+
+        $this->actingAs($organizer)
+            ->get(route('championships.promo-codes.show', [$championship, $code]))
+            ->assertSee(route('championships.promo-codes.qr-code', [$championship, $code, 'png']))
+            ->assertSee(route('championships.promo-codes.qr-code', [$championship, $code, 'svg']));
+
+        $png = $this->actingAs($organizer)
+            ->get(route('championships.promo-codes.qr-code', [$championship, $code, 'png']))
+            ->assertSuccessful()
+            ->assertHeader('Content-Type', 'image/png')
+            ->assertDownload('promo-code-PRIZE-26.png');
+
+        $this->assertStringStartsWith("\x89PNG", $png->getContent());
+
+        $svg = $this->actingAs($organizer)
+            ->get(route('championships.promo-codes.qr-code', [$championship, $code, 'svg']))
+            ->assertSuccessful()
+            ->assertHeader('Content-Type', 'image/svg+xml')
+            ->assertDownload('promo-code-PRIZE-26.svg');
+
+        $this->assertStringContainsString('<svg', $svg->getContent());
+
+        $this->actingAs($organizer)
+            ->get("/championships/{$championship->uuid}/promo-codes/{$code->ulid}/qr-code.gif")
+            ->assertNotFound();
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('championships.promo-codes.qr-code', [$championship, $code, 'png']))
+            ->assertForbidden();
+    }
+
+    public function test_the_organizer_edits_the_notes_of_a_code(): void
+    {
+        $championship = $this->championship();
+        $organizer = User::factory()->organizer()->create();
+        $code = PromoCode::factory()->claimed()->recycle($championship)->create(['notes' => 'Old reason']);
+
+        $this->actingAs($organizer)
+            ->get(route('championships.promo-codes.edit', [$championship, $code]))
+            ->assertSuccessful()
+            ->assertSee('Old reason');
+
+        $this->actingAs($organizer)
+            ->put(route('championships.promo-codes.update', [$championship, $code]), ['notes' => 'Day award, race 3'])
+            ->assertRedirect(route('championships.promo-codes.show', [$championship, $code]));
+
+        $this->assertSame('Day award, race 3', $code->fresh()->notes);
+
+        $this->actingAs($organizer)
+            ->put(route('championships.promo-codes.update', [$championship, $code]), ['notes' => ''])
+            ->assertSessionHasNoErrors();
+
+        $this->assertNull($code->fresh()->notes);
+
+        $this->actingAs(User::factory()->create())
+            ->put(route('championships.promo-codes.update', [$championship, $code]), ['notes' => 'Hijacked'])
             ->assertForbidden();
     }
 

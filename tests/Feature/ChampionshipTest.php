@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Features\LicencesAndEnrollments;
 use App\Models\Championship;
 use App\Models\Race;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
+use Laravel\Pennant\Feature;
 use Plannr\Laravel\FastRefreshDatabase\Traits\FastRefreshDatabase;
 use Tests\TestCase;
 
@@ -67,6 +69,37 @@ class ChampionshipTest extends TestCase
         $this->assertEquals(Carbon::parse('2023-03-12'), $champ->start_at);
         $this->assertEquals(Carbon::parse('2023-12-02'), $champ->end_at);
         $this->assertNull($champ->registration_price);
+    }
+
+    public function test_new_championships_use_promo_codes_instead_of_bonuses(): void
+    {
+        $organizer = User::factory()->organizer()->create();
+
+        $this->travelTo(Carbon::parse('2023-03-05'));
+
+        $this->actingAs($organizer)
+            ->post(route('championships.store'), ['start' => '2023-03-12', 'end' => null, 'title' => 'Without early access', 'description' => null])
+            ->assertSessionHasNoErrors();
+
+        Feature::define(LicencesAndEnrollments::class, fn () => true);
+
+        $this->actingAs($organizer)
+            ->post(route('championships.store'), ['start' => '2023-03-12', 'end' => null, 'title' => 'With early access', 'description' => null])
+            ->assertSessionHasNoErrors();
+
+        $withoutEarlyAccess = Championship::query()->where('title', 'Without early access')->sole();
+        $this->assertFalse($withoutEarlyAccess->entitlements_enabled);
+        $this->assertNull($withoutEarlyAccess->bonus_enabled);
+
+        $withEarlyAccess = Championship::query()->where('title', 'With early access')->sole();
+        $this->assertTrue($withEarlyAccess->entitlements_enabled);
+        $this->assertFalse($withEarlyAccess->bonus_enabled);
+
+        $this->actingAs($organizer)
+            ->get(route('championships.edit', $withEarlyAccess))
+            ->assertSuccessful()
+            ->assertSee(route('championships.show', $withEarlyAccess))
+            ->assertSee(__('Bonuses are discouraged'));
     }
 
     public function test_new_championship_title_can_be_generated()

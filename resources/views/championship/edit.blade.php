@@ -1,15 +1,15 @@
-<x-app-layout>
+<x-championship-page-layout :$championship>
     <x-slot name="title">
         {{ $championship->title }} - {{ __('Edit championship') }}
     </x-slot>
-    <x-slot name="header">
-        <h2 class="font-semibold text-xl text-zinc-800 leading-tight">
-            {{ __('Edit :championship', ['championship' => $championship->title]) }}
-        </h2>
+    <x-slot name="actions">
+        <x-button-link href="{{ route('championships.show', $championship) }}">
+            {{ __('Back to championship') }}
+        </x-button-link>
     </x-slot>
 
-    <div class="py-12">
-        <div class="px-4 sm:px-6 lg:px-8">
+    <div class="py-6">
+        <div>
 
         <x-validation-errors class="mb-4" />
 
@@ -137,6 +137,34 @@
         
         <x-section-border />
 
+        @feature(\App\Features\LicencesAndEnrollments::class)
+            <div class="md:grid md:grid-cols-3 md:gap-6">
+                <x-section-title>
+                    <x-slot name="title">{{ __('Promo codes and enrollment discounts') }}</x-slot>
+                    <x-slot name="description">
+                        {{ __('Let promo codes and the race fee discounts of enrollment options reduce the race fees. A championship uses either these or bonuses: disable bonuses first. Each race can opt out.') }}
+                    </x-slot>
+                </x-section-title>
+
+                <div class="mt-5 md:mt-0 md:col-span-2">
+                    <form method="POST" action="{{ route('championships.entitlement-settings.update', $championship) }}" class="px-4 py-5 space-y-4">
+                        @csrf
+                        @method('PUT')
+
+                        <label class="flex items-start gap-3">
+                            <x-checkbox name="entitlements_enabled" value="1" :checked="old('entitlements_enabled', $championship->entitlements_enabled)" />
+                            <span class="text-sm font-medium text-zinc-900">{{ __('Promo codes and enrollment discounts reduce race fees') }}</span>
+                        </label>
+                        <x-input-error for="entitlements_enabled" class="mt-2" />
+
+                        <x-button type="submit">{{ __('Save') }}</x-button>
+                    </form>
+                </div>
+            </div>
+
+            <x-section-border />
+        @endfeature
+
         <div class="md:grid md:grid-cols-3 md:gap-6">
             <x-section-title>
                 <x-slot name="title">{{ __('Bonus') }}</x-slot>
@@ -146,6 +174,10 @@
             </x-section-title>
 
             <div class="mt-5 md:mt-0 md:col-span-2">
+                @feature(\App\Features\LicencesAndEnrollments::class)
+                    <flux:callout variant="warning" icon="exclamation-triangle" class="mb-4" :heading="__('Bonuses are discouraged')" :text="__('Bonuses are the legacy way to discount race fees and are kept only for existing championships. Use promo codes instead: they are claimed for one licence, so they don\'t depend on how the licence number or fiscal code is typed.')" />
+                @endfeature
+
                 <form method="POST" action="{{ route('championships.bonus-settings.update', $championship) }}">
                     @csrf
                     @method('PUT')
@@ -216,34 +248,6 @@
         <livewire:wildcard-settings :championship="$championship" />
 
         <x-section-border />
-
-        @feature(\App\Features\LicencesAndEnrollments::class)
-            <div class="md:grid md:grid-cols-3 md:gap-6">
-                <x-section-title>
-                    <x-slot name="title">{{ __('Promo codes and enrollment discounts') }}</x-slot>
-                    <x-slot name="description">
-                        {{ __('Let promo codes and the race fee discounts of enrollment options reduce the race fees. A championship uses either these or bonuses: disable bonuses first. Each race can opt out.') }}
-                    </x-slot>
-                </x-section-title>
-
-                <div class="mt-5 md:mt-0 md:col-span-2">
-                    <form method="POST" action="{{ route('championships.entitlement-settings.update', $championship) }}" class="px-4 py-5 space-y-4">
-                        @csrf
-                        @method('PUT')
-
-                        <label class="flex items-start gap-3">
-                            <x-checkbox name="entitlements_enabled" value="1" :checked="old('entitlements_enabled', $championship->entitlements_enabled)" />
-                            <span class="text-sm font-medium text-zinc-900">{{ __('Promo codes and enrollment discounts reduce race fees') }}</span>
-                        </label>
-                        <x-input-error for="entitlements_enabled" class="mt-2" />
-
-                        <x-button type="submit">{{ __('Save') }}</x-button>
-                    </form>
-                </div>
-            </div>
-
-            <x-section-border />
-        @endfeature
 
         <div class="md:grid md:grid-cols-3 md:gap-6">
             <x-section-title>
@@ -328,4 +332,4 @@
 
         </div>
     </div>
-</x-app-layout>
+</x-championship-page-layout>

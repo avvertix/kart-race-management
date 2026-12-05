@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Features\LicencesAndEnrollments;
+use App\Http\Controllers\AwardPrizeCodeController;
 use App\Http\Controllers\BibReservationController;
 use App\Http\Controllers\BibReservationImportController;
 use App\Http\Controllers\BibReservationStatusController;
@@ -276,7 +277,16 @@ Route::middleware([
             Route::get('championships/{championship}/promo-codes', [ChampionshipPromoCodeController::class, 'index'])->name('championships.promo-codes.index');
             Route::get('championships/{championship}/promo-codes/create', [ChampionshipPromoCodeController::class, 'create'])->name('championships.promo-codes.create');
             Route::post('championships/{championship}/promo-codes', [ChampionshipPromoCodeController::class, 'store'])->name('championships.promo-codes.store');
-            Route::post('promo-codes/{promoCode}/revoke', [ChampionshipPromoCodeController::class, 'revoke'])->name('promo-codes.revoke');
+            Route::scopeBindings()->group(function () {
+                Route::get('championships/{championship}/promo-codes/{promoCode}', [ChampionshipPromoCodeController::class, 'show'])->name('championships.promo-codes.show');
+                Route::get('championships/{championship}/promo-codes/{promoCode}/qr-code.{format}', [ChampionshipPromoCodeController::class, 'qrCode'])->whereIn('format', ['svg', 'png'])->name('championships.promo-codes.qr-code');
+                Route::get('championships/{championship}/promo-codes/{promoCode}/edit', [ChampionshipPromoCodeController::class, 'edit'])->name('championships.promo-codes.edit');
+                Route::put('championships/{championship}/promo-codes/{promoCode}', [ChampionshipPromoCodeController::class, 'update'])->name('championships.promo-codes.update');
+            });
+            Route::delete('promo-codes/{promoCode}', [ChampionshipPromoCodeController::class, 'destroy'])->name('promo-codes.destroy');
+            Route::get('awards/{award}/prize-codes', [AwardPrizeCodeController::class, 'create'])->name('awards.prize-codes.create');
+            Route::post('awards/{award}/prize-codes', [AwardPrizeCodeController::class, 'store'])->name('awards.prize-codes.store');
+            Route::post('promo-codes/{promoCode}/restore', [ChampionshipPromoCodeController::class, 'restore'])->name('promo-codes.restore');
 
             Route::post('bib-reservations/{bib_reservation}/confirm', [BibReservationStatusController::class, 'confirm'])->name('bib-reservations.confirm');
             Route::post('bib-reservations/{bib_reservation}/release', [BibReservationStatusController::class, 'release'])->name('bib-reservations.release');

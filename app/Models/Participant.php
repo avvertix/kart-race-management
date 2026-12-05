@@ -130,8 +130,10 @@ class Participant extends Model implements HasLocalePreference
 
     /**
      * Get the race
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<Race, $this>
      */
-    public function race()
+    public function race(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Race::class);
     }

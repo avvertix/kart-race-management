@@ -1,6 +1,6 @@
 <x-championship-page-layout :$championship>
     <x-slot name="title">
-        {{ __('Issue promo codes') }} - {{ $championship->title }}
+        {{ __('Issue a promo code') }} - {{ $championship->title }}
     </x-slot>
 
     <x-validation-errors class="mb-4" />
@@ -10,9 +10,9 @@
 
         <div class="md:grid md:grid-cols-3 md:gap-6">
             <x-section-title>
-                <x-slot name="title">{{ __('Issue promo codes') }}</x-slot>
+                <x-slot name="title">{{ __('Issue a promo code') }}</x-slot>
                 <x-slot name="description">
-                    {{ __('Codes work only in this championship and don\'t expire. Send each code\'s link to its winner or customer.') }}
+                    {{ __('The code works only in this championship and doesn\'t expire. Send its link to the winner or customer.') }}
                 </x-slot>
             </x-section-title>
 
@@ -37,19 +37,20 @@
                     </div>
 
                     <div>
-                        <x-label for="count" value="{{ __('How many codes') }}" />
-                        <x-input id="count" type="number" min="1" max="200" name="count" class="mt-1 block w-40" :value="old('count', 1)" required />
-                        <x-input-error for="count" class="mt-2" />
-                    </div>
-
-                    <div>
                         <x-label for="code" value="{{ __('Custom code (optional)') }}" />
-                        <p class="text-sm text-zinc-600">{{ __('Only when issuing a single code. Letters, digits and dashes; leave empty for a random code.') }}</p>
+                        <p class="text-sm text-zinc-600">{{ __('Letters, digits and dashes; leave empty for a random code.') }}</p>
                         <x-input id="code" type="text" name="code" class="mt-1 block w-60 font-mono uppercase" :value="old('code')" maxlength="20" />
                         <x-input-error for="code" class="mt-2" />
                     </div>
 
-                    <x-button type="submit">{{ __('Issue promo codes') }}</x-button>
+                    <div>
+                        <x-label for="notes" value="{{ __('Notes (optional)') }}" />
+                        <p class="text-sm text-zinc-600">{{ __('Why the code is issued, e.g. a prize for last season\'s results. Only organizers see them.') }}</p>
+                        <x-textarea id="notes" name="notes" class="mt-1 block w-full" rows="3" maxlength="1000">{{ old('notes') }}</x-textarea>
+                        <x-input-error for="notes" class="mt-2" />
+                    </div>
+
+                    <x-button type="submit">{{ __('Issue a promo code') }}</x-button>
                 </div>
             </div>
         </div>

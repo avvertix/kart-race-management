@@ -74,8 +74,8 @@ Pending reservations don't expire. Reservations created by the organizer may hav
 
 | Status | Meaning |
 |---|---|
-| Unclaimed | Issued, not yet claimed. Anyone with the code can claim it. The organizer can revoke it |
-| Revoked | Withdrawn by the organizer before being claimed |
+| Unclaimed | Issued, not yet claimed, or restored after being revoked. Anyone with the code can claim it. The organizer can revoke it |
+| Revoked | Withdrawn by the organizer before being claimed. The organizer can restore it, making it unclaimed again |
 | Claimed | Claimed for one Licence valid in the championship's year, or for a licence number typed in a race registration; has become an Entitlement |
 
 A licence number claim moves to a Licence with that number once the Licence is emitted or verified. The championship's year is the year it starts.

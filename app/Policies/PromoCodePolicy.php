@@ -19,6 +19,22 @@ class PromoCodePolicy
     }
 
     /**
+     * Determine whether the user can see the organizer's page of the code, with who claimed it and where it was used.
+     */
+    public function view(User $user, PromoCode $promoCode): bool
+    {
+        return $user->hasPermission('promo-code:view');
+    }
+
+    /**
+     * Determine whether the user can change the notes of the code.
+     */
+    public function update(User $user, PromoCode $promoCode): bool
+    {
+        return $user->hasPermission('promo-code:update');
+    }
+
+    /**
      * Determine whether the user can issue promo codes.
      */
     public function create(User $user): bool
@@ -29,8 +45,16 @@ class PromoCodePolicy
     /**
      * Determine whether the user can revoke the code: only while unclaimed.
      */
-    public function revoke(User $user, PromoCode $promoCode): bool
+    public function delete(User $user, PromoCode $promoCode): bool
     {
         return $user->hasPermission('promo-code:update') && $promoCode->status === PromoCodeStatus::Unclaimed;
+    }
+
+    /**
+     * Determine whether the user can restore a revoked code, so it can be claimed again.
+     */
+    public function restore(User $user, PromoCode $promoCode): bool
+    {
+        return $user->hasPermission('promo-code:update') && $promoCode->status === PromoCodeStatus::Revoked;
     }
 }

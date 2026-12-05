@@ -5,17 +5,47 @@
     <x-slot name="actions">
         @can('create', \App\Models\PromoCode::class)
             <x-button-link href="{{ route('championships.promo-codes.create', $championship) }}">
-                {{ __('Issue promo codes') }}
+                {{ __('Issue a promo code') }}
             </x-button-link>
         @endcan
     </x-slot>
 
     <div class="space-y-4">
+        <form method="GET" action="{{ route('championships.promo-codes.index', $championship) }}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+            <x-search-input
+                id="promo_code_search"
+                type="text"
+                placeholder="{{ __('Search by code or notes') }}"
+                name="s"
+                class="w-full md:grow"
+                :value="$search"
+            />
+
+            @if ($direction === 'asc')
+                <input type="hidden" name="direction" value="asc">
+            @endif
+
+            <div class="flex gap-2 sm:gap-3">
+                <x-button type="submit">{{ __('Search') }}</x-button>
+
+                @if ($search)
+                    <x-secondary-button-link href="{{ route('championships.promo-codes.index', ['championship' => $championship, 'direction' => $direction === 'asc' ? 'asc' : null]) }}" variant="ghost">{{ __('Clear search') }}</x-secondary-button-link>
+                @endif
+            </div>
+        </form>
+
         <x-table>
             <x-slot name="head">
                 <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-zinc-900 sm:pl-6">{{ __('Code') }}</th>
+                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-zinc-900" aria-sort="{{ $direction === 'asc' ? 'ascending' : 'descending' }}">
+                    <a href="{{ route('championships.promo-codes.index', ['championship' => $championship, 'direction' => $direction === 'asc' ? 'desc' : 'asc', 's' => $search]) }}" class="hover:text-orange-700">
+                        {{ __('Created') }} {{ $direction === 'asc' ? '▲' : '▼' }}
+                        <span class="sr-only">{{ $direction === 'asc' ? __('Show newest first') : __('Show oldest first') }}</span>
+                    </a>
+                </th>
                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-zinc-900">{{ __('Gives') }}</th>
                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-zinc-900">{{ __('Status') }}</th>
+                <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-zinc-900">{{ __('Notes') }}</th>
                 <th scope="col" class="relative py-3.5 pl-3 pr-4 sm:pr-6">
                     <span class="sr-only">{{ __('Actions') }}</span>
                 </th>
@@ -24,8 +54,13 @@
             @forelse ($promoCodes as $item)
                 <tr>
                     <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium sm:pl-6">
-                        <a href="{{ route('public.promo-codes.show', $item) }}" class="font-mono text-zinc-900 hover:text-orange-700">{{ $item->code }}</a>
+                        @can('view', $item)
+                            <a href="{{ route('championships.promo-codes.show', [$championship, $item]) }}" class="font-mono text-zinc-900 hover:text-orange-700">{{ $item->code }}</a>
+                        @else
+                            <a href="{{ route('public.promo-codes.show', $item) }}" class="font-mono text-zinc-900 hover:text-orange-700">{{ $item->code }}</a>
+                        @endcan
                     </td>
+                    <td class="whitespace-nowrap px-3 py-4 text-sm text-zinc-500"><x-time :value="$item->created_at" /></td>
                     <td class="whitespace-nowrap px-3 py-4 text-sm text-zinc-500">{{ $item->benefit() }}</td>
                     <td class="whitespace-nowrap px-3 py-4 text-sm text-zinc-500">
                         {{ $item->status->label() }}
@@ -33,18 +68,25 @@
                             &middot; <x-time :value="$item->claimed_at" />
                         @endif
                     </td>
+                    <td class="px-3 py-4 text-sm text-zinc-500 whitespace-pre-line">{{ $item->notes }}</td>
                     <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
-                        @can('revoke', $item)
-                            <form method="POST" action="{{ route('promo-codes.revoke', $item) }}">
-                                @csrf
-                                <button type="submit" class="text-orange-600 hover:text-orange-900">{{ __('Revoke') }}<span class="sr-only">, {{ $item->code }}</span></button>
-                            </form>
-                        @endcan
+                        <div class="flex justify-end gap-4">
+                            @can('view', $item)
+                                <a href="{{ route('championships.promo-codes.show', [$championship, $item]) }}" class="text-orange-600 hover:text-orange-900">{{ __('Details') }}<span class="sr-only">, {{ $item->code }}</span></a>
+                            @endcan
+                            @include('promo-code.partials.status-actions', ['promoCode' => $item])
+                        </div>
                     </td>
                 </tr>
             @empty
                 <tr>
-                    <td colspan="4" class="px-3 py-4 text-center">{{ __('No promo codes issued yet.') }}</td>
+                    <td colspan="6" class="px-3 py-4 text-center">
+                        @if ($search)
+                            {{ __('No promo codes match the search.') }}
+                        @else
+                            {{ __('No promo codes issued yet.') }}
+                        @endif
+                    </td>
                 </tr>
             @endforelse
         </x-table>

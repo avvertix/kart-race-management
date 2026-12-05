@@ -6,12 +6,14 @@ namespace App\Http\Controllers;
 
 use App\Data\LicenceSettingsData;
 use App\Enums\LicenceProvider;
+use App\Features\LicencesAndEnrollments;
 use App\Models\Championship;
 use App\Support\LicenceCatalogue;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Laravel\Pennant\Feature;
 
 class ChampionshipController extends Controller
 {
@@ -67,11 +69,16 @@ class ChampionshipController extends Controller
         $start_date = Carbon::parse($validated['start']);
         $end_date = $validated['end'] ? Carbon::parse($validated['end']) : null;
 
+        $usesPromoCodes = Feature::active(LicencesAndEnrollments::class);
+
         $championship = new Championship([
             'title' => $validated['title'] ?? __(':year Championship', ['year' => $start_date->year]),
             'description' => $validated['description'],
             'start_at' => $start_date,
             'end_at' => $end_date,
+            // New championships discount race fees with promo codes instead of the legacy bonuses, see docs/adr/0003-entitlements-separate-from-bonuses.md
+            'bonus_enabled' => $usesPromoCodes ? false : null,
+            'entitlements_enabled' => $usesPromoCodes,
         ]);
 
         $championship->licences = new LicenceSettingsData(provider: $request->enum('licence_provider', LicenceProvider::class));

@@ -96,7 +96,7 @@ class RaceParticipantTest extends TestCase
 
         $response = $this
             ->actingAs($user)
-            ->get(route('races.participants.create', ['race' => $race, 'from' => $existingParticipant->uuid]));
+            ->get(route('races.participants.create', ['race' => $race, 'from' => (string) $existingParticipant->uuid]));
 
         $response->assertOk();
 
@@ -108,8 +108,31 @@ class RaceParticipantTest extends TestCase
 
     }
 
+    public function test_template_participant_included_when_from_previous_championship(): void
+    {
+        $user = User::factory()->racemanager()->create();
+
+        $race = Race::factory()->create();
+
+        $previousChampionship = Championship::factory()->create([
+            'start_at' => $race->championship->start_at->subYear(),
+            'end_at' => $race->championship->start_at->subMonth(),
+        ]);
+
+        $existingParticipant = Participant::factory()->for($previousChampionship)->create();
+
+        $this
+            ->actingAs($user)
+            ->get(route('races.participants.create', ['race' => $race, 'from' => (string) $existingParticipant->uuid]))
+            ->assertOk()
+            ->assertViewHas('participant', $existingParticipant)
+            ->assertSee($existingParticipant->driver['licence_number']);
+    }
+
     public function test_participant_can_be_registered()
     {
+        config(['races.registration.form' => 'complete']);
+
         Notification::fake();
 
         $user = User::factory()->racemanager()->create();
@@ -215,6 +238,8 @@ class RaceParticipantTest extends TestCase
 
     public function test_participant_without_competitor_can_be_registered()
     {
+        config(['races.registration.form' => 'complete']);
+
         $user = User::factory()->racemanager()->create();
 
         $race = Race::factory()->create();

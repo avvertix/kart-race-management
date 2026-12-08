@@ -12,6 +12,7 @@ use App\Data\PaymentSettingsData;
 use App\Data\RegistrationSettingsData;
 use App\Data\WildcardSettingsData;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -30,6 +31,11 @@ class Championship extends Model
 {
     use HasFactory;
     use HasUlids;
+
+    /**
+     * How long after closing a championship still counts as previous to a new one: participants' data gets outdated.
+     */
+    private const PREVIOUS_CHAMPIONSHIP_MONTHS = 6;
 
     /**
      * The attributes that are mass assignable.
@@ -89,6 +95,19 @@ class Championship extends Model
     public function getRouteKeyName()
     {
         return 'uuid';
+    }
+
+    /**
+     * The championships that started before this one and closed at most a few months before its start, or overlap
+     * with it. Championships without an end date are excluded, as their age is unknown.
+     *
+     * @return Builder<self>
+     */
+    public function previousChampionships(): Builder
+    {
+        return self::query()
+            ->where('start_at', '<', $this->start_at)
+            ->where('end_at', '>=', $this->start_at->subMonths(self::PREVIOUS_CHAMPIONSHIP_MONTHS));
     }
 
     /**

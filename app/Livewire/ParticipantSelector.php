@@ -5,10 +5,13 @@ declare(strict_types=1);
 namespace App\Livewire;
 
 use App\Models\Participant;
+use Illuminate\Database\Eloquent\Collection;
 use Livewire\Component;
 
 class ParticipantSelector extends Component
 {
+    private const PREVIOUS_CHAMPIONSHIPS_LIMIT = 50;
+
     /**
      * @var \Illuminate\Support\Collection
      */
@@ -31,16 +34,42 @@ class ParticipantSelector extends Component
     {
         $this->participants = ! $this->search ? null : Participant::whereChampionshipId($this->race->championship_id)
             ->where('race_id', '!=', $this->race->getKey())
-            ->where(function ($query) {
-                $query->where('bib', e($this->search))
-                    ->orWhere('first_name', 'LIKE', e($this->search).'%')
-                    ->orWhere('last_name', 'LIKE', e($this->search).'%')
-                    ->orWhere('driver_licence', hash('sha512', $this->search))
-                    ->orWhere('competitor_licence', hash('sha512', $this->search));
-            })
+            ->search($this->search)
             ->orderBy('bib', 'asc')
             ->get();
 
-        return view('livewire.participant-selector');
+        $showingPreviousChampionships = false;
+
+        if ($this->participants?->isEmpty()) {
+            $this->participants = $this->searchPreviousChampionships();
+            $showingPreviousChampionships = $this->participants->isNotEmpty();
+        }
+
+        return view('livewire.participant-selector', [
+            'showingPreviousChampionships' => $showingPreviousChampionships,
+        ]);
+    }
+
+    /**
+     * The latest matching participation of each driver in the previous championships, without the drivers already
+     * registered to the race.
+     *
+     * @return Collection<int, Participant>
+     */
+    private function searchPreviousChampionships(): Collection
+    {
+        $latestParticipations = Participant::query()
+            ->whereIn('championship_id', $this->race->championship->previousChampionships()->select('id'))
+            ->whereNotIn('driver_licence', Participant::query()->where('race_id', $this->race->getKey())->select('driver_licence'))
+            ->search($this->search)
+            ->groupBy('driver_licence')
+            ->selectRaw('MAX(id)');
+
+        return Participant::query()
+            ->with('championship')
+            ->whereIn('id', $latestParticipations)
+            ->latest('id')
+            ->limit(self::PREVIOUS_CHAMPIONSHIPS_LIMIT)
+            ->get();
     }
 }

@@ -73,7 +73,9 @@ class RaceParticipantController extends Controller
                     'nullable',
                     'string',
                     Rule::exists('participants', 'uuid')->where(function ($query) use ($race) {
-                        return $query->where('championship_id', $race->championship_id);
+                        return $query->where(fn ($query) => $query
+                            ->where('championship_id', $race->championship_id)
+                            ->orWhereIn('championship_id', $race->championship->previousChampionships()->select('id')));
                     }),
                 ],
             ]);

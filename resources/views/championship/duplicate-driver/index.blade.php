@@ -2,6 +2,11 @@
     <x-slot name="title">
         {{ __('Duplicate drivers') }} - {{ $championship->title }}
     </x-slot>
+    <x-slot name="actions">
+        <x-secondary-button-link :href="route('championships.participants.index', $championship)">
+            {{ __('Back to participants') }}
+        </x-secondary-button-link>
+    </x-slot>
 
     <div class="mb-6 space-y-2 text-sm text-zinc-600 max-w-4xl">
         <p>{{ __('Participations that share the same name or a similar licence number but are not recognized as the same driver. Awards are calculated per driver, so these participations are ranked separately.') }}</p>

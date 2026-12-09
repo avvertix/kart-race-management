@@ -5,6 +5,12 @@
 
 
     <x-slot name="actions">
+        @can('merge', \App\Models\Participant::class)
+            <x-secondary-button-link :href="route('championships.duplicate-drivers.index', $championship)">
+                {{ __('Duplicate drivers') }}
+            </x-secondary-button-link>
+        @endcan
+
         <flux:dropdown position="bottom" align="end">
             <x-button type="button" icon:trailing="chevron-down">
                 {{ __('Export') }}

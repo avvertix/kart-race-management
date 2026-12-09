@@ -1464,7 +1464,6 @@
     "Follow up": "Da seguire",
     "By status": "Per stato",
     "Back to the enrollments": "Torna alle iscrizioni",
-    "Enrollment settings": "Impostazioni iscrizioni",
     "All championships": "Tutti i campionati",
     "This step is done": "Questo passaggio è completo",
     "No enrollment needs it right now.": "Al momento nessuna iscrizione lo richiede.",
@@ -1823,5 +1822,10 @@
     "The driver is underage: the parent or guardian you enter in the licence request acts as competitor.": "Il pilota è minorenne: il genitore o tutore indicato nella richiesta di licenza fa da concorrente.",
     "Optional: the parent or guardian entered in the licence request acts as competitor.": "Facoltativo: il genitore o tutore indicato nella richiesta di licenza fa da concorrente.",
     "Copy as Markdown": "Copia come Markdown",
-    ":value point|:value points": ":value punto|:value punti"
+    ":value point|:value points": ":value punto|:value punti",
+    "General": "Generali",
+    "More actions": "Altre azioni",
+    "Back to participants": "Torna ai partecipanti",
+    "Download calendar": "Scarica calendario",
+    "Saved Penalties": "Penalità salvate"
 }

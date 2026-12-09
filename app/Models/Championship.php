@@ -11,6 +11,7 @@ use App\Data\LicenceSettingsData;
 use App\Data\PaymentSettingsData;
 use App\Data\RegistrationSettingsData;
 use App\Data\WildcardSettingsData;
+use App\Enums\EnrollmentStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -205,6 +206,14 @@ class Championship extends Model
     public function listsEnrollments(): bool
     {
         return $this->enrollment->enabled || $this->enrollments()->exists();
+    }
+
+    /**
+     * How many Enrollments wait for the organizer to confirm or reject them.
+     */
+    public function enrollmentsToProcessCount(): int
+    {
+        return $this->enrollments()->where('status', EnrollmentStatus::Submitted)->count();
     }
 
     /**

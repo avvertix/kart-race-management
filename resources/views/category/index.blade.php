@@ -1,4 +1,4 @@
-<x-championship-page-layout :$championship>
+<x-championship-settings-layout :$championship>
     <x-slot name="title">
         {{ __('Categories') }} - {{ $championship->title }}
     </x-slot>
@@ -81,4 +81,4 @@
         @endforelse
         
     </x-table>
-</x-championship-page-layout>
+</x-championship-settings-layout>

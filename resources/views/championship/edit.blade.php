@@ -1,14 +1,9 @@
-<x-championship-page-layout :$championship>
+<x-championship-settings-layout :$championship>
     <x-slot name="title">
-        {{ $championship->title }} - {{ __('Edit championship') }}
-    </x-slot>
-    <x-slot name="actions">
-        <x-button-link href="{{ route('championships.show', $championship) }}">
-            {{ __('Back to championship') }}
-        </x-button-link>
+        {{ __('Settings') }} - {{ $championship->title }}
     </x-slot>
 
-    <div class="py-6">
+    <div>
         <div>
 
         <x-validation-errors class="mb-4" />
@@ -332,4 +327,4 @@
 
         </div>
     </div>
-</x-championship-page-layout>
+</x-championship-settings-layout>

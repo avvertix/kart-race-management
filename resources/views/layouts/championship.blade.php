@@ -32,11 +32,11 @@
                     
                     <x-tab-link href="{{ route('championships.show', $championship) }}" :active="request()->routeIs('championships.show', $championship)">{{ __('Races') }}</x-tab-link>
                     
-                    <x-tab-link href="{{ route('championships.participants.index', $championship) }}" :active="request()->routeIs('championships.participants.index', $championship)">{{ __('Participants') }}</x-tab-link>
+                    <x-tab-link href="{{ route('championships.participants.index', $championship) }}" :active="request()->routeIs('championships.participants.index', 'championships.duplicate-drivers.*')">{{ __('Participants') }}</x-tab-link>
 
                     @feature(\App\Features\LicencesAndEnrollments::class)
                         @if (auth()->user()?->can('viewAny', \App\Models\Enrollment::class) && $championship->listsEnrollments())
-                            <x-tab-link href="{{ route('championships.enrollments.index', $championship) }}" :active="request()->routeIs('championships.enrollments.*', 'enrollments.*')">{{ __('Enrollments') }}</x-tab-link>
+                            <x-tab-link href="{{ route('championships.enrollments.index', $championship) }}" :active="request()->routeIs('championships.enrollments.*', 'enrollments.*')" :badge="$championship->enrollmentsToProcessCount() ?: null">{{ __('Enrollments') }}</x-tab-link>
                         @endif
                     @endfeature
                     
@@ -50,21 +50,12 @@
                         <x-tab-link href="{{ route('championships.bonuses.index', $championship) }}" :active="request()->routeIs('championships.bonuses.*', $championship) || request()->routeIs('bonuses.*') || request()->routeIs('championships.bonus-settings.*')">{{ __('Bonus') }}</x-tab-link>
                     @endif
 
-                    <x-tab-link href="{{ route('championships.categories.index', $championship) }}" :active="request()->routeIs('championships.categories.index', $championship) || request()->routeIs('categories.*')">{{ __('Categories') }}</x-tab-link>
-                    
-                    <x-tab-link href="{{ route('championships.tire-options.index', $championship) }}" :active="request()->routeIs('championships.tire-options.*') || request()->routeIs('tire-options.*')">{{ __('Tires') }}</x-tab-link>
-
-                    <x-tab-link href="{{ route('championships.point-schemes.index', $championship) }}" :active="request()->routeIs('championships.point-schemes.*') || request()->routeIs('point-schemes.*')">{{ __('Point Schemes') }}</x-tab-link>
-
                     <x-tab-link href="{{ route('championships.awards.index', $championship) }}" :active="request()->routeIs('championships.awards.*') || request()->routeIs('awards.*')">{{ __('Awards') }}</x-tab-link>
 
-                    @can('merge', \App\Models\Participant::class)
-                        <x-tab-link href="{{ route('championships.duplicate-drivers.index', $championship) }}" :active="request()->routeIs('championships.duplicate-drivers.*')">{{ __('Duplicate drivers') }}</x-tab-link>
-                    @endcan
-
-                    @can('viewAny', \App\Models\ChampionshipPenalty::class)
-                        <x-tab-link href="{{ route('championships.penalties.index', $championship) }}" :active="request()->routeIs('championships.penalties.*') || request()->routeIs('penalties.*')">{{ __('Saved Penalties') }}</x-tab-link>
-                    @endcan
+                    @php($settingsItems = \App\View\Components\ChampionshipSettingsLayout::visibleItems($championship))
+                    @if ($settingsItems !== [])
+                        <x-tab-link href="{{ $settingsItems[0]['url'] }}" :active="collect($settingsItems)->contains('current', true)">{{ __('Settings') }}</x-tab-link>
+                    @endif
 
                 </flux:navbar>
             </div>       

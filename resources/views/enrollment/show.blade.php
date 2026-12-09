@@ -8,8 +8,8 @@
         {{ $enrollment->holder()?->fullName() }} - {{ __('Enrollments') }} - {{ $championship->title }}
     </x-slot>
     <x-slot name="actions">
-        <x-button-link href="{{ route('championships.enrollments.index', [$championship, 'status' => $enrollment->status->value]) }}">
-            {{ __('All enrollments') }}
+        <x-button-link href="{{ $backUrl }}">
+            {{ __('Back to the enrollments') }}
         </x-button-link>
     </x-slot>
 

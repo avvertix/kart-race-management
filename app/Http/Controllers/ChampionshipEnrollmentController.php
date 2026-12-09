@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\Enrollments\CreateEnrollment;
-use App\Enums\EnrollmentStatus;
 use App\Models\Championship;
 use App\Models\Enrollment;
 use App\Models\Licence;
+use App\Support\EnrollmentList;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -21,37 +21,17 @@ use Illuminate\View\View;
 class ChampionshipEnrollmentController extends Controller
 {
     /**
-     * The Enrollments of one status, submitted by default, oldest first; or the active ones with an overdue balance.
+     * The Enrollments of the championship by what they still need, or by status, see EnrollmentList.
      */
     public function index(Request $request, Championship $championship): View
     {
         $this->authorize('viewAny', Enrollment::class);
 
-        abort_unless($championship->enrollment->enabled, 404);
+        abort_unless($championship->listsEnrollments(), 404);
 
-        $request->validate([
-            'status' => ['nullable', Rule::enum(EnrollmentStatus::class)],
-            'overdue' => ['nullable', 'boolean'],
-        ]);
-
-        $overdue = $request->boolean('overdue');
-        $status = $overdue ? null : ($request->enum('status', EnrollmentStatus::class) ?? EnrollmentStatus::Submitted);
-
-        $enrollments = $championship->enrollments()
-            ->with(['licence', 'licenceRequest', 'competitorLicence', 'reservations', 'payments'])
-            ->when($overdue, fn ($query) => $query->overdue(), fn ($query) => $query->where('status', $status))
-            ->oldest()
-            ->oldest('id')
-            ->paginate(50)
-            ->withQueryString();
-
-        $enrollments->each(fn (Enrollment $enrollment) => $enrollment->setRelation('championship', $championship));
-
-        return view('enrollment.index', [
+        return view('enrollment.championship', [
             'championship' => $championship,
-            'status' => $status,
-            'overdue' => $overdue,
-            'enrollments' => $enrollments,
+            'list' => EnrollmentList::for($request, $championship),
         ]);
     }
 

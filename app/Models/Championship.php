@@ -200,6 +200,14 @@ class Championship extends Model
     }
 
     /**
+     * Whether the organizer has Enrollments to list: enrollment is enabled, or was when drivers enrolled.
+     */
+    public function listsEnrollments(): bool
+    {
+        return $this->enrollment->enabled || $this->enrollments()->exists();
+    }
+
+    /**
      * Get the BIB reservations.
      *
      * @return HasMany<BibReservation, $this>

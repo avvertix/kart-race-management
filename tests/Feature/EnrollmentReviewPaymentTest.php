@@ -75,11 +75,6 @@ class EnrollmentReviewPaymentTest extends TestCase
             ->assertForbidden();
 
         $this->assertSame(EnrollmentPaymentStatus::PaymentSubmitted, $enrollment->fresh()->payment_status);
-
-        $this->actingAs(User::factory()->organizer()->create())
-            ->get(route('championships.enrollments.index', [$enrollment->championship, 'status' => EnrollmentStatus::Confirmed->value]))
-            ->assertOk()
-            ->assertSee('colspan="7"', false);
     }
 
     public function test_the_enrollments_list_tells_what_each_one_is_missing(): void
@@ -94,7 +89,7 @@ class EnrollmentReviewPaymentTest extends TestCase
         BibReservation::factory()->recycle($championship)->create(['enrollment_id' => $ready->getKey(), 'bib' => 42, 'status' => BibReservationStatus::Pending]);
 
         $this->actingAs(User::factory()->organizer()->create())
-            ->get(route('championships.enrollments.index', $championship))
+            ->get(route('championships.enrollments.index', [$championship, 'status' => EnrollmentStatus::Submitted->value]))
             ->assertOk()
             ->assertSeeInOrder(['R100001', '42', __('Ready to confirm')])
             ->assertSeeInOrder(['U100001', __('The declared licence is not verified yet.')]);

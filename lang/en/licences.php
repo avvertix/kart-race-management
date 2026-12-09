@@ -80,6 +80,41 @@ return [
         'withdrawn' => 'Withdrawn',
     ],
 
+    'enrollment_step' => [
+        'ready' => [
+            'label' => 'Ready to confirm',
+            'description' => 'Everything is in order. Open each one to confirm it.',
+        ],
+        'payment-proof' => [
+            'label' => 'Payment proofs',
+            'description' => 'Compare the uploaded proof with the bank account.',
+        ],
+        'licence-to-verify' => [
+            'label' => 'Licences to verify',
+            'description' => 'Declared by the driver, not checked yet.',
+        ],
+        'licence-request' => [
+            'label' => 'Licence requests',
+            'description' => 'The enrollment moves on when the licence is emitted.',
+        ],
+        'payment' => [
+            'label' => 'Driver payments',
+            'description' => 'Not paid yet, or not in full.',
+        ],
+        'competitor' => [
+            'label' => 'Missing competitor',
+            'description' => 'Underage drivers without a competitor.',
+        ],
+        'overdue' => [
+            'label' => 'Overdue balances',
+            'description' => 'Past the due date. You decide whether to keep them.',
+        ],
+        'licence-not-valid' => [
+            'label' => 'Licences not valid',
+            'description' => 'Not a driver licence, or not valid in the championship year.',
+        ],
+    ],
+
     'bib_reservation_status' => [
         'pending' => 'Pending',
         'confirmed' => 'Confirmed',

@@ -25,13 +25,8 @@
             </x-button-link>
             @feature(\App\Features\LicencesAndEnrollments::class)
                 <x-button-link href="{{ route('championships.enrollment-settings.edit', $championship) }}">
-                    {{ __('Enrollment') }}
+                    {{ __('Enrollment settings') }}
                 </x-button-link>
-                @if ($championship->enrollment->enabled)
-                    <x-button-link href="{{ route('championships.enrollments.index', $championship) }}">
-                        {{ __('Enrollments') }}
-                    </x-button-link>
-                @endif
             @endfeature
             <x-button-link href="{{ route('championships.edit', $championship) }}">
                 {{ __('Edit championship') }}

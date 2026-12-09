@@ -2,7 +2,13 @@
 
 Race numbers are first confirmed, first served. Confirm enrollments in the order they were submitted.
 
-1. **Open the championship's enrollments** and filter by *submitted*. Each row shows the licence and whether it is verified, the Competitor, the race number, the payment and *To confirm*: either *Ready to confirm* or what is still missing.
+1. **Open *Enrollments*** in the main menu for all championships, or the *Enrollments* tab of one championship. The menu on the side groups them by what they need, oldest first within each championship:
+   - *Your turn*: ready to confirm, payment proofs to check, declared licences to verify;
+   - *Waiting*: for the licence to be emitted, the driver's payment, or a competitor;
+   - *Follow up*: overdue balances and, when there are any, licences that can't be enrolled;
+   - *By status*: every enrollment, also confirmed, rejected and withdrawn.
+
+   An enrollment that needs two things is listed under both. *Back to the enrollments* returns you to the list you came from.
 2. **Open an enrollment and check:**
    - the Licence is a driver licence valid for the championship year. If the enrollment still waits for a Licence Request, wait;
    - a Declared Licence is verified. Verify it from the same screen;

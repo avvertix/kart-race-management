@@ -33,6 +33,12 @@
                     <x-tab-link href="{{ route('championships.show', $championship) }}" :active="request()->routeIs('championships.show', $championship)">{{ __('Races') }}</x-tab-link>
                     
                     <x-tab-link href="{{ route('championships.participants.index', $championship) }}" :active="request()->routeIs('championships.participants.index', $championship)">{{ __('Participants') }}</x-tab-link>
+
+                    @feature(\App\Features\LicencesAndEnrollments::class)
+                        @if (auth()->user()?->can('viewAny', \App\Models\Enrollment::class) && $championship->listsEnrollments())
+                            <x-tab-link href="{{ route('championships.enrollments.index', $championship) }}" :active="request()->routeIs('championships.enrollments.*', 'enrollments.*')">{{ __('Enrollments') }}</x-tab-link>
+                        @endif
+                    @endfeature
                     
                     <x-tab-link href="{{ route('championships.bib-reservations.index', $championship) }}" :active="request()->routeIs('championships.bib-reservations.index', $championship) || request()->routeIs('bib-reservations.*')">{{ __('Race Number Reservations') }}</x-tab-link>
                     

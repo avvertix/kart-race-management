@@ -28,12 +28,18 @@
 
 
     @can('viewAny', \App\Models\Championship::class)
-        <x-dynamic-component :component="$item" :href="route('championships.index')" :current="request()->routeIs('championships.*', 'categories.*', 'races.*', 'participants.*')">
+        <x-dynamic-component :component="$item" :href="route('championships.index')" :current="request()->routeIs('championships.*', 'categories.*', 'races.*', 'participants.*', 'enrollments.show')">
             {{ __('Championships') }}
         </x-dynamic-component>
     @endcan
 
     @feature(\App\Features\LicencesAndEnrollments::class)
+    @can('viewAny', \App\Models\Enrollment::class)
+        <x-dynamic-component :component="$item" :href="route('enrollments.index')" :current="request()->routeIs('enrollments.index')">
+            {{ __('Enrollments') }}
+        </x-dynamic-component>
+    @endcan
+
     @php
         $licencesHome = match (true) {
             auth()->user()->can('viewAny', \App\Models\LicenceRequest::class) => route('licence-request-reviews.index'),

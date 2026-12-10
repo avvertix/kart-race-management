@@ -170,10 +170,6 @@
                     <p class="text-sm text-red-800"><span class="font-semibold">{{ __('Rejected') }}:</span> {{ $licenceRequest->rejection_reason }}</p>
                 @endif
 
-                @if ($licenceRequest->coveringEnrollment)
-                    <a href="{{ route('enrollments.show', $licenceRequest->coveringEnrollment) }}" class="text-sm text-orange-600 hover:text-orange-900">{{ __('Enrollment in :championship', ['championship' => $licenceRequest->coveringEnrollment->championship->title]) }}</a>
-                @endif
-
                 @if (in_array($status, LicenceRequestStatus::rejectable(), true))
                     <flux:modal.trigger name="reject-request">
                         <button type="button" class="ms-auto text-sm font-medium text-red-600 hover:text-red-900">{{ __('Reject request…') }}</button>
@@ -185,6 +181,8 @@
 
     <div @class(['grid gap-6', 'lg:grid-cols-2' => ! $isDraft])>
         <div class="space-y-4 min-w-0">
+            @include('livewire.licence-request-review.enrollments')
+
             <section class="{{ $cardClass }}">
                 <h3 class="font-semibold text-zinc-800">{{ __('Documents and forms') }}</h3>
                 @if ($newUploadCount > 0)

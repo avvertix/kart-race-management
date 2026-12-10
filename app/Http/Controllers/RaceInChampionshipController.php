@@ -9,6 +9,7 @@ use App\Models\Race;
 use App\Models\RaceType;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 
 class RaceInChampionshipController extends Controller
@@ -45,7 +46,7 @@ class RaceInChampionshipController extends Controller
         $validated = $this->validate($request, [
             'start' => 'required|date|after:today',
             'end' => 'nullable|date|after_or_equal:start',
-            'title' => 'required|string|max:250|unique:'.Race::class.',title',
+            'title' => ['required', 'string', 'max:250', Rule::unique(Race::class, 'title')->where('championship_id', $championship->getKey())],
             'description' => 'nullable|string|max:1000',
             'track' => 'required|string|max:250',
             'hidden' => 'nullable|in:true,false',

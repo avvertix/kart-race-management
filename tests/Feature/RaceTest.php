@@ -343,4 +343,42 @@ class RaceTest extends TestCase
 
         $this->assertFalse($race->rain);
     }
+
+    public function test_race_title_is_unique_only_within_its_championship(): void
+    {
+        $user = User::factory()->organizer()->create();
+        $championship = Championship::factory()->create();
+        Race::factory()->create(['title' => 'Round 1']);
+        $sameChampionship = Race::factory()->recycle($championship)->create(['title' => 'Round 2']);
+
+        $this->travelTo(Carbon::parse('2023-03-04'));
+
+        $race = [
+            'start' => '2023-03-05',
+            'end' => '2023-03-05',
+            'track' => 'Franciacorta',
+            'description' => null,
+        ];
+
+        $this->actingAs($user)
+            ->post(route('championships.races.store', $championship), [...$race, 'title' => 'Round 1'])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($user)
+            ->from(route('championships.races.create', $championship))
+            ->post(route('championships.races.store', $championship), [...$race, 'title' => 'Round 2'])
+            ->assertSessionHasErrors('title');
+
+        $this->actingAs($user)
+            ->from(route('races.edit', $sameChampionship))
+            ->put(route('races.update', $sameChampionship), [...$race, 'title' => 'Round 1'])
+            ->assertSessionHasErrors('title');
+
+        $this->actingAs($user)
+            ->put(route('races.update', $sameChampionship), [...$race, 'title' => 'Round 2'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(2, $championship->races()->count());
+        $this->assertSame(2, Race::query()->where('title', 'Round 1')->count());
+    }
 }

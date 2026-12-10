@@ -73,4 +73,36 @@ class RaceImportTest extends TestCase
         $this->assertEquals(0, Race::count());
 
     }
+
+    public function test_races_can_reuse_the_titles_of_other_championships(): void
+    {
+        $user = User::factory()->organizer()->create();
+        $championship = Championship::factory()->create();
+        Race::factory()->create(['title' => 'Round 1']);
+        Race::factory()->recycle($championship)->create(['title' => 'Round 2']);
+
+        $this->travelTo(Carbon::parse('2023-03-04'));
+
+        $this->actingAs($user)
+            ->from(route('championships.races.import.create', $championship))
+            ->post(route('championships.races.import.store', $championship), [
+                'races' => '2023-03-05;2023-03-05;Round 2;Track;'.PHP_EOL.'2023-03-07;2023-03-07;Round 3;Track;',
+            ])
+            ->assertSessionHasErrors('races');
+
+        $this->actingAs($user)
+            ->from(route('championships.races.import.create', $championship))
+            ->post(route('championships.races.import.store', $championship), [
+                'races' => '2023-03-05;2023-03-05;Round 3;Track;'.PHP_EOL.'2023-03-07;2023-03-07;Round 3;Track;',
+            ])
+            ->assertSessionHasErrors('races');
+
+        $this->actingAs($user)
+            ->post(route('championships.races.import.store', $championship), [
+                'races' => '2023-03-05;2023-03-05;Round 1;Track;'.PHP_EOL.'2023-03-07;2023-03-07;Round 3;Track;',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(3, $championship->races()->count());
+    }
 }

@@ -90,7 +90,7 @@ class RaceController extends Controller
         $validated = $this->validate($request, [
             'start' => 'required|date|after_or_equal:today',
             'end' => 'nullable|date|after_or_equal:start',
-            'title' => ['required', 'string', 'max:250', Rule::unique((new Race())->getTable(), 'title')->ignore($race)],
+            'title' => ['required', 'string', 'max:250', Rule::unique(Race::class, 'title')->where('championship_id', $race->championship_id)->ignore($race)],
             'description' => 'nullable|string|max:1000',
             'track' => 'required|string|max:250',
             'hidden' => 'nullable|in:true,false',

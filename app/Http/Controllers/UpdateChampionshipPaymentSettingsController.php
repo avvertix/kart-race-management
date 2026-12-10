@@ -31,7 +31,7 @@ class UpdateChampionshipPaymentSettingsController extends Controller
 
         $championship->save();
 
-        return to_route('championships.show', $championship)
+        return to_route('championships.payment-settings.edit', $championship)
             ->with('flash.banner', __(':championship cost and payment updated.', [
                 'championship' => $championship->title,
             ]));

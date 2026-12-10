@@ -35,23 +35,24 @@ class ChampionshipSettingsLayout extends Component
 
         $items = [
             [__('General'), 'championships.edit', ['championships.edit'], $canUpdate],
+            [__('Race registration'), 'championships.registration-settings.edit', ['championships.registration-settings.*'], $canUpdate],
             [__('Enrollment'), 'championships.enrollment-settings.edit', ['championships.enrollment-settings.*'], $canUpdate && Feature::active(LicencesAndEnrollments::class)],
             [__('Accepted licences'), 'championships.licence-settings.edit', ['championships.licence-settings.*'], $canUpdate],
+            [__('Payments and discounts'), 'championships.payment-settings.edit', ['championships.payment-settings.*', 'championships.bonus-settings.*'], $canUpdate],
             [__('Categories'), 'championships.categories.index', ['championships.categories.*', 'categories.*'], Gate::allows('viewAny', Category::class)],
             [__('Tires'), 'championships.tire-options.index', ['championships.tire-options.*', 'tire-options.*'], Gate::allows('viewAny', ChampionshipTire::class)],
             [__('Point Schemes'), 'championships.point-schemes.index', ['championships.point-schemes.*', 'point-schemes.*'], Gate::allows('viewAny', ChampionshipPointScheme::class)],
             [__('Saved Penalties'), 'championships.penalties.index', ['championships.penalties.*', 'penalties.*'], Gate::allows('viewAny', ChampionshipPenalty::class)],
         ];
 
-        return collect($items)
-            ->filter(fn (array $item) => $item[3])
-            ->map(fn (array $item) => [
+        return array_values(array_map(
+            fn (array $item) => [
                 'label' => (string) $item[0],
                 'url' => route($item[1], $championship),
                 'current' => request()->routeIs(...$item[2]),
-            ])
-            ->values()
-            ->all();
+            ],
+            array_filter($items, fn (array $item) => $item[3]),
+        ));
     }
 
     public function render(): View

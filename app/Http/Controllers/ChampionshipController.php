@@ -145,7 +145,7 @@ class ChampionshipController extends Controller
             'end_at' => $end_date,
         ]);
 
-        return to_route('championships.show', $championship)
+        return to_route('championships.edit', $championship)
             ->with('flash.banner', __(':championship updated.', [
                 'championship' => $validated['title'],
             ]));

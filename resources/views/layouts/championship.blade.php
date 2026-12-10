@@ -47,7 +47,7 @@
                             <x-tab-link href="{{ route('championships.promo-codes.index', $championship) }}" :active="request()->routeIs('championships.promo-codes.*')">{{ __('Promo codes') }}</x-tab-link>
                         @endcan
                     @else
-                        <x-tab-link href="{{ route('championships.bonuses.index', $championship) }}" :active="request()->routeIs('championships.bonuses.*', $championship) || request()->routeIs('bonuses.*') || request()->routeIs('championships.bonus-settings.*')">{{ __('Bonus') }}</x-tab-link>
+                        <x-tab-link href="{{ route('championships.bonuses.index', $championship) }}" :active="request()->routeIs('championships.bonuses.*', $championship) || request()->routeIs('bonuses.*')">{{ __('Bonus') }}</x-tab-link>
                     @endif
 
                     <x-tab-link href="{{ route('championships.awards.index', $championship) }}" :active="request()->routeIs('championships.awards.*') || request()->routeIs('awards.*')">{{ __('Awards') }}</x-tab-link>

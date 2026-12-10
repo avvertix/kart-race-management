@@ -96,7 +96,7 @@ class ChampionshipTest extends TestCase
         $this->assertFalse($withEarlyAccess->bonus_enabled);
 
         $this->actingAs($organizer)
-            ->get(route('championships.edit', $withEarlyAccess))
+            ->get(route('championships.payment-settings.edit', $withEarlyAccess))
             ->assertSuccessful()
             ->assertSee(route('championships.show', $withEarlyAccess))
             ->assertSee(__('Bonuses are discouraged'));
@@ -206,7 +206,7 @@ class ChampionshipTest extends TestCase
 
         $this->travelBack();
 
-        $response->assertRedirectToRoute('championships.show', $existing);
+        $response->assertRedirectToRoute('championships.edit', $existing);
 
         $response->assertSessionHasNoErrors();
 

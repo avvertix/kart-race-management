@@ -35,13 +35,65 @@ class ChampionshipNavigationTest extends TestCase
         $settings->assertOk();
         $settings->assertSeeInOrder([
             route('championships.edit', $championship),
+            route('championships.registration-settings.edit', $championship),
             route('championships.enrollment-settings.edit', $championship),
             route('championships.licence-settings.edit', $championship),
+            route('championships.payment-settings.edit', $championship),
             route('championships.categories.index', $championship),
             route('championships.tire-options.index', $championship),
             route('championships.point-schemes.index', $championship),
             route('championships.penalties.index', $championship),
         ], false);
+    }
+
+    public function test_each_settings_page_holds_its_own_forms(): void
+    {
+        $championship = Championship::factory()->create();
+        $organizer = User::factory()->organizer()->create();
+
+        $this->actingAs($organizer)
+            ->get(route('championships.edit', $championship))
+            ->assertOk()
+            ->assertSee('action="'.route('championships.update', $championship).'"', false)
+            ->assertSee('action="'.route('championships.banner.store', $championship).'"', false)
+            ->assertDontSee('action="'.route('championships.payment.update', $championship).'"', false)
+            ->assertDontSee('action="'.route('championships.bib-settings.update', $championship).'"', false);
+
+        $this->actingAs($organizer)
+            ->get(route('championships.registration-settings.edit', $championship))
+            ->assertOk()
+            ->assertSee('action="'.route('championships.registration-form.update', $championship).'"', false)
+            ->assertSee('action="'.route('championships.bib-settings.update', $championship).'"', false)
+            ->assertSeeLivewire('wildcard-settings');
+
+        $this->actingAs($organizer)
+            ->get(route('championships.payment-settings.edit', $championship))
+            ->assertOk()
+            ->assertSee('action="'.route('championships.payment.update', $championship).'"', false)
+            ->assertSee('action="'.route('championships.entitlement-settings.update', $championship).'"', false)
+            ->assertSee('action="'.route('championships.bonus-settings.update', $championship).'"', false);
+    }
+
+    public function test_the_settings_pages_need_permission_to_update_the_championship(): void
+    {
+        $championship = Championship::factory()->create();
+
+        $this->actingAs(User::factory()->racemanager()->create())
+            ->get(route('championships.registration-settings.edit', $championship))
+            ->assertForbidden();
+
+        $this->actingAs(User::factory()->racemanager()->create())
+            ->get(route('championships.payment-settings.edit', $championship))
+            ->assertForbidden();
+    }
+
+    public function test_the_former_bonus_settings_page_leads_to_the_payment_settings(): void
+    {
+        $championship = Championship::factory()->create();
+
+        $this->actingAs(User::factory()->organizer()->create())
+            ->get(route('championships.bonus-settings.edit', $championship))
+            ->assertRedirectToRoute('championships.payment-settings.edit', $championship);
     }
 
     public function test_the_settings_tab_opens_the_first_setting_the_user_can_see(): void

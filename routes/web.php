@@ -21,6 +21,7 @@ use App\Http\Controllers\ChampionshipPenaltyController;
 use App\Http\Controllers\ChampionshipPenaltyImportController;
 use App\Http\Controllers\ChampionshipPointSchemeController;
 use App\Http\Controllers\ChampionshipPromoCodeController;
+use App\Http\Controllers\ChampionshipSettingsController;
 use App\Http\Controllers\ChampionshipTireController;
 use App\Http\Controllers\CommunicationMessageController;
 use App\Http\Controllers\ConfigureRacePenaltySheetController;
@@ -133,6 +134,9 @@ Route::middleware([
         Route::get('championships/{championship}/banner', [ChampionshipBannerController::class, 'index'])
             ->middleware('cache.headers:public;max_age=3600')
             ->name('championships.banner.index');
+
+        Route::get('championships/{championship}/registration-settings', [ChampionshipSettingsController::class, 'registration'])->name('championships.registration-settings.edit');
+        Route::get('championships/{championship}/payment-settings', [ChampionshipSettingsController::class, 'payments'])->name('championships.payment-settings.edit');
 
         Route::put('championships/{championship}/payment', UpdateChampionshipPaymentSettingsController::class)->name('championships.payment.update');
 

@@ -13,15 +13,13 @@ use Illuminate\Validation\ValidationException;
 class UpdateChampionshipBonusSettingsController extends Controller
 {
     /**
-     * Show the bonus settings form.
+     * The bonus settings are on the Payments and discounts settings, kept here for older links.
      */
     public function edit(Championship $championship)
     {
         $this->authorize('update', $championship);
 
-        return view('bonus.settings', [
-            'championship' => $championship,
-        ]);
+        return to_route('championships.payment-settings.edit', $championship);
     }
 
     /**
@@ -54,7 +52,7 @@ class UpdateChampionshipBonusSettingsController extends Controller
         $championship->bonus_enabled = blank($validated['bonus_enabled'] ?? null) ? null : ($validated['bonus_enabled'] === 'true');
         $championship->save();
 
-        return to_route('championships.bonuses.index', $championship)
+        return to_route('championships.payment-settings.edit', $championship)
             ->with('flash.banner', __(':championship bonus configuration updated.', [
                 'championship' => $championship->title,
             ]));

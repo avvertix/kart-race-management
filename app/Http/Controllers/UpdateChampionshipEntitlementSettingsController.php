@@ -34,7 +34,7 @@ class UpdateChampionshipEntitlementSettingsController extends Controller
         $championship->entitlements_enabled = $enabled;
         $championship->save();
 
-        return to_route('championships.edit', $championship)
+        return to_route('championships.payment-settings.edit', $championship)
             ->with('flash.banner', __(':championship discounts updated.', ['championship' => $championship->title]));
     }
 }

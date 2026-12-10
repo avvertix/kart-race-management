@@ -25,7 +25,7 @@ class UpdateChampionshipBibSettingsControllerTest extends TestCase
                 'allow_different_bibs' => 'true',
             ]);
 
-        $response->assertRedirect(route('championships.show', $championship));
+        $response->assertRedirect(route('championships.registration-settings.edit', $championship));
         $response->assertSessionHas('flash.banner', __(':championship BIB settings updated.', [
             'championship' => $championship->title,
         ]));
@@ -45,7 +45,7 @@ class UpdateChampionshipBibSettingsControllerTest extends TestCase
                 'allow_different_bibs' => 'false',
             ]);
 
-        $response->assertRedirect(route('championships.show', $championship));
+        $response->assertRedirect(route('championships.registration-settings.edit', $championship));
 
         $this->assertFalse($championship->refresh()->registration_settings->allow_different_bibs);
     }
@@ -63,7 +63,7 @@ class UpdateChampionshipBibSettingsControllerTest extends TestCase
                 'shared_bib_licences' => "497339\n498963",
             ]);
 
-        $response->assertRedirect(route('championships.show', $championship));
+        $response->assertRedirect(route('championships.registration-settings.edit', $championship));
 
         $settings = $championship->refresh()->registration_settings;
 
@@ -84,7 +84,7 @@ class UpdateChampionshipBibSettingsControllerTest extends TestCase
                 'shared_bib_licences' => '497339, 498963',
             ]);
 
-        $response->assertRedirect(route('championships.show', $championship));
+        $response->assertRedirect(route('championships.registration-settings.edit', $championship));
 
         $this->assertEquals(['497339', '498963'], $championship->refresh()->registration_settings->shared_bib_licences);
     }
@@ -102,7 +102,7 @@ class UpdateChampionshipBibSettingsControllerTest extends TestCase
             ->actingAs($user)
             ->put(route('championships.bib-settings.update', $championship), []);
 
-        $response->assertRedirect(route('championships.show', $championship));
+        $response->assertRedirect(route('championships.registration-settings.edit', $championship));
 
         $settings = $championship->refresh()->registration_settings;
 

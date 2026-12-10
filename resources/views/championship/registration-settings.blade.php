@@ -13,7 +13,7 @@
             </x-slot>
         </x-section-title>
 
-        <div class="mt-5 md:mt-0 md:col-span-2">
+        <div class="mt-5 md:mt-0 md:col-span-2 px-4 py-5">
             <form method="POST" action="{{ route('championships.registration-form.update', $championship) }}">
                 @csrf
                 @method('PUT')
@@ -48,7 +48,7 @@
             </x-slot>
         </x-section-title>
 
-        <div class="mt-5 md:mt-0 md:col-span-2">
+        <div class="mt-5 md:mt-0 md:col-span-2 px-4 py-5">
             <form method="POST" action="{{ route('championships.bib-settings.update', $championship) }}">
                 @csrf
                 @method('PUT')

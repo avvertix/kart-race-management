@@ -24,9 +24,12 @@ class ChampionshipNavigationTest extends TestCase
             ->get(route('championships.show', $championship));
 
         $response->assertOk();
-        $response->assertSee('href="'.route('championships.edit', $championship).'"', false);
-        $response->assertDontSee('href="'.route('championships.licence-settings.edit', $championship).'"', false);
-        $response->assertDontSee('href="'.route('championships.categories.index', $championship).'"', false);
+        $response->assertSeeInOrder([
+            'data-tab="4"', 'href="'.route('championships.edit', $championship).'"', __('Settings'),
+            __('More'),
+            __('Settings'), 'href="'.route('championships.edit', $championship).'"', 'href="'.route('championships.licence-settings.edit', $championship).'"',
+        ], false);
+        $response->assertSee('championshipTabs({ onSettings: false })', false);
         $response->assertDontSee('href="'.route('championships.duplicate-drivers.index', $championship).'"', false);
 
         $settings = $this->actingAs(User::factory()->organizer()->create())
@@ -108,6 +111,29 @@ class ChampionshipNavigationTest extends TestCase
         $response->assertSee('href="'.route('championships.tire-options.index', $championship).'"', false);
         $response->assertDontSee('href="'.route('championships.edit', $championship).'"', false);
         $response->assertDontSee('href="'.route('championships.licence-settings.edit', $championship).'"', false);
+    }
+
+    public function test_the_tabs_that_do_not_fit_are_also_in_the_more_menu(): void
+    {
+        $championship = Championship::factory()->create();
+
+        $response = $this->actingAs(User::factory()->tireagent()->create())
+            ->get(route('championships.tire-options.index', $championship));
+
+        $response->assertOk();
+        $response->assertSeeInOrder([
+            'data-tab="0"', __('Races'),
+            'data-tab="1"', __('Participants'),
+            __('Settings').'<span class="lg:hidden"> · '.__('Tires').'</span>',
+            __('More'),
+            'href="'.route('championships.show', $championship).'"', 'x-show="hidden.includes(0)"',
+            __('Settings'),
+            'href="'.route('championships.categories.index', $championship).'"',
+            'href="'.route('championships.tire-options.index', $championship).'"', 'aria-current="page"',
+            'href="'.route('championships.point-schemes.index', $championship).'"',
+        ], false);
+        $response->assertSee('championshipTabs({ onSettings: true })', false);
+        $response->assertDontSee('href="'.route('championships.edit', $championship).'"', false);
     }
 
     public function test_duplicate_drivers_open_from_the_participants(): void

@@ -16,7 +16,7 @@
                 </x-slot>
             </x-section-title>
 
-            <div class="mt-5 md:mt-0 md:col-span-2">
+            <div class="mt-5 md:mt-0 md:col-span-2 px-4 py-5">
 
                 <form method="POST" action="{{ route('championships.update', $championship) }}">
                     @method('PUT')
@@ -43,7 +43,7 @@
                 </x-slot>
             </x-section-title>
 
-            <div class="mt-5 md:mt-0 md:col-span-2">
+            <div class="mt-5 md:mt-0 md:col-span-2 px-4 py-5">
 
                 <div>
                 

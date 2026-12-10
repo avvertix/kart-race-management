@@ -13,7 +13,7 @@
             </x-slot>
         </x-section-title>
 
-        <div class="mt-5 md:mt-0 md:col-span-2">
+        <div class="mt-5 md:mt-0 md:col-span-2 px-4 py-5">
             <form method="POST" action="{{ route('championships.payment.update', $championship) }}">
                 @csrf
                 @method('PUT')
@@ -86,7 +86,7 @@
             </x-slot>
         </x-section-title>
 
-        <div class="mt-5 md:mt-0 md:col-span-2">
+        <div class="mt-5 md:mt-0 md:col-span-2 px-4 py-5">
             @feature(\App\Features\LicencesAndEnrollments::class)
                 <flux:callout variant="warning" icon="exclamation-triangle" class="mb-4" :heading="__('Bonuses are discouraged')" :text="__('Bonuses are the legacy way to discount race fees and are kept only for existing championships. Use promo codes instead: they are claimed for one licence, so they don\'t depend on how the licence number or fiscal code is typed.')" />
             @endfeature

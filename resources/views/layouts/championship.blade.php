@@ -5,7 +5,7 @@
     </x-slot>
     
     <x-slot name="header">
-        <div class="relative border-b-2 border-zinc-200 pb-5 sm:pb-0">
+        <div class="relative border-b-2 border-zinc-200">
             <div class="md:flex md:items-center md:justify-between">
                 <h2 class="font-semibold text-xl text-zinc-800 leading-tight">
                     {{ $championship->title }}
@@ -27,38 +27,129 @@
                 {{ __('Period') }} {{ $championship->period }}
             </div>
             <div class="mt-3">
+                @php($settingsIndex = collect($tabs)->search(fn (array $tab) => $tab['settings']))
+                <flux:navbar
+                    x-data="championshipTabs({ onSettings: {{ $onSettings ? 'true' : 'false' }} })"
+                    x-bind:class="ready && 'overflow-hidden!'"
+                    aria-label="{{ __('Championship') }}"
+                    class="-mb-0.5 overflow-x-auto overflow-y-hidden [--color-accent-content:var(--color-orange-600)]"
+                >
+                    @foreach ($tabs as $index => $tab)
+                        <x-tab-link :href="$tab['url']" :active="$tab['current']" :badge="$tab['badge']" data-tab="{{ $index }}" x-show="! hidden.includes({{ $index }})" class="shrink-0">{{ $tab['label'] }}@if ($tab['section'])<span class="lg:hidden"> · {{ $tab['section'] }}</span>@endif</x-tab-link>
+                    @endforeach
 
-                <flux:navbar scrollable class="-mb-0.5 [--color-accent-content:var(--color-orange-600)]">
-                    
-                    <x-tab-link href="{{ route('championships.show', $championship) }}" :active="request()->routeIs('championships.show', $championship)">{{ __('Races') }}</x-tab-link>
-                    
-                    <x-tab-link href="{{ route('championships.participants.index', $championship) }}" :active="request()->routeIs('championships.participants.index', 'championships.duplicate-drivers.*')">{{ __('Participants') }}</x-tab-link>
+                    <div x-ref="more" x-show="showsMore" style="display: none" class="shrink-0">
+                        <flux:dropdown position="bottom" align="end">
+                            <flux:navbar.item icon:trailing="chevron-down">{{ __('More') }}</flux:navbar.item>
 
-                    @feature(\App\Features\LicencesAndEnrollments::class)
-                        @if (auth()->user()?->can('viewAny', \App\Models\Enrollment::class) && $championship->listsEnrollments())
-                            <x-tab-link href="{{ route('championships.enrollments.index', $championship) }}" :active="request()->routeIs('championships.enrollments.*', 'enrollments.*')" :badge="$championship->enrollmentsToProcessCount() ?: null">{{ __('Enrollments') }}</x-tab-link>
-                        @endif
-                    @endfeature
-                    
-                    <x-tab-link href="{{ route('championships.bib-reservations.index', $championship) }}" :active="request()->routeIs('championships.bib-reservations.index', $championship) || request()->routeIs('bib-reservations.*')">{{ __('Race Number Reservations') }}</x-tab-link>
-                    
-                    @if ($championship->entitlements_enabled && \Laravel\Pennant\Feature::active(\App\Features\LicencesAndEnrollments::class))
-                        @can('viewAny', \App\Models\PromoCode::class)
-                            <x-tab-link href="{{ route('championships.promo-codes.index', $championship) }}" :active="request()->routeIs('championships.promo-codes.*')">{{ __('Promo codes') }}</x-tab-link>
-                        @endcan
-                    @else
-                        <x-tab-link href="{{ route('championships.bonuses.index', $championship) }}" :active="request()->routeIs('championships.bonuses.*', $championship) || request()->routeIs('bonuses.*')">{{ __('Bonus') }}</x-tab-link>
-                    @endif
+                            <flux:menu>
+                                @foreach ($tabs as $index => $tab)
+                                    @continue($tab['settings'])
+                                    <flux:menu.item :href="$tab['url']" x-show="hidden.includes({{ $index }})">
+                                        {{ $tab['label'] }}
+                                        @if ($tab['badge'])
+                                            <span class="ms-auto ps-3 text-xs tabular-nums text-zinc-500">{{ $tab['badge'] }}</span>
+                                        @endif
+                                    </flux:menu.item>
+                                @endforeach
 
-                    <x-tab-link href="{{ route('championships.awards.index', $championship) }}" :active="request()->routeIs('championships.awards.*') || request()->routeIs('awards.*')">{{ __('Awards') }}</x-tab-link>
-
-                    @php($settingsItems = \App\View\Components\ChampionshipSettingsLayout::visibleItems($championship))
-                    @if ($settingsItems !== [])
-                        <x-tab-link href="{{ $settingsItems[0]['url'] }}" :active="collect($settingsItems)->contains('current', true)">{{ __('Settings') }}</x-tab-link>
-                    @endif
-
+                                @if ($settingsIndex !== false)
+                                    <flux:menu.group
+                                        :heading="__('Settings')"
+                                        x-show="hidden.includes({{ $settingsIndex }}) || (onSettings && ! wide)"
+                                        x-bind:class="hidden.some(index => index !== {{ $settingsIndex }}) ? '' : '[&>[data-flux-menu-separator-top]]:hidden'"
+                                    >
+                                        @foreach ($settings as $item)
+                                            <flux:menu.item :href="$item['url']" :aria-current="$item['current'] ? 'page' : null" :class="$item['current'] ? 'text-orange-700!' : ''">{{ $item['label'] }}</flux:menu.item>
+                                        @endforeach
+                                    </flux:menu.group>
+                                @endif
+                            </flux:menu>
+                        </flux:dropdown>
+                    </div>
                 </flux:navbar>
-            </div>       
+            </div>
+
+            @once
+                <script>
+                    document.addEventListener('alpine:init', () => {
+                        /**
+                         * Priority+ tabs: the tabs that fit stay in the row, in order, and the others move to the More
+                         * menu. The current tab always stays in the row. On small screens the menu also lists the
+                         * settings sections, which wide screens show on the side, and the Settings tab names the section.
+                         */
+                        Alpine.data('championshipTabs', ({ onSettings }) => ({
+                            onSettings,
+                            hidden: [],
+                            wide: true,
+                            ready: false,
+                            widths: [],
+                            current: -1,
+                            moreWidth: 0,
+
+                            init() {
+                                const tabs = [...this.$el.querySelectorAll('[data-tab]')];
+                                this.widths = tabs.map((tab) => tab.getBoundingClientRect().width);
+                                this.current = tabs.findIndex((tab) => tab.hasAttribute('data-current'));
+
+                                const more = this.$refs.more;
+                                more.style.display = '';
+                                this.moreWidth = more.getBoundingClientRect().width;
+                                more.style.display = 'none';
+
+                                const media = window.matchMedia('(min-width: 1024px)');
+                                this.wide = media.matches;
+                                media.addEventListener('change', (event) => {
+                                    this.wide = event.matches;
+                                    if (this.current >= 0) {
+                                        this.widths[this.current] = this.$el.querySelector('[data-current]').getBoundingClientRect().width;
+                                    }
+                                    this.fit();
+                                });
+
+                                new ResizeObserver(() => this.fit()).observe(this.$el);
+                                this.fit();
+                                this.ready = true;
+                            },
+
+                            get showsMore() {
+                                return this.hidden.length > 0 || (this.onSettings && ! this.wide);
+                            },
+
+                            fit() {
+                                const style = window.getComputedStyle(this.$el);
+                                const gap = parseFloat(style.columnGap) || 0;
+                                const space = this.$el.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+                                const width = (indexes) => indexes.reduce((sum, index) => sum + this.widths[index], 0) + gap * Math.max(indexes.length - 1, 0);
+                                const all = this.widths.map((_, index) => index);
+                                const withMore = space - this.moreWidth - gap;
+
+                                if (width(all) <= (this.onSettings && ! this.wide ? withMore : space)) {
+                                    this.hidden = [];
+
+                                    return;
+                                }
+
+                                const visible = this.current >= 0 ? [this.current] : [];
+
+                                for (const index of all) {
+                                    if (index === this.current) {
+                                        continue;
+                                    }
+
+                                    if (width([...visible, index]) > withMore) {
+                                        break;
+                                    }
+
+                                    visible.push(index);
+                                }
+
+                                this.hidden = all.filter((index) => ! visible.includes(index));
+                            },
+                        }));
+                    });
+                </script>
+            @endonce
         </div>
 
     </x-slot>

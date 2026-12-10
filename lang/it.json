@@ -1851,5 +1851,13 @@
     "taken": "occupato",
     "Go to :step": "Vai a :step",
     "Covers this request": "Copre questa richiesta",
-    "Open the enrollment": "Apri l'iscrizione"
+    "Open the enrollment": "Apri l'iscrizione",
+    "Only a submitted enrollment can change licence request.": "Solo un'iscrizione inviata può cambiare richiesta di licenza.",
+    "The enrollment already has a licence.": "L'iscrizione ha già una licenza.",
+    "The licence request is not available.": "La richiesta di licenza non è disponibile.",
+    "Another enrollment waits for this licence request: its year can't change to :year.": "Un'altra iscrizione attende questa richiesta di licenza: il suo anno non può diventare :year.",
+    "Licence request of the enrollment changed.": "Richiesta di licenza dell'iscrizione cambiata.",
+    "Change licence request": "Cambia richiesta di licenza",
+    "The driver filled in more than one licence request: move the enrollment to the right one. A request for another year moves to :year, and the renewal covered by the option moves with the enrollment.": "Il pilota ha compilato più richieste di licenza: sposta l'iscrizione su quella giusta. Una richiesta di un altro anno passa al :year, e il rinnovo coperto dall'opzione segue l'iscrizione.",
+    "Move the enrollment": "Sposta l'iscrizione"
 }

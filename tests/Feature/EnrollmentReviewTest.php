@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Enums\BibReservationStatus;
 use App\Enums\EnrollmentPaymentStatus;
 use App\Enums\EnrollmentStatus;
+use App\Enums\LicenceRequestPaymentStatus;
 use App\Events\EnrollmentConfirmed;
 use App\Models\BibReservation;
 use App\Models\Championship;
@@ -234,6 +235,57 @@ class EnrollmentReviewTest extends TestCase
             ->assertNotFound();
 
         $this->assertSame(0, $championship->enrollments()->count());
+    }
+
+    public function test_the_organizer_moves_the_enrollment_to_another_licence_request_of_the_driver(): void
+    {
+        $championship = Championship::factory()->openForEnrollment(coversRenewal: true)->create();
+        $year = $championship->start_at->year;
+        $user = User::factory()->create();
+        $draft = LicenceRequest::factory()->for($user)->withLicenceAndHolder()->create(['validity_year' => $year]);
+        $sent = LicenceRequest::factory()->for($user)->withLicenceAndHolder($draft->holder)->submitted()->create(['validity_year' => $year - 1]);
+        $enrollment = Enrollment::factory()->recycle($championship)->waitingFor($draft)->create();
+        $draft->coverWith($enrollment);
+        $organizer = User::factory()->organizer()->create();
+
+        $this->actingAs($organizer)
+            ->get(route('enrollments.show', $enrollment))
+            ->assertSee(route('enrollments.licence-request.update', $enrollment))
+            ->assertSee($sent->ulid);
+
+        $this->actingAs($organizer)
+            ->put(route('enrollments.licence-request.update', $enrollment), ['licence_request' => $sent->ulid])
+            ->assertRedirect(route('enrollments.show', $enrollment))
+            ->assertSessionHasNoErrors();
+
+        $this->assertEquals($sent->getKey(), $enrollment->refresh()->licence_request_id);
+        $this->assertEquals($year, $sent->refresh()->validity_year);
+        $this->assertEquals($enrollment->getKey(), $sent->covering_enrollment_id);
+        $this->assertEquals(LicenceRequestPaymentStatus::Covered, $sent->payment_status);
+        $this->assertNull($draft->refresh()->covering_enrollment_id);
+        $this->assertEquals(LicenceRequestPaymentStatus::AwaitingPrice, $draft->payment_status);
+    }
+
+    public function test_the_enrollment_moves_only_to_a_request_of_its_driver_whose_year_can_change(): void
+    {
+        $championship = $this->championshipWithEnrollment();
+        $year = $championship->start_at->year;
+        $user = User::factory()->create();
+        $draft = LicenceRequest::factory()->for($user)->withLicenceAndHolder()->create(['validity_year' => $year]);
+        $enrollment = Enrollment::factory()->recycle($championship)->waitingFor($draft)->create();
+        $ofAnotherUser = LicenceRequest::factory()->withLicenceAndHolder($draft->holder)->submitted()->create(['validity_year' => $year]);
+        $waitedForInAnotherYear = LicenceRequest::factory()->for($user)->withLicenceAndHolder($draft->holder)->submitted()->create(['validity_year' => $year - 1]);
+        Enrollment::factory()->waitingFor($waitedForInAnotherYear)->create();
+        $organizer = User::factory()->organizer()->create();
+
+        foreach ([$ofAnotherUser, $waitedForInAnotherYear] as $licenceRequest) {
+            $this->actingAs($organizer)
+                ->put(route('enrollments.licence-request.update', $enrollment), ['licence_request' => $licenceRequest->ulid])
+                ->assertSessionHasErrors('licence_request');
+        }
+
+        $this->assertEquals($draft->getKey(), $enrollment->refresh()->licence_request_id);
+        $this->assertEquals($year - 1, $waitedForInAnotherYear->refresh()->validity_year);
     }
 
     private function assertConfirmationRefused(Enrollment $enrollment, string $reason): void

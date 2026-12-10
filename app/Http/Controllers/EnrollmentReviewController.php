@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\Enrollments\BringBackEnrollment;
+use App\Actions\Enrollments\ChangeEnrollmentLicenceRequest;
 use App\Actions\Enrollments\ChangeEnrollmentOption;
 use App\Actions\Enrollments\ConfirmEnrollment;
 use App\Actions\Enrollments\CreditEnrollmentPayment;
@@ -65,6 +66,7 @@ class EnrollmentReviewController extends Controller
             'availability' => RaceNumberAvailability::in($enrollment->championship, array_filter([$enrollment->licence?->number_hash]), $enrollment),
             'canPickNumber' => $enrollment->status === EnrollmentStatus::Submitted && $enrollment->grantsBibReservation(),
             'options' => $enrollment->championship->enrollmentOptions()->get(),
+            'licenceRequestCandidates' => $enrollment->status === EnrollmentStatus::Submitted && $enrollment->licence_id === null ? ChangeEnrollmentLicenceRequest::candidates($enrollment) : collect(),
             'competitorLicences' => $enrollment->status === EnrollmentStatus::Submitted ? Enrollment::competitorCandidates($enrollment->championship, null, $enrollment->holder())->push(...array_filter([$enrollment->competitorLicence]))->unique('id') : collect(),
         ]);
     }
@@ -177,6 +179,23 @@ class EnrollmentReviewController extends Controller
 
         return to_route('enrollments.show', $enrollment)
             ->with('flash.banner', __('Competitor of the enrollment saved.'));
+    }
+
+    /**
+     * Move the submitted Enrollment to another licence request of the same driver, see ChangeEnrollmentLicenceRequest.
+     */
+    public function licenceRequest(Request $request, Enrollment $enrollment, ChangeEnrollmentLicenceRequest $changeEnrollmentLicenceRequest): RedirectResponse
+    {
+        $this->authorize('review', Enrollment::class);
+
+        $validated = $request->validate([
+            'licence_request' => ['required', 'string'],
+        ]);
+
+        $changeEnrollmentLicenceRequest($enrollment, $validated['licence_request']);
+
+        return to_route('enrollments.show', $enrollment)
+            ->with('flash.banner', __('Licence request of the enrollment changed.'));
     }
 
     /**

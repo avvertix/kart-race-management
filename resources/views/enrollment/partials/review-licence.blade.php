@@ -76,3 +76,32 @@
 @else
     <p class="text-sm text-zinc-600">{{ __('No licence') }}</p>
 @endif
+
+@if ($licenceRequestCandidates->isNotEmpty())
+    @php
+        $championshipYear = $enrollment->championship->start_at->year;
+    @endphp
+    <details @if ($errors->has('licence_request')) open @endif>
+        <summary class="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-orange-700 hover:text-orange-900">{{ __('Change licence request') }}&hellip;</summary>
+        <form method="POST" action="{{ route('enrollments.licence-request.update', $enrollment) }}" class="mt-2 space-y-2">
+            @csrf
+            @method('PUT')
+            <p class="max-w-prose text-sm text-zinc-600">{{ __('The driver filled in more than one licence request: move the enrollment to the right one. A request for another year moves to :year, and the renewal covered by the option moves with the enrollment.', ['year' => $championshipYear]) }}</p>
+            <div class="flex flex-wrap items-center gap-2">
+                <select name="licence_request" aria-label="{{ __('Licence request') }}" class="rounded-md border-zinc-300 shadow-xs focus:border-orange-300 focus:ring-3 focus:ring-orange-200/50">
+                    @foreach ($licenceRequestCandidates as $candidate)
+                        <option value="{{ $candidate->ulid }}">
+                            {{ $candidate->holder?->fullName() ?? __('Holder not filled in yet') }}
+                            &middot; {{ $candidate->status->label() }}
+                            &middot; {{ collect([$candidate->provider?->label(), $candidate->licenceTypeLabel()])->filter()->join(' · ') ?: __('Licence not chosen yet') }}
+                            &middot; {{ __('For :year', ['year' => $candidate->validity_year]) }}{{ $candidate->validity_year !== $championshipYear ? ' → '.$championshipYear : '' }}
+                            &middot; {{ $candidate->created_at->setTimezone(config('races.timezone'))->isoFormat('L') }}
+                        </option>
+                    @endforeach
+                </select>
+                <x-secondary-button type="submit">{{ __('Move the enrollment') }}</x-secondary-button>
+            </div>
+            <x-input-error for="licence_request" />
+        </form>
+    </details>
+@endif

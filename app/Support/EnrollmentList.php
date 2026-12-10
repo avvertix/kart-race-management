@@ -142,6 +142,21 @@ class EnrollmentList
     }
 
     /**
+     * The first step of the organizer's turn with Enrollments in it, other than the one shown, to go to from an empty
+     * list.
+     */
+    public function nextWithWork(): ?EnrollmentStep
+    {
+        foreach (EnrollmentStep::yourTurn() as $step) {
+            if ($step !== $this->current && $this->count($step) > 0) {
+                return $step;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Whether there is no Enrollment at all, in any status.
      */
     public function isEmpty(): bool

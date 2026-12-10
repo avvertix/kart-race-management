@@ -115,6 +115,26 @@ class EnrollmentListTest extends TestCase
             ->assertSee(route('enrollments.index', ['championship' => (string) $current->uuid, 'step' => EnrollmentStep::Payment->value]));
     }
 
+    public function test_an_empty_step_leads_to_the_next_one_with_enrollments_to_process(): void
+    {
+        $this->readyEnrollment(Championship::factory()->openForEnrollment()->create(), 'Anna', 'First');
+        $readyUrl = route('enrollments.index', ['step' => EnrollmentStep::Ready->value]);
+
+        $this->actingAs(User::factory()->organizer()->create())
+            ->get(route('enrollments.index', ['step' => EnrollmentStep::PaymentProof->value]))
+            ->assertOk()
+            ->assertSee(__('This step is done'))
+            ->assertSee('href="'.$readyUrl.'"', false)
+            ->assertSee(__('Next: :step (:count)', ['step' => EnrollmentStep::Ready->label(), 'count' => 1]))
+            ->assertSee('<option value="'.route('enrollments.index', ['step' => EnrollmentStep::PaymentProof->value]).'" selected>', false)
+            ->assertSee(EnrollmentStep::Ready->label().' (1)');
+
+        $this->actingAs(User::factory()->organizer()->create())
+            ->get($readyUrl)
+            ->assertSee('Anna First')
+            ->assertDontSee(__('Next: :step (:count)', ['step' => EnrollmentStep::Ready->label(), 'count' => 1]));
+    }
+
     public function test_a_championship_lists_only_its_enrollments_also_once_enrollment_is_switched_off(): void
     {
         $switchedOff = Championship::factory()->create();

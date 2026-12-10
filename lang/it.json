@@ -1470,7 +1470,6 @@
     "No enrollments yet": "Ancora nessuna iscrizione",
     "Enrollments show here once drivers enroll in a championship.": "Le iscrizioni compaiono qui quando i piloti si iscrivono a un campionato.",
     "Race number :bib": "Numero di gara :bib",
-    "Change step": "Cambia passaggio",
     "Submitted on :date": "Inviata il :date",
     "Waiting for the licence request": "In attesa della richiesta di licenza",
     "No enrollments.": "Nessuna iscrizione.",
@@ -1829,5 +1828,7 @@
     "Download calendar": "Scarica calendario",
     "Saved Penalties": "Penalità salvate",
     "Payments and discounts": "Pagamenti e sconti",
-    "Race registration": "Iscrizione alle gare"
+    "Race registration": "Iscrizione alle gare",
+    "Show": "Mostra",
+    "Next: :step (:count)": "Prossimo: :step (:count)"
 }

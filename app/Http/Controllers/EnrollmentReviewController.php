@@ -20,6 +20,7 @@ use App\Models\Championship;
 use App\Models\Enrollment;
 use App\Models\PaymentChannelType;
 use App\Support\EnrollmentList;
+use App\Support\EnrollmentReview;
 use App\Support\RaceNumberAvailability;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -53,10 +54,11 @@ class EnrollmentReviewController extends Controller
     {
         $this->authorize('review', Enrollment::class);
 
-        $enrollment->load(['championship', 'licence', 'licenceRequest', 'competitorLicence', 'user', 'option', 'payments', 'reservations']);
+        $enrollment->load(['championship', 'licence', 'licenceRequest.documents', 'licenceRequest.changeRequests', 'competitorLicence', 'user', 'option', 'payments', 'reservations']);
 
         return view('enrollment.show', [
             'enrollment' => $enrollment,
+            'review' => EnrollmentReview::of($enrollment),
             'backUrl' => EnrollmentList::backUrl($request, $enrollment),
             'missing' => $enrollment->missingForConfirmation(),
             'previousNumbers' => $findPreviousNumbers($enrollment),

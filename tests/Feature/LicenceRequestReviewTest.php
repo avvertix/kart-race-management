@@ -13,6 +13,7 @@ use App\Actions\LicenceRequests\SetLicenceRequestAmount;
 use App\Actions\LicenceRequests\StoreLicenceRequestUpload;
 use App\Actions\SubmitPaymentProof;
 use App\Data\RequiredDocument;
+use App\Enums\EnrollmentStatus;
 use App\Enums\LicenceDocument;
 use App\Enums\LicenceProvider;
 use App\Enums\LicenceRequestDocumentStatus;
@@ -302,6 +303,24 @@ class LicenceRequestReviewTest extends TestCase
         $this->actingAs($licenceRequest->user)
             ->get(route('licence-requests.show', $licenceRequest))
             ->assertSee('Pay €85.50');
+    }
+
+    public function test_the_review_shows_the_enrollments_waiting_for_the_request(): void
+    {
+        $organizer = User::factory()->organizer()->create();
+        $licenceRequest = LicenceRequest::factory()->submitted()->withAllDocuments()->create();
+        $covering = Enrollment::factory()->for(Championship::factory()->openForEnrollment(coversRenewal: true)->state(['title' => 'Covering championship']))->waitingFor($licenceRequest)->create();
+        $licenceRequest->coverWith($covering);
+        $withdrawn = Enrollment::factory()->for(Championship::factory()->state(['title' => 'Withdrawn championship']))->waitingFor($licenceRequest)->create(['status' => EnrollmentStatus::Withdrawn]);
+
+        $this->actingAs($organizer)
+            ->get(route('licence-request-reviews.show', $licenceRequest))
+            ->assertSuccessful()
+            ->assertSee('Covering championship')
+            ->assertSee('Covers this request')
+            ->assertSee(route('enrollments.show', $covering), false)
+            ->assertDontSee('Withdrawn championship')
+            ->assertDontSee(route('enrollments.show', $withdrawn), false);
     }
 
     public function test_a_request_covered_by_an_enrollment_is_verified_without_an_amount(): void

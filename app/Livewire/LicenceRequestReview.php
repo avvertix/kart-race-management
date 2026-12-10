@@ -20,6 +20,7 @@ use App\Enums\LicenceProvider;
 use App\Enums\LicenceRequestDocumentStatus;
 use App\Enums\LicenceRequestPaymentStatus;
 use App\Enums\LicenceRequestSection;
+use App\Models\Enrollment;
 use App\Models\LicenceRequest;
 use App\Models\LicenceRequestDocument;
 use App\Models\PaymentChannelType;
@@ -27,6 +28,8 @@ use App\Models\User;
 use App\Support\LicenceCatalogue;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
@@ -265,7 +268,7 @@ class LicenceRequestReview extends Component
 
     public function render(): View
     {
-        $licenceRequest = $this->licenceRequest->refresh()->load(['user', 'documents', 'changeRequests', 'latestPayment', 'coveringEnrollment.championship', 'licence']);
+        $licenceRequest = $this->licenceRequest->refresh()->load(['user', 'documents', 'changeRequests', 'latestPayment', 'licence']);
 
         $changesRequestedAt = $licenceRequest->changes_requested_at;
         $isNew = fn (RequiredDocument $required) => $licenceRequest->uploadFor($required)?->isUploadedAfter($changesRequestedAt) === true;
@@ -282,7 +285,24 @@ class LicenceRequestReview extends Component
             'selectedDocument' => $uploads->firstWhere('id', $this->selectedDocumentId) ?? $uploads->first(),
             'previousLicenceOfAnotherUser' => $licenceRequest->previousLicenceOfAnotherUser(),
             'renewalPrice' => LicenceCatalogue::renewalPriceLabel(),
+            'enrollments' => $this->enrollments($licenceRequest),
         ]);
+    }
+
+    /**
+     * The Enrollments waiting for the request, and the one covering it, with what the organizer checks at a glance.
+     *
+     * @return Collection<int, Enrollment>
+     */
+    private function enrollments(LicenceRequest $licenceRequest): Collection
+    {
+        return Enrollment::query()
+            ->where(fn (Builder $query) => $query
+                ->where(fn (Builder $query) => $query->whereBelongsTo($licenceRequest)->active())
+                ->when($licenceRequest->covering_enrollment_id !== null, fn (Builder $query) => $query->orWhereKey($licenceRequest->covering_enrollment_id)))
+            ->with(['championship', 'option', 'reservations'])
+            ->oldest()
+            ->get();
     }
 
     private function findDocument(int $documentId): LicenceRequestDocument

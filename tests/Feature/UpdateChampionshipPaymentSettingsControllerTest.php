@@ -29,7 +29,7 @@ class UpdateChampionshipPaymentSettingsControllerTest extends TestCase
                 'bank_holder' => 'Test Holder',
             ]);
 
-        $response->assertRedirect(route('championships.show', $championship));
+        $response->assertRedirect(route('championships.payment-settings.edit', $championship));
         $response->assertSessionHas('flash.banner', __(':championship cost and payment updated.', [
             'championship' => $championship->title,
         ]));
@@ -51,7 +51,7 @@ class UpdateChampionshipPaymentSettingsControllerTest extends TestCase
 
         $response = $this
             ->actingAs($user)
-            ->from(route('championships.show', $championship))
+            ->from(route('championships.payment-settings.edit', $championship))
             ->put(route('championships.payment.update', $championship), [
                 'registration_price' => 'invalid',
                 'bank' => '',
@@ -59,7 +59,7 @@ class UpdateChampionshipPaymentSettingsControllerTest extends TestCase
                 'bank_holder' => '',
             ]);
 
-        $response->assertRedirect(route('championships.show', $championship));
+        $response->assertRedirect(route('championships.payment-settings.edit', $championship));
         $response->assertSessionHasErrors(['registration_price', 'bank', 'bank_account']);
     }
 
@@ -71,7 +71,7 @@ class UpdateChampionshipPaymentSettingsControllerTest extends TestCase
 
         $response = $this
             ->actingAs($user)
-            ->from(route('championships.show', $championship))
+            ->from(route('championships.payment-settings.edit', $championship))
             ->put(route('championships.payment.update', $championship), [
                 'registration_price' => '-100',
                 'bank' => 'Test Bank',
@@ -79,7 +79,7 @@ class UpdateChampionshipPaymentSettingsControllerTest extends TestCase
                 'bank_holder' => '',
             ]);
 
-        $response->assertRedirect(route('championships.show', $championship));
+        $response->assertRedirect(route('championships.payment-settings.edit', $championship));
         $response->assertSessionHasErrors(['registration_price']);
     }
 }

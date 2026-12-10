@@ -31,7 +31,7 @@ class UpdateChampionshipBibSettingsController extends Controller
 
         $championship->save();
 
-        return to_route('championships.show', $championship)
+        return to_route('championships.registration-settings.edit', $championship)
             ->with('flash.banner', __(':championship BIB settings updated.', [
                 'championship' => $championship->title,
             ]));

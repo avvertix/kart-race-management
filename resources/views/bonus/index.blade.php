@@ -13,7 +13,7 @@
         @endcan
 
         @can('update', $championship)
-            <x-button-link href="{{ route('championships.bonus-settings.edit', $championship) }}">
+            <x-button-link href="{{ route('championships.payment-settings.edit', $championship) }}">
                 {{ __('Bonus settings') }}
             </x-button-link>
         @endcan

@@ -21,6 +21,7 @@ use App\Http\Controllers\ChampionshipPenaltyController;
 use App\Http\Controllers\ChampionshipPenaltyImportController;
 use App\Http\Controllers\ChampionshipPointSchemeController;
 use App\Http\Controllers\ChampionshipPromoCodeController;
+use App\Http\Controllers\ChampionshipSettingsController;
 use App\Http\Controllers\ChampionshipTireController;
 use App\Http\Controllers\CommunicationMessageController;
 use App\Http\Controllers\ConfigureRacePenaltySheetController;
@@ -133,6 +134,9 @@ Route::middleware([
         Route::get('championships/{championship}/banner', [ChampionshipBannerController::class, 'index'])
             ->middleware('cache.headers:public;max_age=3600')
             ->name('championships.banner.index');
+
+        Route::get('championships/{championship}/registration-settings', [ChampionshipSettingsController::class, 'registration'])->name('championships.registration-settings.edit');
+        Route::get('championships/{championship}/payment-settings', [ChampionshipSettingsController::class, 'payments'])->name('championships.payment-settings.edit');
 
         Route::put('championships/{championship}/payment', UpdateChampionshipPaymentSettingsController::class)->name('championships.payment.update');
 
@@ -294,6 +298,7 @@ Route::middleware([
             Route::get('championships/{championship}/enrollments', [ChampionshipEnrollmentController::class, 'index'])->name('championships.enrollments.index');
             Route::get('championships/{championship}/enrollments/create', [ChampionshipEnrollmentController::class, 'create'])->name('championships.enrollments.create');
             Route::post('championships/{championship}/enrollments', [ChampionshipEnrollmentController::class, 'store'])->name('championships.enrollments.store');
+            Route::get('enrollments', [EnrollmentReviewController::class, 'index'])->name('enrollments.index');
             Route::get('enrollments/{enrollment}', [EnrollmentReviewController::class, 'show'])->name('enrollments.show');
             Route::post('enrollments/{enrollment}/verify-licence', [EnrollmentReviewController::class, 'verifyLicence'])->name('enrollments.verify-licence');
             Route::post('enrollments/{enrollment}/confirm', [EnrollmentReviewController::class, 'confirm'])->name('enrollments.confirm');

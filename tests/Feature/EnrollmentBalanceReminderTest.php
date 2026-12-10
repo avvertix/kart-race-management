@@ -11,6 +11,7 @@ use App\Actions\Enrollments\ReviewEnrollmentPayment;
 use App\Actions\Enrollments\WithdrawEnrollment;
 use App\Actions\SubmitPaymentProof;
 use App\Enums\EnrollmentStatus;
+use App\Enums\EnrollmentStep;
 use App\Enums\NotificationType;
 use App\Models\Championship;
 use App\Models\Enrollment;
@@ -142,14 +143,14 @@ class EnrollmentBalanceReminderTest extends TestCase
             ->assertSeeInOrder(['O100001', __('Overdue'), 'N100001']);
 
         $this->actingAs($organizer)
-            ->get(route('championships.enrollments.index', [$overdue->championship, 'overdue' => 1]))
+            ->get(route('championships.enrollments.index', [$overdue->championship, 'step' => EnrollmentStep::Overdue->value]))
             ->assertSee('O100001')
             ->assertDontSee('N100001');
 
         $this->actingAs($organizer)
             ->get(route('dashboard'))
             ->assertSee(trans_choice(':count overdue balance|:count overdue balances', 1, ['count' => 1]))
-            ->assertSee(route('championships.enrollments.index', [$overdue->championship, 'overdue' => 1]), false);
+            ->assertSee(route('championships.enrollments.index', [$overdue->championship, 'step' => EnrollmentStep::Overdue->value]), false);
 
         $this->actingAs($overdue->user)
             ->get(route('dashboard'))

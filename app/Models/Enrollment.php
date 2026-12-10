@@ -8,6 +8,7 @@ use App\Data\HolderData;
 use App\Enums\BibReservationStatus;
 use App\Enums\EnrollmentPaymentStatus;
 use App\Enums\EnrollmentStatus;
+use App\Enums\EnrollmentStep;
 use App\Enums\LicenceRequestStatus;
 use App\Enums\LicenceRole;
 use App\Enums\PaymentStatus;
@@ -559,6 +560,33 @@ class Enrollment extends Model implements Payable
             $this->licence !== null && $this->licence->validity_year !== $this->championship->start_at->year ? (string) __('The licence is not valid in the championship year.') : null,
             ! $this->isPaymentSettled() ? (string) ($this->paidAmount() > 0 ? __('The balance is not paid yet.') : __('The payment is not confirmed yet.')) : null,
             $this->licence !== null && $this->isMissingCompetitor() ? (string) __('The driver is underage and no competitor is named.') : null,
+        ]));
+    }
+
+    /**
+     * The steps the Enrollment is in for the organizer: every one it still needs, or ready to confirm when nothing is
+     * missing, see missingForConfirmation(). A closed one is in none.
+     *
+     * @return array<int, EnrollmentStep>
+     */
+    public function steps(): array
+    {
+        if (! $this->status->isActive()) {
+            return [];
+        }
+
+        $isSubmitted = $this->status === EnrollmentStatus::Submitted;
+        $submittedLicence = $isSubmitted ? $this->licence : null;
+
+        return array_values(array_filter([
+            $isSubmitted && $this->missingForConfirmation() === [] ? EnrollmentStep::Ready : null,
+            $this->hasPaymentUnderReview() ? EnrollmentStep::PaymentProof : null,
+            $submittedLicence !== null && ! $submittedLicence->isVerifiedOrEmitted() ? EnrollmentStep::LicenceToVerify : null,
+            $isSubmitted && $submittedLicence === null ? EnrollmentStep::LicenceRequest : null,
+            $isSubmitted && ! $this->isPaymentSettled() && ! $this->hasPaymentUnderReview() ? EnrollmentStep::Payment : null,
+            $submittedLicence !== null && $this->isMissingCompetitor() ? EnrollmentStep::Competitor : null,
+            $this->isOverdue() ? EnrollmentStep::Overdue : null,
+            $submittedLicence !== null && ($submittedLicence->role !== LicenceRole::Driver || $submittedLicence->validity_year !== $this->championship->start_at->year) ? EnrollmentStep::LicenceNotValid : null,
         ]));
     }
 

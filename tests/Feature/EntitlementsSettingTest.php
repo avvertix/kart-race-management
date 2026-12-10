@@ -47,7 +47,7 @@ class EntitlementsSettingTest extends TestCase
 
         $this->actingAs($organizer)
             ->put(route('championships.entitlement-settings.update', $championship), ['entitlements_enabled' => '1'])
-            ->assertRedirect(route('championships.edit', $championship));
+            ->assertRedirect(route('championships.payment-settings.edit', $championship));
 
         $this->assertTrue($championship->fresh()->entitlements_enabled);
 

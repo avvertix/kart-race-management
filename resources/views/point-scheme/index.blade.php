@@ -1,4 +1,4 @@
-<x-championship-page-layout :$championship>
+<x-championship-settings-layout :$championship>
     <x-slot name="title">
         {{ __('Point Schemes') }} - {{ $championship->title }}
     </x-slot>
@@ -50,4 +50,4 @@
 
     </x-table>
 
-</x-championship-page-layout>
+</x-championship-settings-layout>

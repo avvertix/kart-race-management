@@ -1,4 +1,4 @@
-<x-championship-page-layout :$championship>
+<x-championship-settings-layout :$championship>
     <x-slot name="title">
         {{ __('Saved Penalties') }} - {{ $championship->title }}
     </x-slot>
@@ -59,4 +59,4 @@
         @endforelse
     </x-table>
 
-</x-championship-page-layout>
+</x-championship-settings-layout>

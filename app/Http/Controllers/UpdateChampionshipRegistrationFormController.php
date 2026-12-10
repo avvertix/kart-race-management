@@ -23,7 +23,7 @@ class UpdateChampionshipRegistrationFormController extends Controller
             'registration_form' => blank($validated['registration_form'] ?? null) ? null : RegistrationForm::from($validated['registration_form']),
         ]);
 
-        return to_route('championships.show', $championship)
+        return to_route('championships.registration-settings.edit', $championship)
             ->with('flash.banner', __(':championship registration form updated.', [
                 'championship' => $championship->title,
             ]));

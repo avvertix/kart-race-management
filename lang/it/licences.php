@@ -80,6 +80,41 @@ return [
         'withdrawn' => 'Ritirata',
     ],
 
+    'enrollment_step' => [
+        'ready' => [
+            'label' => 'Da confermare',
+            'description' => 'È tutto in ordine. Apri ogni iscrizione per confermarla.',
+        ],
+        'payment-proof' => [
+            'label' => 'Ricevute di pagamento',
+            'description' => 'Confronta la ricevuta caricata con il conto bancario.',
+        ],
+        'licence-to-verify' => [
+            'label' => 'Licenze da verificare',
+            'description' => 'Dichiarate dal pilota, non ancora controllate.',
+        ],
+        'licence-request' => [
+            'label' => 'Richieste di licenza',
+            'description' => 'L\'iscrizione prosegue quando la licenza viene emessa.',
+        ],
+        'payment' => [
+            'label' => 'Pagamenti dei piloti',
+            'description' => 'Non ancora pagate, o non per intero.',
+        ],
+        'competitor' => [
+            'label' => 'Concorrente mancante',
+            'description' => 'Piloti minorenni senza un concorrente.',
+        ],
+        'overdue' => [
+            'label' => 'Saldi scaduti',
+            'description' => 'Oltre la scadenza. Decidi tu se mantenerle.',
+        ],
+        'licence-not-valid' => [
+            'label' => 'Licenze non valide',
+            'description' => 'Non sono licenze pilota, o non valgono nell\'anno del campionato.',
+        ],
+    ],
+
     'bib_reservation_status' => [
         'pending' => 'In attesa',
         'confirmed' => 'Confermata',

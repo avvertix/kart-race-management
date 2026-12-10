@@ -3,40 +3,26 @@
         {{ $championship->title }}
     </x-slot>
     <x-slot name="actions">
-        <x-button-link href="{{ route('calendar.championship.races', ['championship' => $championship->uuid, 'format' => 'ics']) }}">
-            {{ __('Download calendar') }}
-        </x-button-link>
-
-        @can('create', \App\Model\Race::class)
+        @can('create', \App\Models\Race::class)
             <x-button-link href="{{ route('championships.races.create', $championship) }}">
                 {{ __('Add race') }}
             </x-button-link>
         @endcan
 
-        @can('create', \App\Model\Race::class)
-            <x-button-link href="{{ route('championships.races.import.create', $championship) }}">
-                {{ __('Import races') }}
-            </x-button-link>
-        @endcan
+        <flux:dropdown position="bottom" align="end">
+            <flux:button icon="ellipsis-horizontal" :aria-label="__('More actions')" />
 
-        @can('update', $championship)
-            <x-button-link href="{{ route('championships.licence-settings.edit', $championship) }}">
-                {{ __('Accepted licences') }}
-            </x-button-link>
-            @feature(\App\Features\LicencesAndEnrollments::class)
-                <x-button-link href="{{ route('championships.enrollment-settings.edit', $championship) }}">
-                    {{ __('Enrollment') }}
-                </x-button-link>
-                @if ($championship->enrollment->enabled)
-                    <x-button-link href="{{ route('championships.enrollments.index', $championship) }}">
-                        {{ __('Enrollments') }}
-                    </x-button-link>
-                @endif
-            @endfeature
-            <x-button-link href="{{ route('championships.edit', $championship) }}">
-                {{ __('Edit championship') }}
-            </x-button-link>
-        @endcan
+            <flux:menu>
+                @can('create', \App\Models\Race::class)
+                    <flux:menu.item :href="route('championships.races.import.create', $championship)">
+                        {{ __('Import races') }}
+                    </flux:menu.item>
+                @endcan
+                <flux:menu.item :href="route('calendar.championship.races', ['championship' => $championship->uuid, 'format' => 'ics'])">
+                    {{ __('Download calendar') }}
+                </flux:menu.item>
+            </flux:menu>
+        </flux:dropdown>
     </x-slot>
 
         <x-highlighted-races :championship="$championship" class="mb-10" />
@@ -71,7 +57,7 @@
                 <tr>
                     <td colspan="5" class="px-3 py-4 space-y-2 text-center">
                         <p>{{ __('No races at the moment') }}</p>
-                        @can('create', \App\Model\Race::class)
+                        @can('create', \App\Models\Race::class)
                             <p>
                                 <x-button-link href="{{ route('championships.races.create', $championship) }}">
                                     {{ __('Create a race') }}

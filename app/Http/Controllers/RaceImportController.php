@@ -10,6 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class RaceImportController extends Controller
@@ -63,7 +64,7 @@ class RaceImportController extends Controller
             [
                 'races.*.start' => 'required|date|after:today',
                 'races.*.end' => 'nullable|date|after:start',
-                'races.*.title' => 'required|string|max:250|unique:'.Race::class.',title',
+                'races.*.title' => ['required', 'string', 'max:250', 'distinct', Rule::unique(Race::class, 'title')->where('championship_id', $championship->getKey())],
                 'races.*.description' => 'nullable|string|max:1000',
                 'races.*.track' => 'required|string|max:250',
             ],

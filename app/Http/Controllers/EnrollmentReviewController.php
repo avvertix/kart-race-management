@@ -16,8 +16,10 @@ use App\Actions\Enrollments\ReviewEnrollmentPayment;
 use App\Actions\Enrollments\SetEnrollmentCompetitor;
 use App\Actions\Enrollments\WithdrawEnrollment;
 use App\Enums\EnrollmentStatus;
+use App\Models\Championship;
 use App\Models\Enrollment;
 use App\Models\PaymentChannelType;
+use App\Support\EnrollmentList;
 use App\Support\RaceNumberAvailability;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -32,9 +34,22 @@ use Illuminate\View\View;
 class EnrollmentReviewController extends Controller
 {
     /**
+     * The Enrollments of all championships by what they still need, or by status, see EnrollmentList.
+     */
+    public function index(Request $request): View
+    {
+        $this->authorize('viewAny', Enrollment::class);
+
+        return view('enrollment.index', [
+            'list' => EnrollmentList::for($request),
+            'championships' => Championship::query()->whereHas('enrollments')->orderByDesc('start_at')->get(),
+        ]);
+    }
+
+    /**
      * The Enrollment with what is still missing before it can be confirmed, and the numbers its driver used before.
      */
-    public function show(Enrollment $enrollment, FindPreviousNumbers $findPreviousNumbers): View
+    public function show(Request $request, Enrollment $enrollment, FindPreviousNumbers $findPreviousNumbers): View
     {
         $this->authorize('review', Enrollment::class);
 
@@ -42,6 +57,7 @@ class EnrollmentReviewController extends Controller
 
         return view('enrollment.show', [
             'enrollment' => $enrollment,
+            'backUrl' => EnrollmentList::backUrl($request, $enrollment),
             'missing' => $enrollment->missingForConfirmation(),
             'previousNumbers' => $findPreviousNumbers($enrollment),
             'availability' => RaceNumberAvailability::in($enrollment->championship, array_filter([$enrollment->licence?->number_hash]), $enrollment),

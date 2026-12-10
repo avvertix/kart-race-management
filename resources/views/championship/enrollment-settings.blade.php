@@ -1,4 +1,4 @@
-<x-championship-page-layout :$championship>
+<x-championship-settings-layout :$championship>
     <x-slot name="title">
         {{ __('Enrollment') }} - {{ $championship->title }}
     </x-slot>
@@ -124,4 +124,4 @@
             <x-button-link href="{{ route('championships.enrollment-options.create', $championship) }}">{{ __('Add an option') }}</x-button-link>
         </div>
     </div>
-</x-championship-page-layout>
+</x-championship-settings-layout>

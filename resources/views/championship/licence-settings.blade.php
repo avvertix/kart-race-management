@@ -1,4 +1,4 @@
-<x-championship-page-layout :$championship>
+<x-championship-settings-layout :$championship>
     <x-slot name="title">
         {{ __('Accepted licences') }} - {{ $championship->title }}
     </x-slot>
@@ -99,4 +99,4 @@
 
     </form>
 
-</x-championship-page-layout>
+</x-championship-settings-layout>

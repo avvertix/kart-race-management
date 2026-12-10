@@ -2679,7 +2679,7 @@ parameters:
 		-
 			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
 			identifier: property.notFound
-			count: 4
+			count: 5
 			path: app/Http/Controllers/RaceParticipantController.php
 
 		-
@@ -3929,6 +3929,12 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: app/Livewire/ParticipantListing.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Livewire/ParticipantSelector.php
 
 		-
 			message: '#^Method App\\Livewire\\ParticipantSelector\:\:mount\(\) has no return type specified\.$#'

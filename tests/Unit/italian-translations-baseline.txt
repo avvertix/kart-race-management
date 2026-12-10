@@ -91,7 +91,6 @@ Disabled
 Disabled, all drivers must use the same BIB
 Discount
 Dismiss
-Download calendar
 Draft
 Driver Fiscal Code
 Driver email
@@ -245,7 +244,6 @@ Save category
 Save changes
 Save race
 Save tire
-Saved Penalties
 Saved penalties help quickly compile penalty messages during a race.
 Saved templates
 Saved!

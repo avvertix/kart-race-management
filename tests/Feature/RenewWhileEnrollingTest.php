@@ -8,12 +8,14 @@ use App\Actions\LicenceRequests\RejectLicenceRequest;
 use App\Enums\EnrollmentPaymentStatus;
 use App\Enums\EnrollmentStatus;
 use App\Enums\LicenceRequestStatus;
+use App\Livewire\LicenceRequestForm;
 use App\Models\Championship;
 use App\Models\Enrollment;
 use App\Models\Licence;
 use App\Models\LicenceRequest;
 use App\Models\User;
 use Illuminate\Support\Facades\Notification;
+use Livewire\Livewire;
 use Plannr\Laravel\FastRefreshDatabase\Traits\FastRefreshDatabase;
 use Tests\EnablesLicencesAndEnrollments;
 use Tests\TestCase;
@@ -47,7 +49,9 @@ class RenewWhileEnrollingTest extends TestCase
         $licenceRequest = LicenceRequest::query()->sole();
         $enrollment = $championship->enrollments()->sole();
 
-        $response->assertRedirect(route('licence-requests.edit', $licenceRequest));
+        $response->assertRedirect(route('my-enrollments.show', $enrollment))
+            ->assertSessionHas('enrollment.arrival', 'enrolled')
+            ->assertSessionMissing('flash.banner');
 
         $this->assertSame(LicenceRequestStatus::Draft, $licenceRequest->status);
         $this->assertSame(2027, $licenceRequest->validity_year);
@@ -55,13 +59,36 @@ class RenewWhileEnrollingTest extends TestCase
         $this->assertTrue($enrollment->licenceRequest->is($licenceRequest));
 
         $this->actingAs($user)
+            ->withSession(['enrollment.arrival' => 'enrolled'])
             ->get(route('my-enrollments.show', $enrollment))
-            ->assertSee('Licence request to complete')
+            ->assertSeeInOrder(['Enrollment submitted, not complete yet.', 'Complete the licence request', 'A200001', 'Pay'])
             ->assertSee(route('licence-requests.edit', $licenceRequest));
 
         $this->actingAs($user)
             ->get(route('licence-requests.show', $licenceRequest))
             ->assertSee(route('my-enrollments.show', $enrollment));
+    }
+
+    public function test_sending_the_request_returns_to_the_enrollment_waiting_for_it_with_the_payment_still_due(): void
+    {
+        $championship = $this->championship();
+        $user = User::factory()->create();
+        $licenceRequest = LicenceRequest::factory()->withLicenceAndHolder()->withAllDocuments()->for($user)->create(['validity_year' => 2027]);
+        $enrollment = Enrollment::factory()->for($championship)->waitingFor($licenceRequest)->create(['amount' => 20000, 'payment_status' => EnrollmentPaymentStatus::AwaitingPayment]);
+
+        Livewire::actingAs($user)
+            ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest])
+            ->set('declared', true)
+            ->call('submit')
+            ->assertRedirect(route('my-enrollments.show', $enrollment));
+
+        $this->assertSame(LicenceRequestStatus::Submitted, $licenceRequest->fresh()->status);
+
+        $this->actingAs($user)
+            ->withSession(['enrollment.arrival' => 'request-sent'])
+            ->get(route('my-enrollments.show', $enrollment))
+            ->assertSeeInOrder(['Licence request sent.', '1 thing left for you', 'With the organizer', 'Pay €200.00'])
+            ->assertDontSee(route('licence-requests.edit', $licenceRequest));
     }
 
     public function test_after_a_rejected_request_the_driver_picks_another_licence_keeping_the_payment(): void

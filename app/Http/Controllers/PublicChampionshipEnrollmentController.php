@@ -6,8 +6,6 @@ namespace App\Http\Controllers;
 
 use App\Actions\Enrollments\SubmitEnrollment;
 use App\Actions\TransferParticipationLicence;
-use App\Enums\EnrollmentPaymentStatus;
-use App\Enums\LicenceRequestStatus;
 use App\Models\Championship;
 use App\Models\Enrollment;
 use App\Models\EnrollmentOption;
@@ -77,15 +75,7 @@ class PublicChampionshipEnrollmentController extends Controller
             'bib' => $request->input('bib'),
         ]);
 
-        if ($enrollment->licenceRequest?->status === LicenceRequestStatus::Draft) {
-            return to_route('licence-requests.edit', $enrollment->licenceRequest)
-                ->with('flash.banner', __('Enrollment submitted. Complete the licence request: the enrollment waits for it.'));
-        }
-
-        return to_route('my-enrollments.show', $enrollment)
-            ->with('flash.banner', $enrollment->payment_status === EnrollmentPaymentStatus::AwaitingPayment
-                ? __('Enrollment submitted. Pay for it to complete it.')
-                : __('Enrollment submitted. The organizer will confirm it.'));
+        return to_route('my-enrollments.show', $enrollment)->with('enrollment.arrival', 'enrolled');
     }
 
     /**

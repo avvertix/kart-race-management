@@ -11,8 +11,8 @@ use App\Actions\Enrollments\SetEnrollmentCompetitor;
 use App\Actions\Enrollments\SubmitEnrollment;
 use App\Actions\Enrollments\WithdrawEnrollment;
 use App\Actions\SubmitPaymentProof;
-use App\Enums\LicenceRequestStatus;
 use App\Models\Enrollment;
+use App\Support\EnrollmentProgress;
 use App\Support\EnrollmentSubjects;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -25,7 +25,7 @@ class MyEnrollmentController extends Controller
     /**
      * The Enrollment of the signed-in User: what is enrolled, the race number, and its payment with the proof upload.
      */
-    public function show(Enrollment $enrollment): View
+    public function show(Request $request, Enrollment $enrollment): View
     {
         $this->authorize('view', $enrollment);
 
@@ -34,6 +34,8 @@ class MyEnrollmentController extends Controller
         return view('my-enrollment.show', [
             'enrollment' => $enrollment,
             'championship' => $enrollment->championship,
+            'progress' => EnrollmentProgress::of($enrollment, $request->user()),
+            'arrival' => $request->session()->get('enrollment.arrival'),
             'subjects' => Gate::allows('changeLicence', $enrollment) ? EnrollmentSubjects::for($enrollment->user, $enrollment->championship) : collect(),
             'options' => Gate::allows('changeOption', $enrollment)
                 ? $enrollment->championship->enrollmentOptions()->offeredFor(SubmitEnrollment::categoryOf($enrollment->licence, $enrollment->licenceRequest, null))->get()
@@ -89,11 +91,6 @@ class MyEnrollmentController extends Controller
             'licence_request' => $kind === 'licence_request' ? $ulid : null,
             'renew' => $kind === 'renew' ? $ulid : null,
         ]);
-
-        if ($enrollment->licenceRequest?->status === LicenceRequestStatus::Draft) {
-            return to_route('licence-requests.edit', $enrollment->licenceRequest)
-                ->with('flash.banner', __('Complete the licence request: the enrollment waits for it.'));
-        }
 
         return to_route('my-enrollments.show', $enrollment)
             ->with('flash.banner', __('Licence of the enrollment changed.'));

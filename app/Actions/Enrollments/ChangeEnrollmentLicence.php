@@ -66,7 +66,7 @@ class ChangeEnrollmentLicence
             if (filled($validated['renew'] ?? null)) {
                 $licenceRequest = ($this->startLicenceRenewal)(
                     $user,
-                    Licence::findByUlid($validated['renew'] === SubmitEnrollment::RENEW_NEW ? null : $validated['renew']),
+                    SubmitEnrollment::renewalSource($validated['renew']),
                     $championship->start_at->year,
                 );
             }

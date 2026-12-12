@@ -8,6 +8,8 @@ use App\Actions\TransferParticipationLicence;
 use App\Data\HolderData;
 use App\Enums\LicenceProvider;
 use App\Enums\LicenceSource;
+use App\Models\Championship;
+use App\Models\Enrollment;
 use App\Models\Licence;
 use App\Models\LicenceRequest;
 use App\Rules\LicenseNumberValidationRule;
@@ -57,6 +59,9 @@ class MyLicenceController extends Controller
             'renewableLicenceIds' => $this->renewableLicenceIds($licences, $licenceRequests, $renewalYear),
             'renewalYear' => $renewalYear,
             'participations' => TransferParticipationLicence::candidates($request->user()),
+            'renewingChampionships' => $request->user()->can('create', Enrollment::class)
+                ? Championship::openForEnrollment()->filter(fn (Championship $championship) => $championship->enrollmentOptions()->offered()->where('covers_licence_renewal', true)->exists())->values()
+                : collect(),
         ]);
     }
 

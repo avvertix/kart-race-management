@@ -74,6 +74,19 @@ class EnrollmentProgress
     }
 
     /**
+     * What a list of Enrollments shows for this one: the first task waiting for the driver, or who it waits for.
+     */
+    public function nextStep(Enrollment $enrollment): string
+    {
+        return match (true) {
+            ! $enrollment->status->isActive() => $enrollment->status->label(),
+            $this->firstTodo() !== null => collect($this->tasks)->firstWhere('state', 'todo')['title'],
+            $enrollment->status === EnrollmentStatus::Confirmed => $enrollment->status->label(),
+            default => __('Waiting for the organizer to confirm'),
+        };
+    }
+
+    /**
      * The key of the first task waiting for the driver.
      */
     public function firstTodo(): ?string

@@ -163,7 +163,7 @@ class EnrollmentDepositTest extends TestCase
 
         $this->actingAs($user)
             ->get(route('dashboard'))
-            ->assertSee(__('Payment').': '.EnrollmentPaymentStatus::DepositPaid->label());
+            ->assertSee(__('Pay the balance of :amount', ['amount' => '€650.00']));
 
         $this->actingAs($organizer)
             ->post(route('enrollments.confirm', $enrollment))

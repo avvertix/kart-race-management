@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Actions\Enrollments;
 
 use App\Actions\LicenceRequests\StartLicenceRenewal;
+use App\Actions\TransferParticipationLicence;
 use App\Models\Championship;
 use App\Models\DriverLicence;
 use App\Models\Enrollment;
 use App\Models\EnrollmentOption;
 use App\Models\Licence;
 use App\Models\LicenceRequest;
+use App\Models\Participant;
 use App\Models\User;
 use App\Support\EnrollmentSubjects;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +26,12 @@ class SubmitEnrollment
      * The value of `renew` that starts an empty renewal, for a licence that isn't on the platform.
      */
     public const RENEW_NEW = 'new';
+
+    /**
+     * The prefix of `renew` values that start a renewal from a race participation of a Driver the User linked, followed by
+     * the participation's UUID.
+     */
+    public const RENEW_FROM_RACE = 'race-';
 
     public function __construct(
         private CreateEnrollment $createEnrollment,
@@ -62,12 +70,12 @@ class SubmitEnrollment
 
         $licence = Licence::findByUlid($validated['licence'] ?? null);
         $licenceRequest = isset($validated['licence_request']) ? LicenceRequest::query()->where('ulid', $validated['licence_request'])->sole() : null;
-        $previous = $renews ? Licence::findByUlid($validated['renew'] === self::RENEW_NEW ? null : $validated['renew']) : null;
+        $previous = $renews ? self::renewalSource($validated['renew']) : null;
         $competitorLicence = Licence::findByUlid($validated['competitor_licence'] ?? null);
 
         $option = $this->chosenOption($championship, self::categoryOf($licence, $licenceRequest, $previous), $validated['option'] ?? null);
 
-        $holder = $licence->holder ?? $licenceRequest->holder ?? $previous?->holder;
+        $holder = $licence->holder ?? $licenceRequest->holder ?? ($previous instanceof Participant ? TransferParticipationLicence::holder($previous) : $previous?->holder);
 
         if ($competitorLicence === null && $holder !== null && $championship->requiresCompetitorFor($holder) && ! self::hasParentAsCompetitor($licence)) {
             throw ValidationException::withMessages(['competitor_licence' => __('The driver is underage: name the competitor.')]);
@@ -114,13 +122,26 @@ class SubmitEnrollment
 
     /**
      * The race licence category of what is enrolled: the Licence's, the requested Licence Type's, or the renewed
-     * Licence's; null when not known yet, e.g. renewing a licence not on the platform.
+     * Licence's or race participation's; null when not known yet, e.g. renewing a licence not on the platform.
      */
-    public static function categoryOf(?Licence $licence, ?LicenceRequest $licenceRequest, ?Licence $previous): ?DriverLicence
+    public static function categoryOf(?Licence $licence, ?LicenceRequest $licenceRequest, Licence|Participant|null $previous): ?DriverLicence
     {
         return $licence->race_licence_category
             ?? $licenceRequest?->licenceTypeData()->raceLicenceCategory
-            ?? $previous?->race_licence_category;
+            ?? ($previous instanceof Participant ? $previous->licence_type : $previous?->race_licence_category);
+    }
+
+    /**
+     * What a validated `renew` value renews: a Licence by ULID, a race participation (RENEW_FROM_RACE), or nothing for
+     * a licence not on the platform (RENEW_NEW).
+     */
+    public static function renewalSource(string $renew): Licence|Participant|null
+    {
+        return match (true) {
+            $renew === self::RENEW_NEW => null,
+            str_starts_with($renew, self::RENEW_FROM_RACE) => Participant::query()->where('uuid', mb_substr($renew, mb_strlen(self::RENEW_FROM_RACE)))->sole(),
+            default => Licence::findByUlid($renew),
+        };
     }
 
     /**

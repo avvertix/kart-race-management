@@ -6,9 +6,11 @@ namespace App\Support;
 
 use App\Actions\Enrollments\PickRaceNumber;
 use App\Actions\Enrollments\SubmitEnrollment;
+use App\Actions\TransferParticipationLicence;
 use App\Models\Championship;
 use App\Models\Licence;
 use App\Models\LicenceRequest;
+use App\Models\Participant;
 use App\Models\User;
 use Illuminate\Support\Collection;
 
@@ -19,8 +21,8 @@ class EnrollmentSubjects
 {
     /**
      * What the User can enroll: their driver Licences and open Licence Requests for the championship that are not enrolled
-     * yet, then the renewal of their earlier Licences of the Drivers not among those, and of a licence not on the
-     * platform. Each with whether the Driver is underage and the race number the Licence already holds, and how the forms
+     * yet, then the renewal of their earlier Licences of the Drivers not among those, of the Drivers they linked from
+     * earlier races (see TransferParticipationLicence::candidates()), and of a licence not on the platform. Each with whether the Driver is underage and the race number the Licence already holds, and how the forms
      * show it: its group (`ready`, `waiting`, `renewal` or `other`), the Driver's name and a detail line.
      *
      * @return Collection<int, array{value: string, label: string, kind: string, group: string, name: string, detail: string, category: ?int, underage: bool, parentCompetitor: bool, heldBib: ?int}>
@@ -77,40 +79,84 @@ class EnrollmentSubjects
             ->filter()
             ->all();
 
-        $renewals = Licence::query()
+        $renewable = Licence::query()
             ->managedBy($user)
             ->renewableFor($championship)
             ->orderByDesc('validity_year')
             ->get()
             ->unique(fn (Licence $licence) => $licence->holder->identityKey())
-            ->reject(fn (Licence $licence) => in_array($licence->holder->identityKey(), $coveredHolders, true))
-            ->map(fn (Licence $licence) => [
-                'value' => 'renew:'.$licence->ulid,
-                'label' => __('Renew for :year', ['year' => $year]).' · '.$licence->holder->fullName().' · '.$licence->licenceTypeLabel().' · '.$licence->number,
+            ->reject(fn (Licence $licence) => in_array($licence->holder->identityKey(), $coveredHolders, true));
+
+        $renewals = $renewable->map(fn (Licence $licence) => [
+            'value' => 'renew:'.$licence->ulid,
+            'label' => __('Renew for :year', ['year' => $year]).' · '.$licence->holder->fullName().' · '.$licence->licenceTypeLabel().' · '.$licence->number,
+            'kind' => 'renewal',
+            'group' => 'renewal',
+            'name' => $licence->holder->fullName(),
+            'detail' => collect([(string) __('Licence :number', ['number' => $licence->number]), $licence->licenceTypeLabel(), (string) __('renews for :year', ['year' => $year])])->filter()->join(' · '),
+            'category' => $licence->race_licence_category?->value,
+            'underage' => $championship->requiresCompetitorFor($licence->holder),
+            'parentCompetitor' => true,
+            'heldBib' => null,
+        ]);
+
+        $renewedHolders = [...$coveredHolders, ...$renewable->map(fn (Licence $licence) => $licence->holder->identityKey())->all()];
+
+        $raceRenewals = TransferParticipationLicence::candidates($user)
+            ->filter(fn (Participant $participation) => TransferParticipationLicence::validityYear($participation) < $year)
+            ->map(fn (Participant $participation) => ['participation' => $participation, 'holder' => TransferParticipationLicence::holder($participation)])
+            ->reject(fn (array $item) => in_array(self::identityKeyOf($item['participation']), $renewedHolders, true))
+            ->unique(fn (array $item) => self::identityKeyOf($item['participation']))
+            ->map(fn (array $item) => [
+                'value' => 'renew:'.SubmitEnrollment::RENEW_FROM_RACE.$item['participation']->uuid,
+                'label' => __('Renew for :year', ['year' => $year]).' · '.self::nameOf($item['participation']).' · '.$item['participation']->driver['licence_number'],
                 'kind' => 'renewal',
                 'group' => 'renewal',
-                'name' => $licence->holder->fullName(),
-                'detail' => __(':type licence of :year', ['type' => $licence->licenceTypeLabel(), 'year' => $licence->validity_year]).' · '.$licence->number,
-                'category' => $licence->race_licence_category?->value,
-                'underage' => $championship->requiresCompetitorFor($licence->holder),
+                'name' => self::nameOf($item['participation']),
+                'detail' => collect([
+                    (string) __('Licence :number', ['number' => $item['participation']->driver['licence_number']]),
+                    (string) __('raced :championship', ['championship' => $item['participation']->championship->title]),
+                    (string) __('renews for :year', ['year' => $year]),
+                ])->join(' · '),
+                'category' => $item['participation']->licence_type?->value,
+                'underage' => $item['holder'] !== null && $championship->requiresCompetitorFor($item['holder']),
                 'parentCompetitor' => true,
                 'heldBib' => null,
             ]);
 
         return $subjects
             ->concat($renewals->toBase())
+            ->concat($raceRenewals->values())
             ->push([
                 'value' => 'renew:'.SubmitEnrollment::RENEW_NEW,
-                'label' => __('Renew for :year', ['year' => $year]).' · '.__('a licence that is not in your account'),
+                'label' => __('Renew for :year', ['year' => $year]).' · '.__('Another driver'),
                 'kind' => 'renewal',
                 'group' => 'other',
-                'name' => (string) __('The driver is not listed'),
-                'detail' => (string) __('Renew a licence that is not in your account: you type the driver\'s details and last year\'s number in the request.'),
+                'name' => (string) __('Another driver'),
+                'detail' => (string) __('You enter their details and :year licence number after enrolling.', ['year' => $year - 1]),
                 'category' => null,
                 'underage' => false,
                 'parentCompetitor' => true,
                 'heldBib' => null,
             ])
             ->values();
+    }
+
+    /**
+     * The driver's name as registered for the race.
+     */
+    private static function nameOf(Participant $participation): string
+    {
+        return mb_trim(($participation->driver['first_name'] ?? '').' '.($participation->driver['last_name'] ?? ''));
+    }
+
+    /**
+     * What tells the race's driver apart from licence holders, as HolderData::identityKey() does.
+     */
+    private static function identityKeyOf(Participant $participation): string
+    {
+        $fiscalCode = $participation->driver['fiscal_code'] ?? null;
+
+        return mb_strtolower(filled($fiscalCode) ? $fiscalCode : self::nameOf($participation).' '.($participation->driver['birth_date'] ?? ''));
     }
 }

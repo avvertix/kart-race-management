@@ -32,11 +32,7 @@
 @endphp
 
 <x-slot name="header">
-    <h2 class="font-semibold text-xl text-zinc-800 leading-tight flex flex-wrap gap-2">
-        <span><a href="{{ route('my-licences.index') }}">{{ __('My licences') }}</a></span>
-        <span>/</span>
-        <span><a href="{{ route('licence-requests.show', $licenceRequest) }}">{{ $licenceRequest->holder ? __('Licence request for :holder', ['holder' => $licenceRequest->holder->fullName()]) : __('Licence request') }}</a></span>
-    </h2>
+    @include('partials.licence-request-breadcrumb', ['licenceRequest' => $licenceRequest, 'linksRequest' => true])
     <p class="text-sm text-zinc-500">
         {{ $licenceRequest->status->label() }}
         &middot; {{ $isChangesRequested ? __('Fix the flagged parts, everything else is accepted.') : __('Each section is saved when you continue. You can come back any time.') }}

@@ -14,6 +14,7 @@ use BaconQrCode\Renderer\RendererStyle\Fill;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use Carbon\CarbonImmutable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -187,6 +188,24 @@ class PromoCode extends Model
     public function entitlement(): MorphOne
     {
         return $this->morphOne(Entitlement::class, 'source');
+    }
+
+    /**
+     * The codes whose code or notes contain the search, e.g. a driver's name or an award. A blank search keeps them all.
+     *
+     * @param  Builder<PromoCode>  $query
+     */
+    public function scopeMatching(Builder $query, ?string $search): void
+    {
+        if (blank($search)) {
+            return;
+        }
+
+        $pattern = '%'.addcslashes($search, '%_\\').'%';
+
+        $query->where(fn (Builder $query) => $query
+            ->where('code', 'LIKE', $pattern)
+            ->orWhere('notes', 'LIKE', $pattern));
     }
 
     /**

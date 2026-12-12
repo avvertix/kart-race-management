@@ -1896,5 +1896,11 @@
     "Enrolling needs the driver's :year licence. If they don't have it yet, the renewal starts with the enrollment and the organizer confirms it once the licence is issued.": "Per iscriversi serve la licenza :year del pilota. Se non ce l'ha ancora, il rinnovo parte con l'iscrizione e l'organizzatore la conferma quando la licenza è emessa.",
     "Choose the driver to enroll.": "Scegli il pilota da iscrivere.",
     "You need the driver's :year licence, or their :previous licence number to renew it while enrolling.": "Serve la licenza :year del pilota, oppure il numero della licenza :previous per rinnovarla con l'iscrizione.",
-    "No account?": "Non hai un account?"
+    "No account?": "Non hai un account?",
+    "Print selected": "Stampa selezionati",
+    "Print all": "Stampa tutti",
+    "Print all matching": "Stampa tutti i risultati",
+    "Select all codes on this page": "Seleziona tutti i codici di questa pagina",
+    "Select :code": "Seleziona :code",
+    "Scan the QR code or open :link to claim it.": "Inquadra il codice QR o apri :link per riscattarlo."
 }

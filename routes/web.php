@@ -53,6 +53,7 @@ use App\Http\Controllers\ParticipantSignatureNotificationController;
 use App\Http\Controllers\ParticipantTiresController;
 use App\Http\Controllers\ParticipantTireVerificationController;
 use App\Http\Controllers\ParticipantTransponderController;
+use App\Http\Controllers\PrintChampionshipPromoCodesController;
 use App\Http\Controllers\PrintRaceParticipantReceiptsController;
 use App\Http\Controllers\PrintRaceParticipantsController;
 use App\Http\Controllers\PrintRacePenaltySheetController;
@@ -281,6 +282,7 @@ Route::middleware([
             Route::get('championships/{championship}/promo-codes', [ChampionshipPromoCodeController::class, 'index'])->name('championships.promo-codes.index');
             Route::get('championships/{championship}/promo-codes/create', [ChampionshipPromoCodeController::class, 'create'])->name('championships.promo-codes.create');
             Route::post('championships/{championship}/promo-codes', [ChampionshipPromoCodeController::class, 'store'])->name('championships.promo-codes.store');
+            Route::get('championships/{championship}/promo-codes/print', PrintChampionshipPromoCodesController::class)->name('championships.promo-codes.print');
             Route::scopeBindings()->group(function () {
                 Route::get('championships/{championship}/promo-codes/{promoCode}', [ChampionshipPromoCodeController::class, 'show'])->name('championships.promo-codes.show');
                 Route::get('championships/{championship}/promo-codes/{promoCode}/qr-code.{format}', [ChampionshipPromoCodeController::class, 'qrCode'])->whereIn('format', ['svg', 'png'])->name('championships.promo-codes.qr-code');

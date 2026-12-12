@@ -141,6 +141,7 @@
                 <div class="flex flex-wrap gap-2">
                     <flux:button size="sm" icon="arrow-down-tray" :href="route('championships.promo-codes.qr-code', [$championship, $promoCode, 'png'])">{{ __('QR code PNG') }}</flux:button>
                     <flux:button size="sm" icon="arrow-down-tray" :href="route('championships.promo-codes.qr-code', [$championship, $promoCode, 'svg'])">{{ __('QR code SVG') }}</flux:button>
+                    <flux:button size="sm" icon="printer" target="_blank" :href="route('championships.promo-codes.print', ['championship' => $championship, 'codes' => [$promoCode->ulid]])">{{ __('Print') }}</flux:button>
                 </div>
             </div>
 

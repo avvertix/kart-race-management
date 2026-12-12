@@ -1851,5 +1851,11 @@
     "taken": "occupato",
     "Go to :step": "Vai a :step",
     "Covers this request": "Copre questa richiesta",
-    "Open the enrollment": "Apri l'iscrizione"
+    "Open the enrollment": "Apri l'iscrizione",
+    "Print selected": "Stampa selezionati",
+    "Print all": "Stampa tutti",
+    "Print all matching": "Stampa tutti i risultati",
+    "Select all codes on this page": "Seleziona tutti i codici di questa pagina",
+    "Select :code": "Seleziona :code",
+    "Scan the QR code or open :link to claim it.": "Inquadra il codice QR o apri :link per riscattarlo."
 }

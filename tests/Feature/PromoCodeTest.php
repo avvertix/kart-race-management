@@ -12,6 +12,7 @@ use App\Features\LicencesAndEnrollments;
 use App\Models\Championship;
 use App\Models\PromoCode;
 use App\Models\User;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Laravel\Pennant\Feature;
 use Plannr\Laravel\FastRefreshDatabase\Traits\FastRefreshDatabase;
 use Tests\EnablesLicencesAndEnrollments;
@@ -335,6 +336,65 @@ class PromoCodeTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->get(route('championships.promo-codes.qr-code', [$championship, $code, 'png']))
             ->assertForbidden();
+    }
+
+    public function test_the_organizer_prints_one_code_from_its_page(): void
+    {
+        $championship = $this->championship();
+        $organizer = User::factory()->organizer()->create();
+        $code = PromoCode::factory()->recycle($championship)->create(['code' => 'PRIZE-26']);
+        $printRoute = route('championships.promo-codes.print', ['championship' => $championship, 'codes' => [$code->ulid]]);
+
+        $this->actingAs($organizer)
+            ->get(route('championships.promo-codes.show', [$championship, $code]))
+            ->assertSee($printRoute);
+
+        $pdf = $this->actingAs($organizer)
+            ->get($printRoute)
+            ->assertSuccessful()
+            ->assertHeader('Content-Type', 'application/pdf')
+            ->assertHeader('Content-Disposition', 'inline; filename=promo-code-PRIZE-26.pdf');
+
+        $this->assertStringStartsWith('%PDF', $pdf->getContent());
+
+        $this->actingAs(User::factory()->create())
+            ->get($printRoute)
+            ->assertForbidden();
+    }
+
+    public function test_the_organizer_prints_the_selected_codes_or_all_those_matching_the_search(): void
+    {
+        $championship = $this->championship();
+        $organizer = User::factory()->organizer()->create();
+        $first = PromoCode::factory()->recycle($championship)->create(['notes' => 'Overall award']);
+        $second = PromoCode::factory()->recycle($championship)->create(['notes' => 'Overall award']);
+        $other = PromoCode::factory()->recycle($championship)->create(['notes' => 'Promotion']);
+        $elsewhere = PromoCode::factory()->recycle($this->championship())->create();
+
+        $this->actingAs($organizer)
+            ->get(route('championships.promo-codes.index', ['championship' => $championship, 's' => 'overall']))
+            ->assertSee(route('championships.promo-codes.print', $championship), false)
+            ->assertSee(route('championships.promo-codes.print', ['championship' => $championship, 's' => 'overall']), false)
+            ->assertSee('value="'.$first->ulid.'"', false);
+
+        $printed = fn (array $codes) => Pdf::shouldReceive('loadView')
+            ->once()
+            ->withArgs(fn (string $view, array $data) => $view === 'prints.promo-codes' && $data['promoCodes']->modelKeys() === array_map(fn (PromoCode $code) => $code->getKey(), $codes))
+            ->andReturnSelf();
+        Pdf::shouldReceive('setPaper')->andReturnSelf();
+        Pdf::shouldReceive('addInfo')->andReturnSelf();
+        Pdf::shouldReceive('stream')->andReturn(response('pdf'));
+
+        $printed([$first, $other]);
+        $printed([$second, $first]);
+
+        $this->actingAs($organizer)
+            ->get(route('championships.promo-codes.print', ['championship' => $championship, 'codes' => [$first->ulid, $other->ulid, $elsewhere->ulid], 'direction' => 'asc']))
+            ->assertSuccessful();
+
+        $this->actingAs($organizer)
+            ->get(route('championships.promo-codes.print', ['championship' => $championship, 's' => 'overall']))
+            ->assertSuccessful();
     }
 
     public function test_the_organizer_edits_the_notes_of_a_code(): void

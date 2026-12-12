@@ -10,7 +10,7 @@
         @endcan
     </x-slot>
 
-    <div class="space-y-4">
+    <div class="space-y-4" x-data="{ selected: 0, count() { this.selected = $root.querySelectorAll('[data-print-selection]:checked').length } }">
         <form method="GET" action="{{ route('championships.promo-codes.index', $championship) }}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
             <x-search-input
                 id="promo_code_search"
@@ -34,9 +34,26 @@
             </div>
         </form>
 
+        @if ($promoCodes->isNotEmpty())
+            <form id="print-promo-codes" method="GET" action="{{ route('championships.promo-codes.print', $championship) }}" target="_blank" class="flex flex-wrap items-center gap-2">
+                @if ($direction === 'asc')
+                    <input type="hidden" name="direction" value="asc">
+                @endif
+                <flux:button type="submit" size="sm" icon="printer" :loading="false" x-bind:disabled="selected === 0">
+                    {{ __('Print selected') }} <span x-show="selected > 0" x-text="'(' + selected + ')'"></span>
+                </flux:button>
+                <flux:button size="sm" icon="printer" target="_blank" :href="route('championships.promo-codes.print', ['championship' => $championship, 's' => $search, 'direction' => $direction === 'asc' ? 'asc' : null])">
+                    {{ $search ? __('Print all matching') : __('Print all') }}
+                </flux:button>
+            </form>
+        @endif
+
         <x-table>
             <x-slot name="head">
-                <th scope="col" class="py-3.5 pl-4 pr-3 text-left text-sm font-semibold text-zinc-900 sm:pl-6">{{ __('Code') }}</th>
+                <th scope="col" class="py-3.5 pl-4 sm:pl-6 w-8">
+                    <x-checkbox aria-label="{{ __('Select all codes on this page') }}" x-on:change="$root.querySelectorAll('[data-print-selection]').forEach(checkbox => checkbox.checked = $event.target.checked); count()" />
+                </th>
+                <th scope="col" class="py-3.5 pl-3 pr-3 text-left text-sm font-semibold text-zinc-900">{{ __('Code') }}</th>
                 <th scope="col" class="px-3 py-3.5 text-left text-sm font-semibold text-zinc-900" aria-sort="{{ $direction === 'asc' ? 'ascending' : 'descending' }}">
                     <a href="{{ route('championships.promo-codes.index', ['championship' => $championship, 'direction' => $direction === 'asc' ? 'desc' : 'asc', 's' => $search]) }}" class="hover:text-orange-700">
                         {{ __('Created') }} {{ $direction === 'asc' ? '▲' : '▼' }}
@@ -53,7 +70,10 @@
 
             @forelse ($promoCodes as $item)
                 <tr>
-                    <td class="whitespace-nowrap py-4 pl-4 pr-3 text-sm font-medium sm:pl-6">
+                    <td class="py-4 pl-4 sm:pl-6">
+                        <x-checkbox name="codes[]" value="{{ $item->ulid }}" form="print-promo-codes" data-print-selection aria-label="{{ __('Select :code', ['code' => $item->code]) }}" x-on:change="count()" />
+                    </td>
+                    <td class="whitespace-nowrap py-4 pl-3 pr-3 text-sm font-medium">
                         @can('view', $item)
                             <a href="{{ route('championships.promo-codes.show', [$championship, $item]) }}" class="font-mono text-zinc-900 hover:text-orange-700">{{ $item->code }}</a>
                         @else
@@ -80,7 +100,7 @@
                 </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="px-3 py-4 text-center">
+                    <td colspan="7" class="px-3 py-4 text-center">
                         @if ($search)
                             {{ __('No promo codes match the search.') }}
                         @else

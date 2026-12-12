@@ -41,13 +41,7 @@ class ChampionshipPromoCodeController extends Controller
             'direction' => $direction,
             'search' => $search,
             'promoCodes' => $championship->promoCodes()
-                ->when($search, function ($query, string $search) {
-                    $pattern = '%'.addcslashes($search, '%_\\').'%';
-
-                    $query->where(fn ($query) => $query
-                        ->where('code', 'LIKE', $pattern)
-                        ->orWhere('notes', 'LIKE', $pattern));
-                })
+                ->matching($search)
                 ->orderBy('created_at', $direction)
                 ->orderBy('id', $direction)
                 ->paginate(50)

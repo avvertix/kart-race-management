@@ -38,8 +38,19 @@ class PublicChampionshipEnrollmentTest extends TestCase
         $this->get(route('public.championships.enrollment', $championship))
             ->assertSuccessful()
             ->assertSee($championship->title)
-            ->assertSee('Enrollment is open')
+            ->assertSee('Open until')
             ->assertSee('Free');
+    }
+
+    public function test_the_last_week_warns_that_enrollment_closes(): void
+    {
+        $championship = $this->championship();
+
+        $this->travelTo(CarbonImmutable::parse('2027-02-23 12:00', 'Europe/Rome'));
+
+        $this->get(route('public.championships.enrollment', $championship))
+            ->assertSee(__('Enrollment closes on :date', ['date' => '28 February 2027, 23:59']))
+            ->assertDontSee('Open until');
     }
 
     public function test_enrollment_is_closed_outside_the_period(): void

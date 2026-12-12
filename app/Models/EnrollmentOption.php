@@ -156,6 +156,28 @@ class EnrollmentOption extends Model
     }
 
     /**
+     * What the option includes and how it is paid, one short line each, as shown to drivers choosing it.
+     *
+     * @return list<string>
+     */
+    public function termsForDrivers(): array
+    {
+        $amount = (int) $this->entitlement_amount;
+
+        return array_values(array_filter([
+            $this->paymentTermsLabel(),
+            $this->covers_licence_renewal ? (string) __('Covers the licence renewal') : null,
+            $this->reserves_race_number ? (string) __('Reserves a race number') : null,
+            match ($this->entitlement_mode) {
+                EntitlementMode::Credit => trans_choice('Includes :count race entry|Includes :count race entries', $amount, ['count' => $amount]),
+                EntitlementMode::Balance => (string) __('Includes :amount of race fees', ['amount' => $this->currency->format($amount)]),
+                null => null,
+            },
+            $this->licenceCategories() === [] ? null : collect($this->licenceCategories())->map->localizedName()->join(', '),
+        ]));
+    }
+
+    /**
      * Only the options offered to drivers.
      *
      * @param  Builder<self>  $query

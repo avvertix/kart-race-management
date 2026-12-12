@@ -8,6 +8,7 @@ The platform handles renewals of ACI and ASI licences. For a first licence, writ
    - Next to the latest licence of each holder you see **Renew for** the coming year: it starts a request already filled in with that licence, its holder and its number.
    - Under **From your races** you see the licences you raced with, in races whose registrations you linked to your account on **Drivers and competitors** and the organizer confirmed, unless that licence is already in your account for that year or a later one. **Add to my licences** adds the latest one of each driver, already verified, so you can renew it from here. When more than one licence type fits, e.g. NAZ E or NAZ F, choose it and check the holder's details first.
    - Use **Renew licence** when last year's licence isn't in your account. You type its number yourself.
+   - When a championship whose enrollment covers the renewal is open, **Renew while enrolling** suggests enrolling the driver instead: the renewal starts with the enrollment, already filled in for drivers from your races. See [Enroll in a championship](enroll-in-a-championship.md).
 2. **Choose the licence.** Pick the provider, if the organizer works with more than one, and the licence you need this year from the list. It can differ from last year's, e.g. moving from a national to an international licence. An ACI driver licence also covers the competitor: tick *The licence is for the driver only* when you need just the driver licence. Check last year's licence number.
 3. **Fill in the holder's details.** If the holder is underage, also fill in at least one parent or guardian; a second one is optional.
 4. **Upload the documents:** the holder's identity document and medical certificate, plus each parent's identity document when the holder is underage.
@@ -20,10 +21,11 @@ You can stop at any step: the request stays saved as a draft for as long as you 
 
 The organizer sets the amount when your request is verified, since it depends on the licence. The request then shows the bank details: pay by bank transfer and upload the payment proof from the request, or pay by cash or credit card at the organizer's office. The organizer requests your licence from the provider only once the payment is confirmed.
 
-If you are enrolling with an option that covers the renewal, the request shows it is covered by your enrollment: you pay the enrollment instead.
+If you are enrolling with an option that covers the renewal, the request shows it is paid with the enrollment: you pay the enrollment instead. A request an enrollment waits for links back to it, and reminds you when the enrollment still needs paying.
 
 ## After submitting
 
+- If an enrollment waits for the request, submitting takes you back to the enrollment's page, to see what is left there.
 - Follow the request status in your account: the organizer reviews it, then it is verified and you pay, then the licence is emitted. If the provider takes a while, the request shows it was sent to the provider.
 - If the organizer asks for changes, you are notified. Fix only the flagged documents or sections, then submit again.
 - When the licence is emitted, download the temporary licence PDF from your account. The licence is now available for enrollments and race registrations.

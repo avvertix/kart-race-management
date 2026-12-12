@@ -10,7 +10,7 @@ Race numbers are first confirmed, first served. Confirm enrollments in the order
 
    An enrollment that needs two things is listed under both. *Back to the enrollments* returns you to the list you came from.
 2. **Open an enrollment and check:**
-   - the Licence is a driver licence valid for the championship year. If the enrollment still waits for a Licence Request, wait;
+   - the Licence is a driver licence valid for the championship year. If the enrollment still waits for a Licence Request, wait. When the driver filled in more than one request by mistake, *Change licence request* moves the enrollment to the right one, while the enrollment is submitted: a request for another year moves to the championship's year, and the renewal covered by the option moves with the enrollment, so the request left behind goes back to its own payment. The enrollment keeps its payment and race number;
    - a Declared Licence is verified. Verify it from the same screen;
    - the Competitor is named, if the Driver is underage: a competitor licence, or the parent or guardian from the Driver's licence request, shown as such. You can name or change the competitor licence from the same screen;
    - the payment is complete, if the option chosen is paid: a deposit alone is not enough. To change the option, e.g. from Silver to Gold or when the licence category changed on renewal, choose *Change option* until the Enrollment is paid in full, also after enrollment closes: what was paid counts towards the new amount, and the licence renewal cover and the race number follow what the new option includes. The payment proof shows on the same screen: *Confirm payment* or *Reject payment*, so the Driver uploads a new one.

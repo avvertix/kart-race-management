@@ -57,6 +57,45 @@ class EnrollmentReview
     }
 
     /**
+     * The documents of the Licence Request with their review state, and its steps: review, payment, licence emitted.
+     *
+     * @return array{documents: array<int, array{label: string, state: string, tone: string}>, viewed: int, total: int, comments: int, steps: array<int, array{0: string, 1: bool, 2: bool}>}
+     */
+    public static function summarise(LicenceRequest $licenceRequest): array
+    {
+        $status = $licenceRequest->status;
+        $documents = $licenceRequest->allRequiredDocuments()
+            ->map(function ($required) use ($licenceRequest, $status) {
+                $upload = $licenceRequest->uploadFor($required);
+                [$state, $tone] = match (true) {
+                    $upload === null => [__('Not uploaded yet'), 'missing'],
+                    $upload->status === LicenceRequestDocumentStatus::Flagged => [__('Needs changes'), 'comment'],
+                    $upload->status === LicenceRequestDocumentStatus::Accepted => [__('Viewed'), 'viewed'],
+                    $status === LicenceRequestStatus::Draft => [__('Uploaded'), 'todo'],
+                    default => [__('To review'), 'todo'],
+                };
+
+                return ['label' => $required->document->label(), 'state' => $state, 'tone' => $tone];
+            })
+            ->values();
+        $isVerified = in_array($status, LicenceRequestStatus::verified(), true);
+        $isPaymentSettled = $licenceRequest->isPaymentSettled();
+
+        return [
+            'documents' => $documents->all(),
+            'viewed' => $documents->where('tone', 'viewed')->count(),
+            'total' => $documents->count(),
+            'comments' => $licenceRequest->changeRequests->whereNull('resolved_at')->count()
+                + $licenceRequest->documents->where('status', LicenceRequestDocumentStatus::Flagged)->count(),
+            'steps' => [
+                [__('Review'), $licenceRequest->verified_at !== null, in_array($status, [...LicenceRequestStatus::underReview(), LicenceRequestStatus::ChangesRequested], true)],
+                [$licenceRequest->payment_status === LicenceRequestPaymentStatus::Covered ? __('Covered by an enrollment') : __('Payment'), $isPaymentSettled, $isVerified && ! $isPaymentSettled],
+                [__('Licence emitted'), $status === LicenceRequestStatus::Emitted, $isVerified && $isPaymentSettled],
+            ],
+        ];
+    }
+
+    /**
      * @param  'done'|'current'|'waiting'  $state
      * @return array{key: string, label: string, state: 'done'|'current'|'waiting', detail: string}
      */
@@ -121,44 +160,5 @@ class EnrollmentReview
             $enrollment->competitorParent() !== null => ['done', $enrollment->competitorParent()->fullName()],
             default => ['current', __('No competitor')],
         };
-    }
-
-    /**
-     * The documents of the Licence Request with their review state, and its steps: review, payment, licence emitted.
-     *
-     * @return array{documents: array<int, array{label: string, state: string, tone: string}>, viewed: int, total: int, comments: int, steps: array<int, array{0: string, 1: bool, 2: bool}>}
-     */
-    private static function summarise(LicenceRequest $licenceRequest): array
-    {
-        $status = $licenceRequest->status;
-        $documents = $licenceRequest->allRequiredDocuments()
-            ->map(function ($required) use ($licenceRequest, $status) {
-                $upload = $licenceRequest->uploadFor($required);
-                [$state, $tone] = match (true) {
-                    $upload === null => [__('Not uploaded yet'), 'missing'],
-                    $upload->status === LicenceRequestDocumentStatus::Flagged => [__('Needs changes'), 'comment'],
-                    $upload->status === LicenceRequestDocumentStatus::Accepted => [__('Viewed'), 'viewed'],
-                    $status === LicenceRequestStatus::Draft => [__('Uploaded'), 'todo'],
-                    default => [__('To review'), 'todo'],
-                };
-
-                return ['label' => $required->document->label(), 'state' => $state, 'tone' => $tone];
-            })
-            ->values();
-        $isVerified = in_array($status, LicenceRequestStatus::verified(), true);
-        $isPaymentSettled = $licenceRequest->isPaymentSettled();
-
-        return [
-            'documents' => $documents->all(),
-            'viewed' => $documents->where('tone', 'viewed')->count(),
-            'total' => $documents->count(),
-            'comments' => $licenceRequest->changeRequests->whereNull('resolved_at')->count()
-                + $licenceRequest->documents->where('status', LicenceRequestDocumentStatus::Flagged)->count(),
-            'steps' => [
-                [__('Review'), $licenceRequest->verified_at !== null, in_array($status, [...LicenceRequestStatus::underReview(), LicenceRequestStatus::ChangesRequested], true)],
-                [$licenceRequest->payment_status === LicenceRequestPaymentStatus::Covered ? __('Covered by an enrollment') : __('Payment'), $isPaymentSettled, $isVerified && ! $isPaymentSettled],
-                [__('Licence emitted'), $status === LicenceRequestStatus::Emitted, $isVerified && $isPaymentSettled],
-            ],
-        ];
     }
 }

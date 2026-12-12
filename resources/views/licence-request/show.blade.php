@@ -34,7 +34,7 @@
     $steps = array_filter([
         [__('Submitted'), $licenceRequest->submitted_at !== null, $status === LicenceRequestStatus::Draft, $licenceRequest->submitted_at],
         [$isChangesRequested ? __('Organizer review: waiting for your fixes') : __('Organizer review'), $licenceRequest->verified_at !== null, in_array($status, [LicenceRequestStatus::Submitted, LicenceRequestStatus::InReview, LicenceRequestStatus::ChangesRequested], true), $licenceRequest->verified_at],
-        [$licenceRequest->payment_status === LicenceRequestPaymentStatus::Covered ? __('Covered by your enrollment') : __('Payment'), $isPaymentSettled, $status === LicenceRequestStatus::Verified && ! $isPaymentSettled, $licenceRequest->paid_at],
+        [$licenceRequest->payment_status === LicenceRequestPaymentStatus::Covered ? __('Paid with the enrollment') : __('Payment'), $isPaymentSettled, $status === LicenceRequestStatus::Verified && ! $isPaymentSettled, $licenceRequest->paid_at],
         $licenceRequest->forwarded_at !== null ? [__('Sent to :provider', ['provider' => $licenceRequest->provider?->label()]), true, false, $licenceRequest->forwarded_at] : null,
         [__('Licence emitted'), $licenceRequest->emitted_at !== null, $isPaymentSettled && in_array($status, LicenceRequestStatus::verified(), true), $licenceRequest->emitted_at],
     ]);
@@ -45,11 +45,7 @@
         {{ __('Licence request') }}
     </x-slot>
     <x-slot name="header">
-        <h2 class="font-semibold text-xl text-zinc-800 leading-tight flex flex-wrap gap-2">
-            <span><a href="{{ route('my-licences.index') }}">{{ __('My licences') }}</a></span>
-            <span>/</span>
-            <span>{{ $licenceRequest->holder ? __('Licence request for :holder', ['holder' => $licenceRequest->holder->fullName()]) : __('Licence request') }}</span>
-        </h2>
+        @include('partials.licence-request-breadcrumb', ['licenceRequest' => $licenceRequest])
         <p class="text-sm text-zinc-500">{{ $licenceRequest->licenceTypeLabel() ?? __('Licence not chosen yet') }} &middot; {{ __('For :year', ['year' => $licenceRequest->validity_year]) }} &middot; {{ $status->requesterLabel() }}</p>
     </x-slot>
 

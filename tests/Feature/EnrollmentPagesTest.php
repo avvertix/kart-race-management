@@ -118,7 +118,7 @@ class EnrollmentPagesTest extends TestCase
             ->assertSee(route('my-enrollments.show', $enrollment))
             ->assertDontSee('value="licence:'.$enrolled->ulid.'"', false)
             ->assertSee('value="licence:'.$other->ulid.'"', false)
-            ->assertSee('Submit enrollment')
+            ->assertSeeInOrder(['type="submit"', 'Enroll', '</button>'], false)
             ->getContent();
 
         $this->assertSame(1, preg_match('/<button[^>]*type="submit"[^>]*x-bind:disabled[^>]*>.*?<\/button>/s', (string) $page, $submit));
@@ -146,19 +146,16 @@ class EnrollmentPagesTest extends TestCase
         $this->actingAs($user)
             ->get(route('public.championships.enrollment', $championship))
             ->assertOk()
-            ->assertSee('Enroll a driver')
-            ->assertSee(__('Enrolling needs the driver\'s :year licence. Choose one in your account, or renew one here: the enrollment then waits until the licence is issued.', ['year' => $year]))
-            ->assertSee(__('There is no :year licence in your account yet: choose the driver to renew below.', ['year' => $year]))
-            ->assertSeeInOrder(['Renew and enroll', 'Beatrice Martinho', 'The driver is not listed'])
-            ->assertDontSee('Ready to enroll')
-            ->assertSee('Licence renewal included');
+            ->assertSee(__('Enrolling needs the driver\'s :year licence. If they don\'t have it yet, the renewal starts with the enrollment and the organizer confirms it once the licence is issued.', ['year' => $year]))
+            ->assertSeeInOrder(['Beatrice Martinho', __('renews for :year', ['year' => $year]), 'Another driver'])
+            ->assertDontSee('Renew and enroll')
+            ->assertSee('Covers the licence renewal');
 
         Licence::factory()->for($user)->create(['validity_year' => $year, 'holder' => LicenceFactory::holder('Luca', 'Bianchi')]);
 
         $this->actingAs($user)
             ->get(route('public.championships.enrollment', $championship))
-            ->assertSeeInOrder(['Ready to enroll', 'Luca Bianchi'])
-            ->assertDontSee(__('There is no :year licence in your account yet: choose the driver to renew below.', ['year' => $year]));
+            ->assertSeeInOrder(['Ready to enroll', 'Luca Bianchi', 'Renew and enroll', 'Beatrice Martinho']);
     }
 
     private function championship(bool $withFee = false): Championship

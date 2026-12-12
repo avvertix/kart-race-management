@@ -13,6 +13,7 @@ use App\Enums\LicenceDocumentKind;
 use App\Enums\LicenceProvider;
 use App\Enums\LicenceRequestSection;
 use App\Enums\LicenceRequestStatus;
+use App\Models\Enrollment;
 use App\Models\LicenceRequest;
 use App\Rules\LicenseNumberValidationRule;
 use App\Support\LicenceCatalogue;
@@ -264,7 +265,22 @@ class LicenceRequestForm extends Component
             $resubmit($this->licenceRequest);
         }
 
-        $this->redirectRoute('licence-requests.show', $this->licenceRequest, navigate: false);
+        $enrollment = Enrollment::query()
+            ->whereBelongsTo($this->licenceRequest)
+            ->where('user_id', $this->licenceRequest->user_id)
+            ->active()
+            ->oldest()
+            ->first();
+
+        if ($enrollment === null) {
+            $this->redirectRoute('licence-requests.show', $this->licenceRequest, navigate: false);
+
+            return;
+        }
+
+        session()->flash('enrollment.arrival', 'request-sent');
+
+        $this->redirectRoute('my-enrollments.show', $enrollment, navigate: false);
     }
 
     public function render(): View

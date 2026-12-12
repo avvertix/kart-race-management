@@ -9,6 +9,7 @@ use App\Enums\LicenceProvider;
 use App\Enums\LicenceRole;
 use App\Enums\LicenceSource;
 use App\Models\Category;
+use App\Models\Championship;
 use App\Models\DriverLicence;
 use App\Models\Licence;
 use App\Models\LicenceRequest;
@@ -307,6 +308,18 @@ class MyLicenceControllerTest extends TestCase
         $this->actingAs($user)->get(route('my-licences.temporary-licence', $licence))->assertForbidden();
         $this->actingAs($user)->get($signedUrl)->assertSuccessful();
         $this->actingAs(User::factory()->create())->get($signedUrl)->assertForbidden();
+    }
+
+    public function test_my_licences_suggest_enrolling_when_an_open_championship_covers_the_renewal(): void
+    {
+        $championship = Championship::factory()->openForEnrollment(amount: 95000, coversRenewal: true)->create(['title' => 'BKQ 2027']);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('my-licences.index'))
+            ->assertOk()
+            ->assertSee('Racing BKQ 2027? Renew while enrolling')
+            ->assertSee(route('public.championships.enrollment', $championship))
+            ->assertSee('Renew licence for');
     }
 
     /**

@@ -176,6 +176,22 @@ class TransferParticipationLicence
     }
 
     /**
+     * The holder from the participation's driver details, as a licence request accepts it, null when they miss something
+     * a holder needs. Unlike a transfer, a holder whose sex is not specified is kept: the licence request form accepts it.
+     */
+    public static function holder(Participant $participation): ?HolderData
+    {
+        $input = ['holder' => self::defaults($participation)['holder']];
+
+        $validator = Validator::make($input, [
+            'holder' => ['required', 'array'],
+            ...HolderData::validationRules($input),
+        ]);
+
+        return $validator->fails() ? null : HolderData::fromValidated($validator->validated()['holder']);
+    }
+
+    /**
      * The active Licence Types of the provider counting as the participation's licence category in race registration.
      *
      * @return Collection<int, LicenceTypeData>

@@ -6,6 +6,7 @@ namespace App\View\Components;
 
 use App\Models\Championship;
 use App\Models\Enrollment;
+use App\Support\EnrollmentProgress;
 use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -13,7 +14,8 @@ use Illuminate\View\Component;
 
 /**
  * The dashboard section proposing the championships open for enrollment, and listing the signed-in User's Enrollments
- * in this season's and future championships, whatever their status. Shown to Users allowed to enroll.
+ * in this season's and future championships: the active ones with their next step, then the withdrawn and rejected
+ * ones. Shown to Users allowed to enroll.
  */
 class DriverEnrollments extends Component
 {
@@ -41,7 +43,7 @@ class DriverEnrollments extends Component
         $this->enrollments = $user === null ? new Collection : Enrollment::query()
             ->where('user_id', $user->getKey())
             ->whereHas('championship', fn ($query) => $query->where(fn ($query) => $query->whereNull('end_at')->orWhere('end_at', '>=', today()->startOfYear())))
-            ->with(['championship', 'licence', 'licenceRequest'])
+            ->with(['championship', 'licence', 'licenceRequest.documents', 'licenceRequest.changeRequests', 'reservations', 'payments', 'option', 'competitorLicence'])
             ->latest()
             ->take(self::ENROLLMENTS_LIMIT)
             ->get();
@@ -54,8 +56,15 @@ class DriverEnrollments extends Component
 
     public function render(): View|Closure|string
     {
+        $user = auth()->user();
+        [$active, $closed] = $this->enrollments->partition(fn (Enrollment $enrollment) => $enrollment->status->isActive());
+
         return view('components.driver-enrollments', [
             'timezone' => config('races.timezone'),
+            'activeEnrollments' => $active->values(),
+            'closedEnrollments' => $closed->values(),
+            'progress' => $this->enrollments->mapWithKeys(fn (Enrollment $enrollment) => [$enrollment->getKey() => EnrollmentProgress::of($enrollment, $user)]),
+            'enrolledChampionships' => $active->pluck('championship_id')->unique()->all(),
         ]);
     }
 }

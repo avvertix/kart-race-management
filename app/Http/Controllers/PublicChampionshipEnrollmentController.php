@@ -6,13 +6,13 @@ namespace App\Http\Controllers;
 
 use App\Actions\Enrollments\SubmitEnrollment;
 use App\Actions\TransferParticipationLicence;
-use App\Enums\EnrollmentPaymentStatus;
-use App\Enums\LicenceRequestStatus;
 use App\Models\Championship;
 use App\Models\Enrollment;
 use App\Models\EnrollmentOption;
 use App\Models\Licence;
+use App\Models\Participant;
 use App\Models\User;
+use App\Support\EnrollmentProgress;
 use App\Support\EnrollmentSubjects;
 use App\Support\LicenceCatalogue;
 use Illuminate\Http\RedirectResponse;
@@ -39,20 +39,24 @@ class PublicChampionshipEnrollmentController extends Controller
 
         $options = $championship->enrollmentOptions()->offered()->get();
 
+        $myEnrollments = $user === null ? collect() : $championship->enrollments()
+            ->where('user_id', $user->getKey())
+            ->with(['licence', 'licenceRequest.documents', 'licenceRequest.changeRequests', 'reservations', 'payments', 'option', 'competitorLicence'])
+            ->latest()
+            ->get();
+
         return view('public-championship.enrollment', [
             'championship' => $championship,
             'settings' => $settings,
-            'myEnrollments' => $user === null ? collect() : $championship->enrollments()
-                ->where('user_id', $user->getKey())
-                ->with(['licence', 'licenceRequest', 'reservations'])
-                ->latest()
-                ->get(),
+            'activeEnrollments' => $myEnrollments->filter(fn (Enrollment $enrollment) => $enrollment->status->isActive())->values(),
+            'closedEnrollments' => $myEnrollments->reject(fn (Enrollment $enrollment) => $enrollment->status->isActive())->values(),
+            'progress' => $myEnrollments->mapWithKeys(fn (Enrollment $enrollment) => [$enrollment->getKey() => EnrollmentProgress::of($enrollment, $user)]),
             'subjects' => $user === null ? collect() : EnrollmentSubjects::for($user, $championship),
             'paymentOptions' => $this->paymentOptions($options),
-            'options' => $options,
             'competitorLicences' => $user === null ? collect() : Enrollment::competitorCandidates($championship, $user, null),
             'renewalPrice' => LicenceCatalogue::renewalPriceLabel(),
-            'hasLicencesFromRaces' => $user !== null && TransferParticipationLicence::candidates($user)->isNotEmpty(),
+            'hasLicencesFromRaces' => $user !== null && TransferParticipationLicence::candidates($user)
+                ->contains(fn (Participant $participation) => TransferParticipationLicence::validityYear($participation) >= $championship->start_at->year),
         ]);
     }
 
@@ -77,15 +81,7 @@ class PublicChampionshipEnrollmentController extends Controller
             'bib' => $request->input('bib'),
         ]);
 
-        if ($enrollment->licenceRequest?->status === LicenceRequestStatus::Draft) {
-            return to_route('licence-requests.edit', $enrollment->licenceRequest)
-                ->with('flash.banner', __('Enrollment submitted. Complete the licence request: the enrollment waits for it.'));
-        }
-
-        return to_route('my-enrollments.show', $enrollment)
-            ->with('flash.banner', $enrollment->payment_status === EnrollmentPaymentStatus::AwaitingPayment
-                ? __('Enrollment submitted. Pay for it to complete it.')
-                : __('Enrollment submitted. The organizer will confirm it.'));
+        return to_route('my-enrollments.show', $enrollment)->with('enrollment.arrival', 'enrolled');
     }
 
     /**
@@ -93,14 +89,17 @@ class PublicChampionshipEnrollmentController extends Controller
      * the licence categories it is limited to (empty for any).
      *
      * @param  \Illuminate\Database\Eloquent\Collection<int, EnrollmentOption>  $options
-     * @return Collection<int, array{value: string, label: string, description: ?string, pays: bool, grantsNumber: bool, coversRenewal: bool, categories: array<int, int>}>
+     * @return Collection<int, array{value: string, label: string, title: string, amount: string, description: ?string, terms: list<string>, pays: bool, grantsNumber: bool, coversRenewal: bool, categories: array<int, int>}>
      */
     private function paymentOptions(\Illuminate\Database\Eloquent\Collection $options): Collection
     {
         return $options->toBase()->map(fn (EnrollmentOption $option) => [
             'value' => $option->ulid,
             'label' => $option->title.' · '.$option->amountLabel(),
+            'title' => $option->title,
+            'amount' => $option->amountLabel(),
             'description' => $option->description,
+            'terms' => $option->termsForDrivers(),
             'pays' => ! $option->isFree(),
             'grantsNumber' => $option->reserves_race_number,
             'coversRenewal' => $option->covers_licence_renewal,

@@ -4,11 +4,15 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Enums\EnrollmentPaymentStatus;
+use App\Enums\EnrollmentStatus;
 use App\Features\LicencesAndEnrollments;
 use App\Features\PromoCodes;
 use App\Models\Championship;
 use App\Models\Enrollment;
+use App\Models\LicenceRequest;
 use App\Models\User;
+use Database\Factories\LicenceFactory;
 use Laravel\Pennant\Feature;
 use Plannr\Laravel\FastRefreshDatabase\Traits\FastRefreshDatabase;
 use Tests\EnablesLicencesAndEnrollments;
@@ -55,6 +59,26 @@ class DashboardEnrollmentsTest extends TestCase
             ->assertSee(route('my-enrollments.show', $pending))
             ->assertSee(route('my-enrollments.show', $confirmed->enrollments()->sole()))
             ->assertDontSee(route('public.championships.enrollment', $someoneElse));
+    }
+
+    public function test_the_enrollments_show_the_drivers_next_step_with_the_withdrawn_ones_apart(): void
+    {
+        $user = User::factory()->create();
+        $open = $this->championship('Open championship', opensInDays: -1, closesInDays: 10);
+        $draft = LicenceRequest::factory()->for($user)->create(['validity_year' => $open->start_at->year, 'holder' => LicenceFactory::holder('Beatrice', 'Martinho')]);
+        Enrollment::factory()->for($open)->waitingFor($draft)->create(['amount' => 20000, 'payment_status' => EnrollmentPaymentStatus::AwaitingPayment]);
+        Enrollment::factory()->for($open)->for($user)->create(['status' => EnrollmentStatus::Withdrawn, 'licence_id' => null, 'licence_request_id' => null]);
+
+        $this->actingAs($user)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Enroll another driver')
+            ->assertSeeInOrder(['Beatrice Martinho', 'Open championship', 'Complete the licence request', '2 things left for you', 'Withdrawn and rejected (1)', 'Holder not filled in yet']);
+
+        $this->actingAs($user)
+            ->get(route('public.championships.enrollment', $open))
+            ->assertOk()
+            ->assertSeeInOrder(['Beatrice Martinho', 'Complete the licence request', 'Withdrawn and rejected (1)', 'Holder not filled in yet', 'Enroll another driver']);
     }
 
     public function test_the_dashboard_lets_drivers_with_early_access_enter_a_promo_code(): void

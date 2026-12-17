@@ -26,7 +26,7 @@ RUN \
 
 ## second step, assemble the image
 
-FROM php:8.4.28-fpm-trixie AS php
+FROM php:8.4.29-fpm-trixie AS php
 
 LABEL org.opencontainers.image.authors="Alessio <alessio@avsoft.it>" \
   org.opencontainers.image.title="avvertix/kart-race-management" \

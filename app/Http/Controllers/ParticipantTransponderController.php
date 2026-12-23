@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Models\Participant;
 use App\Models\Transponder;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -25,7 +26,7 @@ class ParticipantTransponderController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index(Participant $participant)
     {
@@ -42,7 +43,7 @@ class ParticipantTransponderController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function create(Participant $participant)
     {
@@ -58,7 +59,7 @@ class ParticipantTransponderController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function store(Request $request, Participant $participant)
     {
@@ -96,7 +97,7 @@ class ParticipantTransponderController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit(Transponder $transponder)
     {
@@ -113,7 +114,7 @@ class ParticipantTransponderController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, Transponder $transponder)
     {

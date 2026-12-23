@@ -74,7 +74,7 @@ class CalculateAwardRanking
         if ($award->isDayAward()) {
             // Ties depend on the other drivers, so the whole ranking is needed
             $ranking = $this($award, $publishedOnly);
-            $position = $ranking->search(fn (array $entry) => $entry['racer_hash'] === $racerHash);
+            $position = $ranking->search(fn (array $entry): bool => $entry['racer_hash'] === $racerHash);
             $summary = $position === false ? null : [...$ranking->get($position), 'position' => $position + 1];
         } else {
             $summaryQuery = $this->buildAwardQuery($award, $publishedOnly)
@@ -174,7 +174,7 @@ class CalculateAwardRanking
             ->orderBy('run_results.race_id')
             ->orderBy('run_results.run_type')
             ->get()
-            ->map(fn ($row) => [
+            ->map(fn ($row): array => [
                 'run_type' => RunType::from((int) $row->run_type_value),
                 'run_title' => $row->run_title,
                 'points' => (float) $row->points_value,
@@ -298,7 +298,7 @@ class CalculateAwardRanking
             ->groupBy('racer_hash')
             ->map(function (Collection $raceRows) {
                 $first = $raceRows->first();
-                $pointsPerRace = $raceRows->mapWithKeys(fn ($row) => [$row->race_id => (float) $row->race_points]);
+                $pointsPerRace = $raceRows->mapWithKeys(fn ($row): array => [$row->race_id => (float) $row->race_points]);
 
                 return [
                     'participant_id' => $first->participant_id,
@@ -331,11 +331,11 @@ class CalculateAwardRanking
     {
         $ranking = $perRacePoints
             ->groupBy('racer_hash')
-            ->map(fn (Collection $raceRows) => $this->dayEntry($raceRows))
-            ->sort(fn (array $a, array $b) => $this->dayRankingKey($a) <=> $this->dayRankingKey($b))
+            ->map(fn (Collection $raceRows): array => $this->dayEntry($raceRows))
+            ->sort(fn (array $a, array $b): int => $this->dayRankingKey($a) <=> $this->dayRankingKey($b))
             ->values();
 
-        return $ranking->map(fn (array $entry, int $index) => $this->withTieBreaks($entry, $ranking->get($index - 1), $ranking->get($index + 1)));
+        return $ranking->map(fn (array $entry, int $index): array => $this->withTieBreaks($entry, $ranking->get($index - 1), $ranking->get($index + 1)));
     }
 
     /**
@@ -347,7 +347,7 @@ class CalculateAwardRanking
     private function dayEntry(Collection $raceRows): array
     {
         $first = $raceRows->first();
-        $pointsPerRace = $raceRows->mapWithKeys(fn ($row) => [$row->race_id => (float) $row->race_points]);
+        $pointsPerRace = $raceRows->mapWithKeys(fn ($row): array => [$row->race_id => (float) $row->race_points]);
         $sessionBonus = (int) $raceRows
             ->map(fn ($row) => $row->heats_session_size ?? $row->session_size)
             ->min();
@@ -399,7 +399,7 @@ class CalculateAwardRanking
         return [
             -$entry['total_points'],
             ...array_map(
-                fn (string $criterion) => $criterion === 'session_bonus' ? -$entry['session_bonus'] : $this->lapTimeInSeconds($entry[$criterion]),
+                fn (string $criterion): int|float => $criterion === 'session_bonus' ? -$entry['session_bonus'] : $this->lapTimeInSeconds($entry[$criterion]),
                 self::DAY_AWARD_TIE_BREAKERS,
             ),
         ];
@@ -423,7 +423,7 @@ class CalculateAwardRanking
         $otherKey = $this->dayRankingKey($other);
 
         $criterion = collect(self::DAY_AWARD_TIE_BREAKERS)
-            ->first(fn (string $criterion, int $index) => $entryKey[$index + 1] !== $otherKey[$index + 1]);
+            ->first(fn (string $criterion, int $index): bool => $entryKey[$index + 1] !== $otherKey[$index + 1]);
 
         return [
             'position' => $position,
@@ -462,7 +462,7 @@ class CalculateAwardRanking
             ->map(function (Collection $raceRows) use ($bestN, $bestNIsMinimum) {
                 $first = $raceRows->first();
                 $allPointsPerRace = $raceRows
-                    ->mapWithKeys(fn ($row) => [$row->race_id => (float) $row->race_points])
+                    ->mapWithKeys(fn ($row): array => [$row->race_id => (float) $row->race_points])
                     ->sortDesc();
 
                 $bestRaceIds = $allPointsPerRace->keys()->take($bestN);
@@ -481,7 +481,7 @@ class CalculateAwardRanking
                     'qualified' => ! $bestNIsMinimum || $raceRows->count() >= $bestN,
                 ];
             })
-            ->sort(fn (array $a, array $b) => [$b['qualified'], $b['total_points']] <=> [$a['qualified'], $a['total_points']])
+            ->sort(fn (array $a, array $b): int => [$b['qualified'], $b['total_points']] <=> [$a['qualified'], $a['total_points']])
             ->values();
     }
 }

@@ -27,7 +27,7 @@ class ConfigureRacePenaltySheetController extends Controller
             ->whereIn('id', $confirmedCategoryIds)
             ->values();
 
-        $wildcardEnabled = $race->championship->wildcard?->enabled ?? false;
+        $wildcardEnabled = $race->championship->wildcard->enabled;
 
         $wildcardCategoryIds = $wildcardEnabled
             ? $race->participants()

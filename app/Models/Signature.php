@@ -7,6 +7,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Signature extends Model
 {
@@ -53,7 +54,10 @@ class Signature extends Model
         return 'uuid';
     }
 
-    public function participant()
+    /**
+     * @return BelongsTo<Participant, $this>
+     */
+    public function participant(): BelongsTo
     {
         return $this->belongsTo(Participant::class);
     }

@@ -8,6 +8,7 @@ use App\Models\Participant;
 use App\Models\Payment;
 use App\Models\PaymentChannelType;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\File;
 use Illuminate\Validation\ValidationException;
@@ -17,7 +18,7 @@ class ParticipantPaymentController extends Controller
     /**
      * Send a new email verification notification.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function store(Request $request)
     {
@@ -61,7 +62,7 @@ class ParticipantPaymentController extends Controller
     /**
      * Show the uploaded payment verification.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(Request $request, Payment $payment)
     {

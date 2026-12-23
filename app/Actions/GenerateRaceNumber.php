@@ -7,6 +7,7 @@ namespace App\Actions;
 use App\Models\BibReservation;
 use App\Models\Championship;
 use App\Models\Participant;
+use Illuminate\Support\Collection;
 
 class GenerateRaceNumber
 {
@@ -16,7 +17,7 @@ class GenerateRaceNumber
      * Generate a set of race numbers based on available ones within the championship
      *
      * @param  int  $count  How many suggestions to generate
-     * @return array|\Illuminate\Support\Collection
+     * @return array|Collection
      */
     public function __invoke(Championship $championship, $count = 4)
     {

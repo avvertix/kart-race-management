@@ -7,6 +7,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Number;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
@@ -51,21 +54,28 @@ class ChampionshipTire extends Model
 
     /**
      * Get the championship
+     *
+     * @return BelongsTo<Championship, $this>
      */
-    public function championship()
+    public function championship(): BelongsTo
     {
         return $this->belongsTo(Championship::class);
     }
 
     /**
      * The category that uses the tire
+     *
+     * @return HasMany<Category, $this>
      */
-    public function categories()
+    public function categories(): HasMany
     {
         return $this->hasMany(Category::class);
     }
 
-    public function participants()
+    /**
+     * @return HasManyThrough<Participant, Category, $this>
+     */
+    public function participants(): HasManyThrough
     {
         return $this->hasManyThrough(Participant::class, Category::class);
     }

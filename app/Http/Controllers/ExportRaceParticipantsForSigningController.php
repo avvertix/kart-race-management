@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Exports\ParticipantBriefingSignatureExport;
 use App\Models\Race;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
 
@@ -15,7 +16,7 @@ class ExportRaceParticipantsForSigningController extends Controller
     /**
      * Handle the incoming request.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function __invoke(Request $request, Race $race)
     {

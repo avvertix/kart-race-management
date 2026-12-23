@@ -16,7 +16,7 @@ class BackfillParticipantRacerHash
     {
         Participant::whereNull('racer_hash')
             ->orWhere('racer_hash', '')
-            ->chunk(100, function ($participants) {
+            ->chunk(100, function ($participants): void {
                 foreach ($participants as $participant) {
                     $racerHash = mb_substr($participant->driver_licence, 0, 8);
 

@@ -71,8 +71,10 @@ class BibReservation extends Model
 
     /**
      * Get the championship
+     *
+     * @return BelongsTo<Championship, $this>
      */
-    public function championship()
+    public function championship(): BelongsTo
     {
         return $this->belongsTo(Championship::class);
     }

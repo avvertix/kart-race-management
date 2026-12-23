@@ -134,15 +134,15 @@ class ParticipantListing extends Component
 
     public function render()
     {
-        $this->participants = $this->race->participants()
+        $query = $this->race->participants()
             ->withCount('tires')
             ->withCount('signatures')
             ->withCount('transponders')
-            ->with(['payments', 'federationAuthorizations', 'reservations' => function ($query) {
+            ->with(['payments', 'federationAuthorizations', 'reservations' => function ($query): void {
                 $query->notExpired()->withoutLicence()->inChamphionship($this->race->championship_id);
             }])
-            ->when($this->search, function ($query, $search) {
-                $query->where(function ($query) use ($search) {
+            ->when($this->search, function ($query, $search): void {
+                $query->where(function ($query) use ($search): void {
                     $query->where('bib', e($search))
                         ->orWhere('first_name', 'LIKE', e($search).'%')
                         ->orWhere('last_name', 'LIKE', e($search).'%')
@@ -150,12 +150,12 @@ class ParticipantListing extends Component
                         ->orWhere('competitor_licence', hash('sha512', $search));
                 });
             })
-            ->when($this->filter_category, function ($query, $category_id) {
-                $query->whereHas('racingCategory', function ($query) use ($category_id) {
+            ->when($this->filter_category, function ($query, $category_id): void {
+                $query->whereHas('racingCategory', function ($query) use ($category_id): void {
                     $query->where('id', $category_id);
                 });
             })
-            ->when($this->filter_status !== '', function ($query) {
+            ->when($this->filter_status !== '', function ($query): void {
                 match ($this->filter_status) {
                     'confirmed' => $query->whereNotNull('confirmed_at'),
                     'unconfirmed' => $query->whereNull('confirmed_at'),
@@ -173,7 +173,7 @@ class ParticipantListing extends Component
             default => 'bib',
         };
 
-        $this->participants = $this->participants
+        $this->participants = $query
             ->orderBy($sortField, 'asc')
             ->get();
 

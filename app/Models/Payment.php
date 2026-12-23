@@ -8,8 +8,11 @@ use App\Enums\PaymentStatus;
 use Carbon\Carbon;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
@@ -61,7 +64,10 @@ class Payment extends Model
         'reviewed_at',
     ];
 
-    public function participant()
+    /**
+     * @return BelongsTo<Participant, $this>
+     */
+    public function participant(): BelongsTo
     {
         return $this->belongsTo(Participant::class);
     }
@@ -69,9 +75,9 @@ class Payment extends Model
     /**
      * What the payment is for: an Enrollment or a Licence Request. Race participant payments use participant instead.
      *
-     * @return \Illuminate\Database\Eloquent\Relations\MorphTo<Model, $this>
+     * @return MorphTo<Model, $this>
      */
-    public function payable(): \Illuminate\Database\Eloquent\Relations\MorphTo
+    public function payable(): MorphTo
     {
         return $this->morphTo();
     }
@@ -131,9 +137,9 @@ class Payment extends Model
         $query->where('status', PaymentStatus::Submitted);
     }
 
-    protected function downloadUrl(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function downloadUrl(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(get: function ($value = null) {
+        return Attribute::make(get: function ($value = null) {
             return URL::temporarySignedRoute('payment-verification.show', 15 * Carbon::SECONDS_PER_MINUTE, ['payment' => $this->getKey()]);
         });
     }

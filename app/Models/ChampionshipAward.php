@@ -69,6 +69,8 @@ class ChampionshipAward extends Model
 
     /**
      * Get the category (for category awards).
+     *
+     * @return BelongsTo<Category, $this>
      */
     public function category(): BelongsTo
     {
@@ -77,6 +79,8 @@ class ChampionshipAward extends Model
 
     /**
      * Get the selected categories (for overall and day awards).
+     *
+     * @return BelongsToMany<Category, $this>
      */
     public function categories(): BelongsToMany
     {
@@ -85,6 +89,8 @@ class ChampionshipAward extends Model
 
     /**
      * Get the selected races (for specific-races mode).
+     *
+     * @return BelongsToMany<Race, $this>
      */
     public function races(): BelongsToMany
     {

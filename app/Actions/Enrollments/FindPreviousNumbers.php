@@ -43,7 +43,7 @@ class FindPreviousNumbers
             ->get(['id', 'bib', 'championship_id', 'race_id', 'first_name', 'last_name', 'driver_licence', 'driver', 'claimed_by', 'added_by']);
 
         $found = $participants
-            ->map(fn (Participant $participant) => [
+            ->map(fn (Participant $participant): array => [
                 'participant' => $participant,
                 'matches' => array_values(array_filter([
                     $licenceHash !== null && $participant->driver_licence === $licenceHash ? PreviousNumberMatch::Licence : null,
@@ -54,7 +54,7 @@ class FindPreviousNumbers
                     in_array($enrollment->user_id, [(int) $participant->claimed_by, (int) $participant->added_by], true) ? PreviousNumberMatch::User : null,
                 ])),
             ])
-            ->filter(fn (array $item) => $item['matches'] !== []);
+            ->filter(fn (array $item): bool => $item['matches'] !== []);
 
         $championships = Championship::query()
             ->whereKey($found->pluck('participant.championship_id')->unique())
@@ -63,7 +63,7 @@ class FindPreviousNumbers
 
         /** @var Collection<int, array{bib: int, championship: string, driver: string, races: int, matches: array<int, PreviousNumberMatch>}> $previousNumbers */
         $previousNumbers = $found
-            ->groupBy(fn (array $item) => $item['participant']->championship_id.'-'.$item['participant']->bib)
+            ->groupBy(fn (array $item): string => $item['participant']->championship_id.'-'.$item['participant']->bib)
             ->sortByDesc(fn (Collection $items) => $championships->get($items->first()['participant']->championship_id)?->start_at)
             ->map(function (Collection $items) use ($championships) {
                 $participant = $items->first()['participant'];

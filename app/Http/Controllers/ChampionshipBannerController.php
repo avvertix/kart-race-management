@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Championship;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rules\Dimensions;
 use Illuminate\Validation\Rules\File;
@@ -27,7 +28,7 @@ class ChampionshipBannerController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index(Championship $championship)
     {
@@ -40,7 +41,7 @@ class ChampionshipBannerController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function store(Championship $championship, Request $request)
     {
@@ -73,7 +74,7 @@ class ChampionshipBannerController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy(Championship $championship)
     {

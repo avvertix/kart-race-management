@@ -14,6 +14,7 @@ use BaconQrCode\Renderer\RendererStyle\Fill;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use Carbon\CarbonImmutable;
+use Database\Factories\PromoCodeFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -50,7 +51,7 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
  */
 class PromoCode extends Model
 {
-    /** @use HasFactory<\Database\Factories\PromoCodeFactory> */
+    /** @use HasFactory<PromoCodeFactory> */
     use HasFactory;
 
     use HasUlids;
@@ -94,7 +95,7 @@ class PromoCode extends Model
         $alphabet = self::ALPHABET;
 
         return collect(range(1, self::RANDOM_LENGTH))
-            ->map(fn () => $alphabet[random_int(0, mb_strlen($alphabet) - 1)])
+            ->map(fn (): string => $alphabet[random_int(0, mb_strlen($alphabet) - 1)])
             ->join('');
     }
 

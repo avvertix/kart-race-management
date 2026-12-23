@@ -28,7 +28,7 @@ class RecalculateParticipantWildcard extends Command
 
         $championship = $race->championship;
 
-        if (! $championship->wildcard?->enabled) {
+        if (! $championship->wildcard->enabled) {
             $this->warn('Wildcard is not enabled for this championship.');
 
             return Command::SUCCESS;

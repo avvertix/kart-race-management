@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
@@ -62,12 +65,17 @@ class Category extends Model
 
     /**
      * Get the championship
+     *
+     * @return BelongsTo<Championship, $this>
      */
-    public function championship()
+    public function championship(): BelongsTo
     {
         return $this->belongsTo(Championship::class);
     }
 
+    /**
+     * @return HasMany<Participant, $this>
+     */
     public function participants(): HasMany
     {
         return $this->hasMany(Participant::class);
@@ -76,9 +84,9 @@ class Category extends Model
     /**
      * Get the selectable tire for the category
      *
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne<ChampionshipTire, $this>
+     * @return HasOne<ChampionshipTire, $this>
      */
-    public function tire(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function tire(): HasOne
     {
         return $this->hasOne(ChampionshipTire::class, 'id', 'championship_tire_id');
     }
@@ -86,8 +94,8 @@ class Category extends Model
     /**
      * Filter for enabled categories
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeEnabled($query)
     {
@@ -97,8 +105,8 @@ class Category extends Model
     /**
      * Filter for disabled categories
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeDisabled($query)
     {
@@ -108,8 +116,8 @@ class Category extends Model
     /**
      * Filter for enabled categories
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeSearch($query, $term)
     {

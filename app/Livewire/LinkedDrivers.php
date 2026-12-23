@@ -33,7 +33,7 @@ class LinkedDrivers extends Component
         $user = auth()->user();
 
         $this->showForm = ! Participant::registered()
-            ->where(function ($q) use ($user) {
+            ->where(function ($q) use ($user): void {
                 $q->where('claimed_by', $user->id)->orWhere('added_by', $user->id);
             })
             ->exists();
@@ -96,16 +96,16 @@ class LinkedDrivers extends Component
 
         Participant::registered()
             ->where('driver_licence', $licenceHash)
-            ->where(function ($q) use ($user) {
-                $q->where(function ($q) use ($user) {
+            ->where(function ($q) use ($user): void {
+                $q->where(function ($q) use ($user): void {
                     $q->where('claimed_by', '!=', $user->id)->orWhereNull('claimed_by');
-                })->where(function ($q) use ($user) {
+                })->where(function ($q) use ($user): void {
                     $q->where('added_by', '!=', $user->id)->orWhereNull('added_by');
                 });
             })
             ->whereHas('championship', fn ($q) => $q->where('start_at', '>=', today()->startOfYear()))
             ->get()
-            ->each(function (Participant $participant) use ($user) {
+            ->each(function (Participant $participant) use ($user): void {
                 if ($participant->claimed_by === null) {
                     $participant->update(['claimed_by' => $user->id]);
                 }
@@ -121,7 +121,7 @@ class LinkedDrivers extends Component
         $user = auth()->user();
 
         $linkedParticipants = Participant::registered()
-            ->where(function ($q) use ($user) {
+            ->where(function ($q) use ($user): void {
                 $q->where('claimed_by', $user->id)->orWhere('added_by', $user->id);
             })
             ->with('race.championship')
@@ -136,10 +136,10 @@ class LinkedDrivers extends Component
 
             $participants = Participant::registered()
                 ->where('driver_licence', $licenceHash)
-                ->where(function ($q) use ($user) {
-                    $q->where(function ($q) use ($user) {
+                ->where(function ($q) use ($user): void {
+                    $q->where(function ($q) use ($user): void {
                         $q->where('claimed_by', '!=', $user->id)->orWhereNull('claimed_by');
-                    })->where(function ($q) use ($user) {
+                    })->where(function ($q) use ($user): void {
                         $q->where('added_by', '!=', $user->id)->orWhereNull('added_by');
                     });
                 })

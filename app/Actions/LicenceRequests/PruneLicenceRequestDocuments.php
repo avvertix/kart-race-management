@@ -19,7 +19,7 @@ class PruneLicenceRequestDocuments
      */
     public function __invoke(LicenceRequest $licenceRequest): void
     {
-        DB::transaction(function () use ($licenceRequest) {
+        DB::transaction(function () use ($licenceRequest): void {
             $licenceRequest->documents()->get()->each(fn (LicenceRequestDocument $document) => $document->deleteWithFile());
 
             $licenceRequest->payments()->get()->each(fn (Payment $payment) => $payment->deleteWithFile());

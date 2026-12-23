@@ -6,6 +6,7 @@ namespace App\Exports;
 
 use App\Models\Participant;
 use App\Models\Race;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Vitorccs\LaravelCsv\Concerns\Exportables\Exportable;
 use Vitorccs\LaravelCsv\Concerns\Exportables\FromQuery;
@@ -25,13 +26,17 @@ class RaceParticipantsForTimingExport implements FromQuery, WithHeadings, WithMa
         }
     }
 
-    public function query()
+    /**
+     * @return Builder<Participant>
+     */
+    public function query(): Builder
     {
         return $this->race
             ->participants()
             ->has('transponders')
-            ->orderBy('category_id', 'ASC')
-            ->orderBy('bib', 'ASC');
+            ->orderBy('category_id', 'asc')
+            ->orderBy('bib', 'asc')
+            ->getQuery();
     }
 
     public function headings(): array

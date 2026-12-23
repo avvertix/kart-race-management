@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Livewire;
 
 use App\Models\Participant;
+use App\Models\Race;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Component;
 
@@ -18,7 +19,7 @@ class ParticipantSelector extends Component
     public $participants;
 
     /**
-     * @var \App\Models\Race
+     * @var Race
      */
     public $race;
 

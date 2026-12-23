@@ -9,9 +9,7 @@ use App\Actions\TransferParticipationLicence;
 use App\Models\Championship;
 use App\Models\Enrollment;
 use App\Models\EnrollmentOption;
-use App\Models\Licence;
 use App\Models\Participant;
-use App\Models\User;
 use App\Support\EnrollmentProgress;
 use App\Support\EnrollmentSubjects;
 use App\Support\LicenceCatalogue;
@@ -50,13 +48,13 @@ class PublicChampionshipEnrollmentController extends Controller
             'settings' => $settings,
             'activeEnrollments' => $myEnrollments->filter(fn (Enrollment $enrollment) => $enrollment->status->isActive())->values(),
             'closedEnrollments' => $myEnrollments->reject(fn (Enrollment $enrollment) => $enrollment->status->isActive())->values(),
-            'progress' => $myEnrollments->mapWithKeys(fn (Enrollment $enrollment) => [$enrollment->getKey() => EnrollmentProgress::of($enrollment, $user)]),
+            'progress' => $myEnrollments->mapWithKeys(fn (Enrollment $enrollment): array => [$enrollment->getKey() => EnrollmentProgress::of($enrollment, $user)]),
             'subjects' => $user === null ? collect() : EnrollmentSubjects::for($user, $championship),
             'paymentOptions' => $this->paymentOptions($options),
             'competitorLicences' => $user === null ? collect() : Enrollment::competitorCandidates($championship, $user, null),
             'renewalPrice' => LicenceCatalogue::renewalPriceLabel(),
             'hasLicencesFromRaces' => $user !== null && TransferParticipationLicence::candidates($user)
-                ->contains(fn (Participant $participation) => TransferParticipationLicence::validityYear($participation) >= $championship->start_at->year),
+                ->contains(fn (Participant $participation): bool => TransferParticipationLicence::validityYear($participation) >= $championship->start_at->year),
         ]);
     }
 
@@ -93,7 +91,7 @@ class PublicChampionshipEnrollmentController extends Controller
      */
     private function paymentOptions(\Illuminate\Database\Eloquent\Collection $options): Collection
     {
-        return $options->toBase()->map(fn (EnrollmentOption $option) => [
+        return $options->toBase()->map(fn (EnrollmentOption $option): array => [
             'value' => $option->ulid,
             'label' => $option->title.' · '.$option->amountLabel(),
             'title' => $option->title,

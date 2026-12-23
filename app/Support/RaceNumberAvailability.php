@@ -45,7 +45,7 @@ final class RaceNumberAvailability
                 ->whereNull('enrollment_id')
                 ->orWhere('enrollment_id', '!=', $enrollment->getKey())))
             ->get(['bib', 'driver'])
-            ->mapWithKeys(fn (BibReservation $reservation) => [(int) $reservation->bib => $reservation->driver]);
+            ->mapWithKeys(fn (BibReservation $reservation): array => [(int) $reservation->bib => $reservation->driver]);
 
         /** @var Collection<int, string> $used */
         $used = Participant::query()
@@ -53,7 +53,7 @@ final class RaceNumberAvailability
             ->whereBetween('bib', [BibReservation::MIN_BIB, BibReservation::MAX_BIB])
             ->when($ownLicenceHashes !== [], fn (Builder $query) => $query->whereNotIn('driver_licence', $ownLicenceHashes))
             ->get(['bib', 'first_name', 'last_name'])
-            ->mapWithKeys(fn (Participant $participant) => [(int) $participant->bib => mb_trim($participant->first_name.' '.$participant->last_name)]);
+            ->mapWithKeys(fn (Participant $participant): array => [(int) $participant->bib => mb_trim($participant->first_name.' '.$participant->last_name)]);
 
         return new self($reserved, $used);
     }
@@ -87,6 +87,6 @@ final class RaceNumberAvailability
      */
     public function freeCountBetween(int $from, int $to): int
     {
-        return collect(range($from, $to))->filter(fn (int $bib) => $this->isFree($bib))->count();
+        return collect(range($from, $to))->filter(fn (int $bib): bool => $this->isFree($bib))->count();
     }
 }

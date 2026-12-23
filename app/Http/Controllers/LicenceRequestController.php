@@ -113,7 +113,7 @@ class LicenceRequestController extends Controller
         $this->authorize('view', $licenceRequest);
 
         $isAskedFor = $licenceRequest->requiredDocuments(LicenceDocumentKind::SignedForm)
-            ->contains(fn (RequiredDocument $required) => $required->document === $document);
+            ->contains(fn (RequiredDocument $required): bool => $required->document === $document);
 
         abort_unless($isAskedFor, 404);
 

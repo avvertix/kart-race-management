@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Models\Race;
+use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Spatie\IcalendarGenerator\Components\Calendar;
 use Spatie\IcalendarGenerator\Components\Event;
@@ -14,14 +15,14 @@ class RaceCalendarController extends Controller
     /**
      * Handle the incoming request.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function __invoke()
     {
         $races = Race::query()
             ->visible()
             ->notCanceled()
-            ->whereHas('championship', function ($query) {
+            ->whereHas('championship', function ($query): void {
                 $query->where('end_at', '>=', now())
                     ->orWhereNull('end_at');
             })

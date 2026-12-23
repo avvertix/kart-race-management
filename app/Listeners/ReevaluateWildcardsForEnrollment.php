@@ -39,6 +39,6 @@ class ReevaluateWildcardsForEnrollment
             ->whereNotIn('race_id', RunResult::query()->select('race_id'))
             ->get()
             ->groupBy('race_id')
-            ->each(fn (Collection $participants, int|string $raceId) => $this->recalculateWildcards->forRace(Race::query()->findOrFail($raceId), $participants));
+            ->each(fn (Collection $participants, int|string $raceId): Collection => $this->recalculateWildcards->forRace(Race::query()->findOrFail($raceId), $participants));
     }
 }

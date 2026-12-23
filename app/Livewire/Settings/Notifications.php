@@ -28,7 +28,7 @@ class Notifications extends Component
     public function mount(): void
     {
         $this->emails = collect($this->types())
-            ->mapWithKeys(fn (NotificationType $type) => [$type->value => $this->user()->wantsEmail($type)])
+            ->mapWithKeys(fn (NotificationType $type): array => [$type->value => $this->user()->wantsEmail($type)])
             ->all();
     }
 
@@ -44,7 +44,7 @@ class Notifications extends Component
         $user->update([
             'notification_preferences' => [
                 ...($user->notification_preferences ?? []),
-                ...collect($this->types())->mapWithKeys(fn (NotificationType $type) => [$type->value => (bool) ($this->emails[$type->value] ?? false)])->all(),
+                ...collect($this->types())->mapWithKeys(fn (NotificationType $type): array => [$type->value => (bool) ($this->emails[$type->value] ?? false)])->all(),
             ],
         ]);
 
@@ -68,7 +68,7 @@ class Notifications extends Component
     {
         $isOrganizer = $this->user()->canReceiveOrganizerNotifications();
 
-        return array_values(array_filter(NotificationType::cases(), fn (NotificationType $type) => $isOrganizer || ! $type->isForOrganizers()));
+        return array_values(array_filter(NotificationType::cases(), fn (NotificationType $type): bool => $isOrganizer || ! $type->isForOrganizers()));
     }
 
     private function user(): User

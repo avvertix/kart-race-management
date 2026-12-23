@@ -285,7 +285,7 @@ trait ParticipantValidationRules
                         ->where('status', '!=', $draftStatus)),
             ],
         ])
-            ->after(function ($validator) use ($race, $input, $hasSharedBib) {
+            ->after(function ($validator) use ($race, $input, $hasSharedBib): void {
 
                 if ($hasSharedBib) {
                     return;

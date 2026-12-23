@@ -15,6 +15,7 @@ use App\Enums\PaymentStatus;
 use App\Features\LicencesAndEnrollments;
 use App\Support\Payable;
 use Carbon\CarbonImmutable;
+use Database\Factories\EnrollmentFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
@@ -63,7 +64,7 @@ use Laravel\Pennant\Feature;
  */
 class Enrollment extends Model implements Payable
 {
-    /** @use HasFactory<\Database\Factories\EnrollmentFactory> */
+    /** @use HasFactory<EnrollmentFactory> */
     use HasFactory;
 
     use HasUlids;
@@ -179,7 +180,7 @@ class Enrollment extends Model implements Payable
         return $enrollments
             ->with(['licence', 'licenceRequest'])
             ->get()
-            ->contains(fn (self $enrollment) => $enrollment->holder()?->identityKey() === $holder->identityKey());
+            ->contains(fn (self $enrollment): bool => $enrollment->holder()?->identityKey() === $holder->identityKey());
     }
 
     /**
@@ -195,7 +196,7 @@ class Enrollment extends Model implements Payable
             ->competitorIn($championship)
             ->orderBy('id')
             ->get()
-            ->filter(fn (Licence $licence) => self::isValidCompetitor($championship, $licence, $driver))
+            ->filter(fn (Licence $licence): bool => self::isValidCompetitor($championship, $licence, $driver))
             ->values();
     }
 

@@ -41,7 +41,7 @@ final class LicenceCatalogue
     {
         return array_values(array_filter(
             LicenceProvider::cases(),
-            fn (LicenceProvider $provider) => $provider === $current || in_array($provider, self::providers(), true),
+            fn (LicenceProvider $provider): bool => $provider === $current || in_array($provider, self::providers(), true),
         ));
     }
 
@@ -54,8 +54,8 @@ final class LicenceCatalogue
     public static function types(LicenceProvider $provider, bool $withInactive = false): Collection
     {
         return self::listed($provider)
-            ->filter(fn (LicenceTypeData $type) => self::isEnabled($provider, $type->code))
-            ->filter(fn (LicenceTypeData $type) => $withInactive || $type->active)
+            ->filter(fn (LicenceTypeData $type): bool => self::isEnabled($provider, $type->code))
+            ->filter(fn (LicenceTypeData $type): bool => $withInactive || $type->active)
             ->values();
     }
 
@@ -112,7 +112,7 @@ final class LicenceCatalogue
     public static function selectableTypes(LicenceProvider $provider, ?string $current = null): Collection
     {
         return self::types($provider, withInactive: true)
-            ->filter(fn (LicenceTypeData $type) => $type->active || $type->code === $current)
+            ->filter(fn (LicenceTypeData $type): bool => $type->active || $type->code === $current)
             ->values();
     }
 
@@ -176,7 +176,7 @@ final class LicenceCatalogue
     private static function listed(LicenceProvider $provider): Collection
     {
         return collect(self::configuredTypes($provider))
-            ->map(fn (array $type, string $code) => new LicenceTypeData(
+            ->map(fn (array $type, string $code): LicenceTypeData => new LicenceTypeData(
                 provider: $provider,
                 code: $code,
                 name: $type['name'],

@@ -18,14 +18,18 @@ use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use Carbon\Carbon;
 use Illuminate\Contracts\Translation\HasLocalePreference;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\AsArrayObject;
 use Illuminate\Database\Eloquent\Casts\AsCollection;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Notifications\Notification;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\URL;
@@ -122,9 +126,9 @@ class Participant extends Model implements HasLocalePreference
     /**
      * Get the championship
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<Championship, $this>
+     * @return BelongsTo<Championship, $this>
      */
-    public function championship(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function championship(): BelongsTo
     {
         return $this->belongsTo(Championship::class);
     }
@@ -132,9 +136,9 @@ class Participant extends Model implements HasLocalePreference
     /**
      * Get the race
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<Race, $this>
+     * @return BelongsTo<Race, $this>
      */
-    public function race(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function race(): BelongsTo
     {
         return $this->belongsTo(Race::class);
     }
@@ -142,25 +146,29 @@ class Participant extends Model implements HasLocalePreference
     /**
      * Category
      *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<Category, $this>
+     * @return BelongsTo<Category, $this>
      */
-    public function racingCategory(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    public function racingCategory(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'category_id', 'id');
     }
 
     /**
      * Get the signatures applied to the participation
+     *
+     * @return HasMany<Signature, $this>
      */
-    public function signatures()
+    public function signatures(): HasMany
     {
         return $this->hasMany(Signature::class);
     }
 
     /**
      * Get the payment proofs linked to the participation
+     *
+     * @return HasMany<Payment, $this>
      */
-    public function payments()
+    public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
     }
@@ -177,16 +185,20 @@ class Participant extends Model implements HasLocalePreference
 
     /**
      * Get the tires assigned to the participant
+     *
+     * @return HasMany<Tire, $this>
      */
-    public function tires()
+    public function tires(): HasMany
     {
         return $this->hasMany(Tire::class);
     }
 
     /**
      * Get the transponders assigned to the participant
+     *
+     * @return HasMany<Transponder, $this>
      */
-    public function transponders()
+    public function transponders(): HasMany
     {
         return $this->hasMany(Transponder::class);
     }
@@ -198,7 +210,10 @@ class Participant extends Model implements HasLocalePreference
             ->orderBy('created_at');
     }
 
-    public function bonuses()
+    /**
+     * @return BelongsToMany<Bonus, $this>
+     */
+    public function bonuses(): BelongsToMany
     {
         return $this->belongsToMany(Bonus::class, 'participant_bonus')
             ->withPivot('amount')
@@ -217,7 +232,10 @@ class Participant extends Model implements HasLocalePreference
             ->withTimestamps();
     }
 
-    public function reservations()
+    /**
+     * @return HasMany<BibReservation, $this>
+     */
+    public function reservations(): HasMany
     {
         return $this->hasMany(BibReservation::class, 'bib', 'bib')->notReleased();
     }
@@ -225,8 +243,10 @@ class Participant extends Model implements HasLocalePreference
     /**
      * Get the participant results for this participant.
      * Results are linked via participant_id when available.
+     *
+     * @return HasMany<ParticipantResult, $this>
      */
-    public function results()
+    public function results(): HasMany
     {
         return $this->hasMany(ParticipantResult::class);
     }
@@ -234,13 +254,13 @@ class Participant extends Model implements HasLocalePreference
     /**
      * Filter races available for registration
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeSearch($query, $terms)
     {
-        return $query->when($terms, function ($query, $search) {
-            $query->where(function ($query) use ($search) {
+        return $query->when($terms, function ($query, $search): void {
+            $query->where(function ($query) use ($search): void {
                 $query->where('bib', e($search))
                     ->orWhere('first_name', 'LIKE', e($search).'%')
                     ->orWhere('last_name', 'LIKE', e($search).'%')
@@ -366,7 +386,7 @@ class Participant extends Model implements HasLocalePreference
     /**
      * Route notifications for the mail channel.
      *
-     * @param  \Illuminate\Notifications\Notification  $notification
+     * @param  Notification  $notification
      * @return array|string
      */
     public function routeNotificationForMail($notification)
@@ -550,7 +570,7 @@ class Participant extends Model implements HasLocalePreference
         $this->save();
     }
 
-    public function wasProcessedForOutOfZone()
+    public function wasProcessedForOutOfZone(): bool
     {
         if (is_null($this->properties['out_of_zone'] ?? null)) {
             return false;
@@ -577,7 +597,7 @@ class Participant extends Model implements HasLocalePreference
         return $this->properties['out_of_zone'] ? __('Out of zone') : __('Within zone');
     }
 
-    public function scopeRegistered(\Illuminate\Database\Eloquent\Builder $query): void
+    public function scopeRegistered(Builder $query): void
     {
         $query->where('status', '!=', ParticipantStatus::Draft->value);
     }
@@ -592,44 +612,44 @@ class Participant extends Model implements HasLocalePreference
      */
     protected static function booted(): void
     {
-        static::saving(function (Participant $participant) {
+        static::saving(function (Participant $participant): void {
             if ($participant->driver_licence && blank($participant->racer_hash)) {
                 $participant->racer_hash = mb_substr($participant->driver_licence, 0, 8);
             }
         });
     }
 
-    protected function engine(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function engine(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(get: function ($value = null) {
+        return Attribute::make(get: function ($value = null) {
             return $this->vehicles[0]['engine_manufacturer'] ?? null;
         });
     }
 
-    protected function email(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function email(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(get: function ($value = null) {
+        return Attribute::make(get: function ($value = null) {
             return $this->driver['email'] ?? null;
         });
     }
 
-    protected function competitorEmail(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function competitorEmail(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(get: function ($value = null) {
+        return Attribute::make(get: function ($value = null) {
             return $this->competitor['email'] ?? null;
         });
     }
 
-    protected function fullName(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function fullName(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(get: function ($value = null) {
+        return Attribute::make(get: function ($value = null) {
             return str()->title($this->first_name.' '.$this->last_name);
         });
     }
 
-    protected function regionAndNationality(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function regionAndNationality(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(get: function ($value = null) {
+        return Attribute::make(get: function ($value = null) {
 
             if (blank($this->region)) {
                 return $this->driver['nationality'];
@@ -639,16 +659,16 @@ class Participant extends Model implements HasLocalePreference
         });
     }
 
-    protected function driverFiscalCode(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function driverFiscalCode(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(get: function ($value = null) {
+        return Attribute::make(get: function ($value = null) {
             return $this->driver['fiscal_code'] ?? null;
         });
     }
 
-    protected function driverLicenceNumber(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function driverLicenceNumber(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(get: function ($value = null) {
+        return Attribute::make(get: function ($value = null) {
             return $this->driver['licence_number'] ?? null;
         });
     }

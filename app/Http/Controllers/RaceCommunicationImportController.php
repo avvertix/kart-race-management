@@ -91,7 +91,7 @@ class RaceCommunicationImportController extends Controller
             ]);
         }
 
-        $toCreate = $data->map(fn ($row) => [
+        $toCreate = $data->map(fn ($row): array => [
             'race_id' => $race->getKey(),
             'championship_id' => $race->championship_id,
             'user_id' => Auth::id(),

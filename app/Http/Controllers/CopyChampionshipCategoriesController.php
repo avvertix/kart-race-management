@@ -27,7 +27,7 @@ class CopyChampionshipCategoriesController extends Controller
         $sourceChampionships = Championship::query()
             ->where('id', '!=', $championship->id)
             ->whereHas('categories')
-            ->orderBy('title', 'ASC')
+            ->orderBy('title', 'asc')
             ->withCount('categories')
             ->get();
 

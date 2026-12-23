@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Championship;
 use App\Models\Participant;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
 class ChampionshipParticipantController extends Controller
@@ -23,7 +24,7 @@ class ChampionshipParticipantController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index(Championship $championship)
     {
@@ -38,7 +39,7 @@ class ChampionshipParticipantController extends Controller
             ->whereIn('id', $subQuery)
             ->orderBy('bib', 'asc')
             ->withOnly([
-                'participationHistory' => function ($query) use ($championship) {
+                'participationHistory' => function ($query) use ($championship): void {
                     $query->where('championship_id', $championship->getKey());
                 },
                 'participationHistory.race',

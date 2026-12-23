@@ -21,7 +21,7 @@ class GrantEnrollmentEntitlements
      */
     public function __invoke(Enrollment $enrollment): void
     {
-        DB::transaction(function () use ($enrollment) {
+        DB::transaction(function () use ($enrollment): void {
             $locked = Enrollment::query()->whereKey($enrollment->getKey())->with(['option', 'licence'])->lockForUpdate()->first();
 
             if ($locked === null || ! $locked->status->isActive() || ! $locked->isDepositPaid()) {
@@ -38,7 +38,7 @@ class GrantEnrollmentEntitlements
                 ->lockForUpdate()
                 ->get();
 
-            $granted->filter(fn (Entitlement $entitlement) => $entitlement->mode !== $mode)
+            $granted->filter(fn (Entitlement $entitlement): bool => $entitlement->mode !== $mode)
                 ->each(fn (Entitlement $entitlement) => $entitlement->update(['remaining' => 0]));
 
             if ($option === null || $mode === null || $licence === null || ! $licence->isVerifiedOrEmitted()) {

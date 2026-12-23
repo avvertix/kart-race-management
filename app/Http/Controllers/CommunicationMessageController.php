@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Enums\Role;
 use App\Models\CommunicationMessage;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 
 class CommunicationMessageController extends Controller
@@ -19,7 +20,7 @@ class CommunicationMessageController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index()
     {
@@ -31,7 +32,7 @@ class CommunicationMessageController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function store(Request $request)
     {
@@ -56,7 +57,7 @@ class CommunicationMessageController extends Controller
      * Show the form for editing the specified resource.
      *
      * @param  \App\Models\Communication  $communication
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit(CommunicationMessage $communication)
     {
@@ -69,7 +70,7 @@ class CommunicationMessageController extends Controller
      * Update the specified resource in storage.
      *
      * @param  \App\Models\Communication  $communication
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, CommunicationMessage $communication)
     {
@@ -96,7 +97,7 @@ class CommunicationMessageController extends Controller
      * Remove the specified resource from storage.
      *
      * @param  \App\Models\Communication  $communication
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy(CommunicationMessage $communication)
     {

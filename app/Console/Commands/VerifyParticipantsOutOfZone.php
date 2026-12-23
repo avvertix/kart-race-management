@@ -54,11 +54,11 @@ class VerifyParticipantsOutOfZone extends Command
 
         $participants = Participant::where('race_id', $race->id)->get();
 
-        $participantsByBib = $participants->keyBy(fn (Participant $participant) => (string) $participant->bib);
+        $participantsByBib = $participants->keyBy(fn (Participant $participant): string => (string) $participant->bib);
 
         $participantsByLicence = $participants
-            ->filter(fn (Participant $participant) => filled($participant->driverLicenceNumber))
-            ->keyBy(fn (Participant $participant) => $this->normalizeLicenceKey($participant->driverLicenceNumber));
+            ->filter(fn (Participant $participant): bool => filled($participant->driverLicenceNumber))
+            ->keyBy(fn (Participant $participant): string => $this->normalizeLicenceKey($participant->driverLicenceNumber));
 
         $discrepancies = [];
         $unmatchedEntries = [];
@@ -164,12 +164,12 @@ class VerifyParticipantsOutOfZone extends Command
         } else {
             $this->table(
                 ['Bib', 'Name', 'Category', 'Nationality', 'Matched by', 'Stored', 'Expected', 'Stored region', 'Official region', 'Zone matched by', 'Region mismatch', 'Licence mismatch'],
-                collect($discrepancies)->map(fn (array $row) => [
+                collect($discrepancies)->map(fn (array $row): array => [
                     $row['bib'],
                     $row['name'],
                     $row['category'] ?? '—',
                     $row['nationality'] ?? '—',
-                    $row['participant_matched_by'] ?? '—',
+                    $row['participant_matched_by'],
                     $this->formatOutOfZone($row['stored_out_of_zone']),
                     $this->formatOutOfZone($row['expected_out_of_zone']),
                     $row['stored_region'] ?? '—',

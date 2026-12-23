@@ -38,7 +38,7 @@ class SynchronizeRaceTime extends Command
 
         $bar->start();
 
-        $query->chunk(50, function ($races) use ($bar) {
+        $query->chunk(50, function ($races) use ($bar): void {
 
             foreach ($races as $race) {
                 $start_date = $race->event_start_at->setTimezone(config('races.timezone'))->setTimeFromTimeString(config('races.start_time'));

@@ -39,7 +39,7 @@ class RaceTranspondersImportController extends Controller
         $existingCodes = Transponder::query()
             ->where('race_id', $race->getKey())
             ->pluck('code')
-            ->map(fn ($code) => (string) $code)
+            ->map(fn ($code): string => (string) $code)
             ->all();
 
         $seenCodes = [];
@@ -75,7 +75,7 @@ class RaceTranspondersImportController extends Controller
             ];
         })->filter()->values();
 
-        $dataForValidation = $data->map(fn ($row) => [
+        $dataForValidation = $data->map(fn ($row): array => [
             'racer_hash' => $row['racer_hash'],
             'code' => $row['code'],
             'participant_found' => $row['participant'] !== null ? '1' : null,

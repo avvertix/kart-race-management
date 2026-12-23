@@ -163,8 +163,8 @@ class MyLicenceController extends Controller
             ->groupBy(fn (Licence $licence) => $licence->holder->identityKey())
             ->map(fn (Collection $holderLicences) => $holderLicences->sortByDesc('validity_year')->first())
             ->filter()
-            ->filter(fn (Licence $licence) => $licence->validity_year < $renewalYear && ! in_array($licence->number_hash, $renewingHashes, true))
-            ->map(fn (Licence $licence) => (int) $licence->getKey())
+            ->filter(fn (Licence $licence): bool => $licence->validity_year < $renewalYear && ! in_array($licence->number_hash, $renewingHashes, true))
+            ->map(fn (Licence $licence): int => (int) $licence->getKey())
             ->values()
             ->all();
     }
@@ -178,7 +178,7 @@ class MyLicenceController extends Controller
     {
         return [
             'licenceTypes' => collect(LicenceCatalogue::providers())
-                ->mapWithKeys(fn (LicenceProvider $provider) => [
+                ->mapWithKeys(fn (LicenceProvider $provider): array => [
                     $provider->value => LicenceCatalogue::selectableTypes($provider, $licence?->provider === $provider ? $licence->licence_type : null),
                 ])
                 ->all(),

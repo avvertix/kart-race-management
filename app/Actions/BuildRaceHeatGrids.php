@@ -11,6 +11,10 @@ use Illuminate\Support\Collection;
 
 /**
  * Heats assignment and pre-final grid of a race.
+ *
+ * @phpstan-import-type QualifyingRanking from CalculateQualifyingRanking
+ * @phpstan-import-type HeatAssignment from CalculateHeatAssignment
+ * @phpstan-import-type PrefinaleGrid from CalculatePrefinaleGrid
  */
 class BuildRaceHeatGrids
 {
@@ -33,7 +37,7 @@ class BuildRaceHeatGrids
      * Heats assignment from the whole qualifying field. All the classes that qualified are
      * ranked together and split in the same heats, as they race together.
      *
-     * @return array{heats: int, categories: Collection<int, string>, ranking: array, assignment: Collection}|null Null until qualifying results are uploaded
+     * @return array{heats: int, categories: Collection<int, string>, ranking: QualifyingRanking, assignment: HeatAssignment}|null Null until qualifying results are uploaded
      */
     public function __invoke(Race $race, ?int $requestedHeats = null): ?array
     {
@@ -62,7 +66,7 @@ class BuildRaceHeatGrids
      * Pre-final starting grid from the uploaded heats. The categories race together in the
      * heats, so the grid is one for the whole race, capped to the capacity of the track.
      *
-     * @return array|null Null until heats results are uploaded
+     * @return PrefinaleGrid|null Null until heats results are uploaded
      */
     public function prefinale(Race $race): ?array
     {
@@ -80,7 +84,7 @@ class BuildRaceHeatGrids
             : $ranking['ranked']
                 ->concat($ranking['untimed'])
                 ->values()
-                ->mapWithKeys(fn (ParticipantResult $result, int $position) => [$result->bib => $position + 1]);
+                ->mapWithKeys(fn (ParticipantResult $result, int $position): array => [$result->bib => $position + 1]);
 
         return ($this->calculatePrefinaleGrid)($heats, $qualifyingPositions, self::TRACK_CAPACITY);
     }

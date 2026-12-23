@@ -7,6 +7,7 @@ namespace App\Livewire;
 use App\Models\Participant;
 use App\Models\PaymentChannelType;
 use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 use Livewire\Attributes\Locked;
 use Livewire\Attributes\Validate;
 use Livewire\Component;
@@ -56,7 +57,7 @@ class ChangeParticipantPaymentChannel extends Component
         }
     }
 
-    public function render(): \Illuminate\View\View
+    public function render(): View
     {
         return view('livewire.change-participant-payment-channel');
     }

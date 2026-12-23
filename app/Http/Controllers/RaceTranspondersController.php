@@ -7,13 +7,14 @@ namespace App\Http\Controllers;
 use App\Models\Race;
 use App\Models\Transponder;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class RaceTranspondersController extends Controller
 {
     /**
      * Handle the incoming request.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function __invoke(Request $request, Race $race)
     {

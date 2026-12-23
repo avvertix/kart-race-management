@@ -14,6 +14,15 @@ use Illuminate\Support\Collection;
  * When the category qualified in more than one series the classification is
  * based on the lap times if the two best times differ by 1% or less, otherwise
  * on the position within each series and then on the lap time.
+ *
+ * @phpstan-type QualifyingRanking array{
+ *     ranked: Collection<int, ParticipantResult>,
+ *     untimed: Collection<int, ParticipantResult>,
+ *     excluded: Collection<int, ParticipantResult>,
+ *     method: 'single'|'time'|'position',
+ *     gap_percent: float|null,
+ *     series: int,
+ * }
  */
 class CalculateQualifyingRanking
 {
@@ -21,14 +30,7 @@ class CalculateQualifyingRanking
 
     /**
      * @param  Collection<int, ParticipantResult>  $results  Qualifying rows of a single category, from all the series
-     * @return array{
-     *     ranked: Collection<int, ParticipantResult>,
-     *     untimed: Collection<int, ParticipantResult>,
-     *     excluded: Collection<int, ParticipantResult>,
-     *     method: 'single'|'time'|'position',
-     *     gap_percent: float|null,
-     *     series: int,
-     * }
+     * @return QualifyingRanking
      */
     public function __invoke(Collection $results): array
     {
@@ -37,7 +39,7 @@ class CalculateQualifyingRanking
         $candidates = $results->reject(fn (ParticipantResult $result) => $result->is_dq);
 
         [$timed, $untimed] = $candidates->partition(
-            fn (ParticipantResult $result) => ! $result->is_dns && LapTime::toMilliseconds($result->best_lap_time) !== null
+            fn (ParticipantResult $result): bool => ! $result->is_dns && LapTime::toMilliseconds($result->best_lap_time) !== null
         );
 
         $series = $timed
@@ -52,7 +54,7 @@ class CalculateQualifyingRanking
 
         if ($series->count() > 1) {
             $leaders = $series
-                ->map(fn (Collection $rows) => LapTime::toMilliseconds($rows->first()->best_lap_time))
+                ->map(fn (Collection $rows): ?int => LapTime::toMilliseconds($rows->first()->best_lap_time))
                 ->sort()
                 ->values();
 
@@ -61,8 +63,8 @@ class CalculateQualifyingRanking
         }
 
         $ranked = $series->collapse()->sort(
-            fn (ParticipantResult $a, ParticipantResult $b) => $method === 'position'
-                ? [$a->series_position, ...$this->timeKey($a)] <=> [$b->series_position, ...$this->timeKey($b)]
+            fn (ParticipantResult $a, ParticipantResult $b): int => $method === 'position'
+                ? [$a->getAttribute('series_position'), ...$this->timeKey($a)] <=> [$b->getAttribute('series_position'), ...$this->timeKey($b)]
                 : $this->compareByTime($a, $b)
         )->values();
 

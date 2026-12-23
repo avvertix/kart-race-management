@@ -69,5 +69,38 @@ jobs:
         php artisan route:clear
         vendor/bin/phpunit
 
-    # - name: Static analysis
-    #   run: vendor/bin/phpstan analyse --no-progress --memory-limit=2G
+  static-analysis:
+    name: Static analysis PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    container:
+      image: klinktechnology/k-box-ci-pipeline-php:${{ matrix.php }}
+      options: --user root
+
+    strategy:
+      fail-fast: true
+      matrix:
+        php: [8.4]
+
+    steps:
+    - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0
+      with:
+        fetch-depth: 1
+
+    - name: Cache dependencies
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1
+      with:
+        path: /home/php/.composer/cache
+        key: dependencies-php-${{ matrix.php }}-composer-${{ hashFiles('composer.json') }}
+
+    - name: Install dependencies
+      run: |
+        rm -f /usr/local/etc/php/conf.d/docker-php-ext-pcov.ini
+        composer install --prefer-dist
+        echo "APP_KEY=" > .env
+        php artisan key:generate
+
+    - name: PHPStan
+      run: vendor/bin/phpstan analyse --no-progress --memory-limit=2G --error-format=github
+
+    - name: Rector
+      run: vendor/bin/rector process --dry-run --no-progress-bar

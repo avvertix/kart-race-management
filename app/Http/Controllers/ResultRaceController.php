@@ -38,7 +38,7 @@ class ResultRaceController extends Controller
         $runResults = $race->results()
             ->withCount([
                 'participantResults',
-                'participantResults as unlinked_participants_count' => function ($query) {
+                'participantResults as unlinked_participants_count' => function ($query): void {
                     $query->whereNull('participant_id');
                 },
             ])
@@ -55,7 +55,7 @@ class ResultRaceController extends Controller
             ->with('categories')
             ->orderBy('name')
             ->get()
-            ->map(fn (ChampionshipAward $award) => [
+            ->map(fn (ChampionshipAward $award): array => [
                 'award' => $award,
                 'ranking' => $calculateRanking($award, publishedOnly: false),
             ]);

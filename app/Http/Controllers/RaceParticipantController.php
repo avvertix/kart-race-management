@@ -16,6 +16,8 @@ use App\Models\Participant;
 use App\Models\Race;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -37,7 +39,7 @@ class RaceParticipantController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index(Race $race)
     {
@@ -52,7 +54,7 @@ class RaceParticipantController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function create(Race $race, Request $request)
     {
@@ -104,7 +106,7 @@ class RaceParticipantController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function store(Race $race, Request $request, RegisterParticipant $registerParticipant)
     {
@@ -120,7 +122,7 @@ class RaceParticipantController extends Controller
     /**
      * Display the specified resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(Participant $participant)
     {
@@ -151,7 +153,7 @@ class RaceParticipantController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit(Participant $participant)
     {
@@ -169,7 +171,7 @@ class RaceParticipantController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, Participant $participant, UpdateParticipantRegistration $updateRegistration)
     {
@@ -185,7 +187,7 @@ class RaceParticipantController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy(Participant $participant, DeleteParticipant $deleteParticipant)
     {
@@ -223,7 +225,7 @@ class RaceParticipantController extends Controller
         ]];
     }
 
-    private function buildActivityLog(Participant $participant): \Illuminate\Support\Collection
+    private function buildActivityLog(Participant $participant): Collection
     {
         $rawActivities = $participant->activitiesAsSubject()
             ->with('causer')
@@ -237,7 +239,7 @@ class RaceParticipantController extends Controller
             return array_filter([
                 $attrs['category_id'] ?? null,
                 $old['category_id'] ?? null,
-            ], fn ($v) => ! is_null($v));
+            ], fn ($v): bool => ! is_null($v));
         })->unique()->values();
 
         $categoriesById = $categoryIds->isNotEmpty()
@@ -248,7 +250,7 @@ class RaceParticipantController extends Controller
             ->with('race')
             ->whereIn('uuid', $rawActivities->where('event', 'merged')->map(fn ($activity) => $activity->getProperty('merged_into'))->filter()->unique())
             ->get()
-            ->keyBy(fn (Participant $participant) => (string) $participant->uuid);
+            ->keyBy(fn (Participant $participant): string => (string) $participant->uuid);
 
         return $rawActivities->map(function ($activity) use ($categoriesById, $mergedInto) {
             if ($activity->event === 'merged') {
@@ -262,7 +264,7 @@ class RaceParticipantController extends Controller
             $skippedFields = ['category', 'driver_licence', 'competitor_licence', 'added_by'];
 
             $changes = collect($attrs)
-                ->reject(fn ($value, $field) => in_array($field, $skippedFields))
+                ->reject(fn ($value, $field): bool => in_array($field, $skippedFields))
                 ->flatMap(function ($newValue, $field) use ($old, $categoriesById) {
                     // driver->email and competitor->email are stored as nested arrays
                     // by EncryptSensibleParticipantData (attributes.driver.email / attributes.competitor.email)
@@ -295,13 +297,13 @@ class RaceParticipantController extends Controller
                 'note' => null,
                 'changes' => $changes,
             ];
-        })->sortBy(fn ($activity) => $activity['event'] === 'created' ? 1 : 0)->values();
+        })->sortBy(fn ($activity): int => $activity['event'] === 'created' ? 1 : 0)->values();
     }
 
     /**
      * Describe the driver merge using the activity properties, as the changed licence is stored hashed on the participant.
      *
-     * @param  \Illuminate\Support\Collection<string, Participant>  $mergedInto
+     * @param  Collection<string, Participant>  $mergedInto
      */
     private function buildMergedActivity(Activity $activity, $mergedInto): array
     {
@@ -423,10 +425,10 @@ class RaceParticipantController extends Controller
         return [
             'driverLicences' => empty($acceptedDriverLicences)
                 ? DriverLicence::cases()
-                : array_values(array_filter(DriverLicence::cases(), fn ($l) => in_array($l->value, $acceptedDriverLicences))),
+                : array_values(array_filter(DriverLicence::cases(), fn ($l): bool => in_array($l->value, $acceptedDriverLicences))),
             'competitorLicences' => empty($acceptedCompetitorLicences)
                 ? CompetitorLicence::cases()
-                : array_values(array_filter(CompetitorLicence::cases(), fn ($l) => in_array($l->value, $acceptedCompetitorLicences))),
+                : array_values(array_filter(CompetitorLicence::cases(), fn ($l): bool => in_array($l->value, $acceptedCompetitorLicences))),
         ];
     }
 }

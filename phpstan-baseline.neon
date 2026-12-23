@@ -1,78 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Access to an undefined property App\\Models\\RunResult\:\:\$race\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/AssignPointsToRunResult.php
-
-		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$wildcard\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/AssignPointsToRunResult.php
-
-		-
-			message: '#^Cannot access property \$rainPercentage on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Actions/AssignPointsToRunResult.php
-
-		-
-			message: '#^Cannot access property \$redFlagPercentage on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Actions/AssignPointsToRunResult.php
-
-		-
-			message: '#^Cannot access property \$smallCategoryPercentage on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Actions/AssignPointsToRunResult.php
-
-		-
-			message: '#^Cannot access property \$smallCategoryThreshold on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Actions/AssignPointsToRunResult.php
-
-		-
-			message: '#^Cannot access property \$wildcardFixedPoints on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Actions/AssignPointsToRunResult.php
-
-		-
-			message: '#^Cannot access property \$wildcardPointsMode on string\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: app/Actions/AssignPointsToRunResult.php
-
-		-
-			message: '#^Cannot call method getPointsForPosition\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Actions/AssignPointsToRunResult.php
-
-		-
-			message: '#^Cannot call method getPointsForStatus\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Actions/AssignPointsToRunResult.php
-
-		-
-			message: '#^Cannot call method unfinishedOrPenalty\(\) on int\<0, max\>\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Actions/AssignPointsToRunResult.php
-
-		-
-			message: '#^Relation ''race'' is not found in App\\Models\\RunResult model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Actions/AssignPointsToRunResult.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$category_label\.$#'
 			identifier: property.notFound
 			count: 1
@@ -98,6 +26,12 @@ parameters:
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$points_value\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Actions/CalculateAwardRanking.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$position_in_category\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Actions/CalculateAwardRanking.php
@@ -211,12 +145,6 @@ parameters:
 			path: app/Actions/CalculateAwardRanking.php
 
 		-
-			message: '#^Parameter \#2 \$filter of method App\\Actions\\CalculateAwardRanking\:\:applyWildcardFilter\(\) expects App\\Models\\WildcardFilter, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Actions/CalculateAwardRanking.php
-
-		-
 			message: '#^Return type of call to method Illuminate\\Database\\Eloquent\\Collection\<int,Illuminate\\Database\\Eloquent\\Model\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: method.unresolvableReturnType
 			count: 1
@@ -229,34 +157,10 @@ parameters:
 			path: app/Actions/CopyChampionshipBibReservations.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Championship\:\:\$categories\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/CopyChampionshipCategories.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Championship\:\:\$tires\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/CopyChampionshipCategories.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Championship\:\:\$tires\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/CopyChampionshipTires.php
-
-		-
 			message: '#^Offset ''driver_licence…'' on array\{bib\: int, driver\: string, driver_licence_number\: string, contact_email\: string\|null, reservation_expiration_date\: string\|null\} on left side of \?\? always exists and is not nullable\.$#'
 			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Actions/CreateBibReservation.php
-
-		-
-			message: '#^Method App\\Actions\\CreateBonus\:\:__invoke\(\) should return App\\Models\\Bonus but returns Illuminate\\Database\\Eloquent\\Model\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Actions/CreateBonus.php
 
 		-
 			message: '#^PHPDoc tag @param references unknown parameter\: \$input$#'
@@ -265,44 +169,8 @@ parameters:
 			path: app/Actions/DeleteParticipant.php
 
 		-
-			message: '#^Cannot assign offset ''out_of_zone'' to string\.$#'
-			identifier: offsetAssign.dimType
-			count: 1
-			path: app/Actions/DetermineParticipantZone.php
-
-		-
-			message: '#^Cannot call method toArray\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Actions/DetermineParticipantZone.php
-
-		-
-			message: '#^Property App\\Models\\Participant\:\:\$region \(string\|null\) does not accept App\\Enums\\ItalianRegion\|null\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Actions/DetermineParticipantZone.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$race\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/FindDuplicateDrivers.php
-
-		-
 			message: '#^Method App\\Actions\\FindDuplicateDrivers\:\:__invoke\(\) should return Illuminate\\Support\\Collection\<int, array\{participants\: Illuminate\\Support\\Collection\<int, App\\Models\\Participant\>, same_name\: bool, same_birth_date\: bool, same_licence\: bool\}\> but returns Illuminate\\Support\\Collection\<int, array\{participants\: Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Participant\>, same_name\: bool, same_birth_date\: bool, same_licence\: bool\}\>\.$#'
 			identifier: return.type
-			count: 1
-			path: app/Actions/FindDuplicateDrivers.php
-
-		-
-			message: '#^Relation ''race'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Actions/FindDuplicateDrivers.php
-
-		-
-			message: '#^Relation ''results'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
 			count: 1
 			path: app/Actions/FindDuplicateDrivers.php
 
@@ -326,12 +194,6 @@ parameters:
 
 		-
 			message: '#^Method App\\Actions\\GenerateRaceNumber\:\:__invoke\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Actions/GenerateRaceNumber.php
-
-		-
-			message: '#^Method App\\Actions\\GenerateRaceNumber\:\:__invoke\(\) return type has no value type specified in iterable type array\|Illuminate\\Support\\Collection\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: app/Actions/GenerateRaceNumber.php
@@ -389,18 +251,6 @@ parameters:
 			identifier: missingType.generics
 			count: 1
 			path: app/Actions/ProcessMyLapsResult.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Actions/RegisterParticipant.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$participants_count\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/RegisterParticipant.php
 
 		-
 			message: '#^Call to an undefined static method Illuminate\\Support\\Facades\\Date\:\:normalizeToDateString\(\)\.$#'
@@ -529,12 +379,6 @@ parameters:
 			path: app/Actions/RegisterParticipant.php
 
 		-
-			message: '#^Relation ''participants'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Actions/RegisterParticipant.php
-
-		-
 			message: '#^Using nullsafe property access on non\-nullable type App\\Models\\BibReservation\. Use \-\> instead\.$#'
 			identifier: nullsafe.neverNull
 			count: 4
@@ -545,18 +389,6 @@ parameters:
 			identifier: variable.undefined
 			count: 2
 			path: app/Actions/RegisterParticipant.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$race\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Actions/UpdateParticipantRegistration.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Actions/UpdateParticipantRegistration.php
 
 		-
 			message: '#^Call to an undefined static method Illuminate\\Support\\Facades\\Date\:\:normalizeToDateString\(\)\.$#'
@@ -685,24 +517,6 @@ parameters:
 			path: app/Actions/UpdateParticipantRegistration.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/Wildcard/AttributeWildcardBasedOnBibReservation.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/Wildcard/AttributeWildcardBasedOnBonus.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/Wildcard/AttributeWildcardBasedOnFirstRace.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$attribute_changes\.$#'
 			identifier: property.notFound
 			count: 1
@@ -775,20 +589,8 @@ parameters:
 			path: app/Console/Commands/RecalculateParticipantCost.php
 
 		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Console/Commands/RecalculateParticipantCost.php
-
-		-
 			message: '#^Parameter \#2 \$contents of static method Illuminate\\Contracts\\Filesystem\\Filesystem\:\:put\(\) expects Illuminate\\Http\\File\|Illuminate\\Http\\UploadedFile\|Psr\\Http\\Message\\StreamInterface\|resource\|string, string\|false given\.$#'
 			identifier: argument.type
-			count: 1
-			path: app/Console/Commands/RecalculateParticipantCost.php
-
-		-
-			message: '#^Relation ''bonuses'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
 			count: 1
 			path: app/Console/Commands/RecalculateParticipantCost.php
 
@@ -799,45 +601,9 @@ parameters:
 			path: app/Console/Commands/RecalculateParticipantWildcard.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Console/Commands/RecalculateParticipantWildcard.php
-
-		-
-			message: '#^Cannot call method setTimezone\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Console/Commands/SynchronizeRaceTime.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$driverLicenceNumber\.$#'
 			identifier: property.notFound
 			count: 3
-			path: app/Console/Commands/VerifyParticipantsOutOfZone.php
-
-		-
-			message: '#^Cannot access property \$value on App\\Enums\\ItalianRegion\|string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Console/Commands/VerifyParticipantsOutOfZone.php
-
-		-
-			message: '#^Cannot access property \$value on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Console/Commands/VerifyParticipantsOutOfZone.php
-
-		-
-			message: '#^Cannot call method toArray\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Console/Commands/VerifyParticipantsOutOfZone.php
-
-		-
-			message: '#^Method App\\Console\\Commands\\VerifyParticipantsOutOfZone\:\:resolveExpectedOutOfZone\(\) should return array\{bool, App\\Enums\\ItalianRegion\|null, string\|null, string\|null, string\|null, string\|null\} but returns array\{bool, App\\Enums\\ItalianRegion\|string\|null, ''cap''\|''city''\|''province''\|null, mixed, mixed, mixed\}\.$#'
-			identifier: return.type
-			count: 1
 			path: app/Console/Commands/VerifyParticipantsOutOfZone.php
 
 		-
@@ -907,32 +673,8 @@ parameters:
 			path: app/Exports/ParticipantBriefingSignatureExport.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Exports/PrintRacePenaltySheet.php
-
-		-
 			message: '#^Method App\\Exports\\PrintRacePenaltySheet\:\:__construct\(\) has parameter \$groups with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: app/Exports/PrintRacePenaltySheet.php
-
-		-
-			message: '#^Method App\\Exports\\PrintRacePenaltySheet\:\:buildGroup\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Exports/PrintRacePenaltySheet.php
-
-		-
-			message: '#^Method App\\Exports\\PrintRacePenaltySheet\:\:buildGroupFromKeys\(\) return type has no value type specified in iterable type array\.$#'
-			identifier: missingType.iterableValue
-			count: 1
-			path: app/Exports/PrintRacePenaltySheet.php
-
-		-
-			message: '#^Method App\\Exports\\PrintRacePenaltySheet\:\:buildGroups\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
 			count: 1
 			path: app/Exports/PrintRacePenaltySheet.php
 
@@ -943,27 +685,9 @@ parameters:
 			path: app/Exports/PrintRacePenaltySheet.php
 
 		-
-			message: '#^Method App\\Exports\\PrintRacePenaltySheet\:\:viewData\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Exports/PrintRacePenaltySheet.php
-
-		-
 			message: '#^Parameter \#1 \$string of function base64_encode expects string, string\|false given\.$#'
 			identifier: argument.type
 			count: 1
-			path: app/Exports/PrintRacePenaltySheet.php
-
-		-
-			message: '#^Relation ''championship'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Exports/PrintRacePenaltySheet.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>enabled" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 2
 			path: app/Exports/PrintRacePenaltySheet.php
 
 		-
@@ -979,170 +703,14 @@ parameters:
 			path: app/Exports/PrintRaceReceipts.php
 
 		-
-			message: '#^Cannot call method localizedName\(\) on int\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
 			message: '#^Method App\\Exports\\RaceParticipantsExport\:\:map\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: app/Exports/RaceParticipantsExport.php
 
 		-
-			message: '#^Method App\\Exports\\RaceParticipantsExport\:\:query\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Offset ''birth_date'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Offset ''birth_place'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Offset ''chassis_homologation'' on array\{\}\|non\-empty\-string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Offset ''chassis_manufacturer'' on array\{\}\|non\-empty\-string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Offset ''chassis_model'' on array\{\}\|non\-empty\-string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Offset ''chassis_number'' on array\{\}\|non\-empty\-string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Offset ''engine_homologation'' on array\{\}\|non\-empty\-string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Offset ''engine_manufacturer'' on array\{\}\|non\-empty\-string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Offset ''engine_model'' on array\{\}\|non\-empty\-string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Offset ''engine_number'' on array\{\}\|non\-empty\-string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Offset ''first_name'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Offset ''last_name'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Offset ''licence_number'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Offset ''licence_type'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Offset ''name'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Offset ''nationality'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Offset ''oil_manufacturer'' on array\{\}\|non\-empty\-string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Offset ''oil_percentage'' on array\{\}\|non\-empty\-string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Offset ''oil_type'' on array\{\}\|non\-empty\-string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Offset ''residence_address'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 4
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Ternary operator condition is always false\.$#'
-			identifier: ternary.alwaysFalse
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$region_and_nationality\.$#'
 			identifier: property.notFound
-			count: 1
-			path: app/Exports/RaceParticipantsForTimingExport.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$transponders\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Exports/RaceParticipantsForTimingExport.php
-
-		-
-			message: '#^Cannot call method __toString\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Exports/RaceParticipantsForTimingExport.php
-
-		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: app/Exports/RaceParticipantsForTimingExport.php
 
@@ -1165,30 +733,6 @@ parameters:
 			path: app/Exports/RaceParticipantsForTimingExport.php
 
 		-
-			message: '#^Method App\\Exports\\RaceParticipantsForTimingExport\:\:query\(\) return type with generic class Illuminate\\Database\\Eloquent\\Builder does not specify its types\: TModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Exports/RaceParticipantsForTimingExport.php
-
-		-
-			message: '#^Offset ''engine_manufacturer'' does not exist on non\-falsy\-string\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: app/Exports/RaceParticipantsForTimingExport.php
-
-		-
-			message: '#^Offset ''engine_model'' does not exist on non\-falsy\-string\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: app/Exports/RaceParticipantsForTimingExport.php
-
-		-
-			message: '#^Offset ''phone'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Exports/RaceParticipantsForTimingExport.php
-
-		-
 			message: '#^Parameter \#1 \$value of function collect expects Illuminate\\Contracts\\Support\\Arrayable\<int\<0, max\>, string\>\|iterable\<int\<0, max\>, string\>\|null, list\<string\>\|false given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1199,12 +743,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: app/Exports/RaceParticipantsForTimingExport.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\BibReservation\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Http/Controllers/BibReservationController.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$fullName\.$#'
@@ -1285,18 +823,6 @@ parameters:
 			path: app/Http/Controllers/BibReservationImportController.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:categories\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/ChampionshipAwardController.php
-
-		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:races\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: app/Http/Controllers/ChampionshipAwardController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\ChampionshipAwardController\:\:breakdown\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -1375,18 +901,6 @@ parameters:
 			path: app/Http/Controllers/ChampionshipBannerController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Bonus\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Http/Controllers/ChampionshipBonusController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Bonus\:\:\$usages\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/ChampionshipBonusController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\ChampionshipBonusController\:\:create\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -1429,27 +943,9 @@ parameters:
 			path: app/Http/Controllers/ChampionshipBonusController.php
 
 		-
-			message: '#^Parameter \#2 \$direction of method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:orderBy\(\) expects ''asc''\|''desc''\|SortDirection, ''ASC'' given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/ChampionshipBonusController.php
-
-		-
 			message: '#^Parameter \#2 \$input of callable App\\Actions\\CreateBonus expects array\{driver\: string, driver_licence\: string\|null, driver_fiscal_code\: string\|null, bonus_type\: int, amount\: int\}, array given\.$#'
 			identifier: argument.type
 			count: 1
-			path: app/Http/Controllers/ChampionshipBonusController.php
-
-		-
-			message: '#^Relation ''championship'' is not found in App\\Models\\Bonus model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/ChampionshipBonusController.php
-
-		-
-			message: '#^Relation ''usages'' is not found in App\\Models\\Bonus model\.$#'
-			identifier: larastan.relationExistence
-			count: 3
 			path: app/Http/Controllers/ChampionshipBonusController.php
 
 		-
@@ -1475,18 +971,6 @@ parameters:
 			identifier: argument.templateType
 			count: 1
 			path: app/Http/Controllers/ChampionshipBonusImportController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Category\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 4
-			path: app/Http/Controllers/ChampionshipCategoryController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Championship\:\:\$tires\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/ChampionshipCategoryController.php
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
@@ -1577,12 +1061,6 @@ parameters:
 			identifier: argument.templateType
 			count: 1
 			path: app/Http/Controllers/ChampionshipCategoryController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Championship\:\:\$races\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/ChampionshipController.php
 
 		-
 			message: '#^Method App\\Http\\Controllers\\ChampionshipController\:\:create\(\) should return Illuminate\\Http\\Response but returns Illuminate\\View\\View\.$#'
@@ -1705,12 +1183,6 @@ parameters:
 			path: app/Http/Controllers/ChampionshipPenaltyImportController.php
 
 		-
-			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/ChampionshipPointSchemeController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\ChampionshipPointSchemeController\:\:create\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -1737,12 +1209,6 @@ parameters:
 		-
 			message: '#^Method App\\Http\\Controllers\\ChampionshipPointSchemeController\:\:update\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/ChampionshipPointSchemeController.php
-
-		-
-			message: '#^Parameter \#2 \$direction of method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:orderBy\(\) expects ''asc''\|''desc''\|SortDirection, ''ASC'' given\.$#'
-			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/ChampionshipPointSchemeController.php
 
@@ -1789,12 +1255,6 @@ parameters:
 			path: app/Http/Controllers/ChampionshipRaceCalendarController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\ChampionshipTire\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Http/Controllers/ChampionshipTireController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\ChampionshipTireController\:\:create\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -1829,12 +1289,6 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: app/Http/Controllers/ChampionshipTireController.php
-
-		-
-			message: '#^Cannot call method format\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Http/Controllers/CommunicationMessageController.php
 
 		-
 			message: '#^Method App\\Http\\Controllers\\CommunicationMessageController\:\:destroy\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\RedirectResponse\.$#'
@@ -1897,26 +1351,8 @@ parameters:
 			path: app/Http/Controllers/CommunicationMessageController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/ConfigureRacePenaltySheetController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\ConfigureRacePenaltySheetController\:\:__invoke\(\) has no return type specified\.$#'
 			identifier: missingType.return
-			count: 1
-			path: app/Http/Controllers/ConfigureRacePenaltySheetController.php
-
-		-
-			message: '#^Relation ''championship'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/ConfigureRacePenaltySheetController.php
-
-		-
-			message: '#^Using nullsafe property access "\?\-\>enabled" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
 			count: 1
 			path: app/Http/Controllers/ConfigureRacePenaltySheetController.php
 
@@ -1924,12 +1360,6 @@ parameters:
 			message: '#^Method App\\Http\\Controllers\\ConfirmParticipantController\:\:__invoke\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\RedirectResponse\.$#'
 			identifier: return.type
 			count: 2
-			path: app/Http/Controllers/ConfirmParticipantController.php
-
-		-
-			message: '#^Relation ''race'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
 			path: app/Http/Controllers/ConfirmParticipantController.php
 
 		-
@@ -1946,12 +1376,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$sourceChampionship of callable App\\Actions\\CopyChampionshipBibReservations expects App\\Models\\Championship, App\\Models\\Championship\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Championship\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/CopyChampionshipBibReservationsController.php
-
-		-
-			message: '#^Parameter \#2 \$direction of method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Championship\>\:\:orderBy\(\) expects ''asc''\|''desc''\|SortDirection, ''ASC'' given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Http/Controllers/CopyChampionshipBibReservationsController.php
@@ -1975,18 +1399,6 @@ parameters:
 			path: app/Http/Controllers/CopyChampionshipCategoriesController.php
 
 		-
-			message: '#^Parameter \#2 \$direction of method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Championship\>\:\:orderBy\(\) expects ''asc''\|''desc''\|SortDirection, ''ASC'' given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/CopyChampionshipCategoriesController.php
-
-		-
-			message: '#^Relation ''categories'' is not found in App\\Models\\Championship model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/CopyChampionshipCategoriesController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\CopyChampionshipTiresController\:\:create\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -2005,28 +1417,10 @@ parameters:
 			path: app/Http/Controllers/CopyChampionshipTiresController.php
 
 		-
-			message: '#^Parameter \#2 \$direction of method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Championship\>\:\:orderBy\(\) expects ''asc''\|''desc''\|SortDirection, ''ASC'' given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/CopyChampionshipTiresController.php
-
-		-
-			message: '#^Relation ''tires'' is not found in App\\Models\\Championship model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/CopyChampionshipTiresController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\ExportChampionshipParticipantsController\:\:__invoke\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: app/Http/Controllers/ExportChampionshipParticipantsController.php
-
-		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/ExportRaceParticipantsController.php
 
 		-
 			message: '#^Method App\\Http\\Controllers\\ExportRaceParticipantsController\:\:__invoke\(\) should return Illuminate\\Http\\Response but returns Symfony\\Component\\HttpFoundation\\StreamedResponse\.$#'
@@ -2035,22 +1429,10 @@ parameters:
 			path: app/Http/Controllers/ExportRaceParticipantsController.php
 
 		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/ExportRaceParticipantsForSigningController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\ExportRaceParticipantsForSigningController\:\:__invoke\(\) should return Illuminate\\Http\\Response but returns Symfony\\Component\\HttpFoundation\\BinaryFileResponse\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Http/Controllers/ExportRaceParticipantsForSigningController.php
-
-		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/ExportRaceParticipantsForTimingController.php
 
 		-
 			message: '#^Method App\\Http\\Controllers\\ExportRaceParticipantsForTimingController\:\:__invoke\(\) should return Illuminate\\Http\\Response but returns Symfony\\Component\\HttpFoundation\\StreamedResponse\.$#'
@@ -2061,12 +1443,6 @@ parameters:
 		-
 			message: '#^Method App\\Http\\Controllers\\ListRacesWithOpenRegistrationController\:\:__invoke\(\) should return Illuminate\\Http\\Response but returns Illuminate\\View\\View\.$#'
 			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/ListRacesWithOpenRegistrationController.php
-
-		-
-			message: '#^Relation ''championship'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/ListRacesWithOpenRegistrationController.php
 
@@ -2101,12 +1477,6 @@ parameters:
 			path: app/Http/Controllers/OrbitsBackupController.php
 
 		-
-			message: '#^Relation ''championship'' is not found in App\\Models\\OrbitsBackup model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/OrbitsBackupController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\ParticipantPaymentController\:\:show\(\) should return Illuminate\\Http\\Response but returns Symfony\\Component\\HttpFoundation\\BinaryFileResponse\.$#'
 			identifier: return.type
 			count: 1
@@ -2125,64 +1495,10 @@ parameters:
 			path: app/Http/Controllers/ParticipantSignatureNotificationController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$race\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/ParticipantTireVerificationController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$tires\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/ParticipantTireVerificationController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\ParticipantTireVerificationController\:\:show\(\) should return Illuminate\\Http\\Response but returns Illuminate\\View\\View\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Http/Controllers/ParticipantTireVerificationController.php
-
-		-
-			message: '#^Relation ''race'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/ParticipantTireVerificationController.php
-
-		-
-			message: '#^Relation ''tires'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/ParticipantTireVerificationController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$race\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/ParticipantTiresController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$tires\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/ParticipantTiresController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$tires_count\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/ParticipantTiresController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Tire\:\:\$participant\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/ParticipantTiresController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Tire\:\:\$race\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/ParticipantTiresController.php
 
 		-
 			message: '#^Method App\\Http\\Controllers\\ParticipantTiresController\:\:create\(\) should return Illuminate\\Http\\Response but returns Illuminate\\View\\View\.$#'
@@ -2221,30 +1537,6 @@ parameters:
 			path: app/Http/Controllers/ParticipantTiresController.php
 
 		-
-			message: '#^Relation ''participant'' is not found in App\\Models\\Tire model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/ParticipantTiresController.php
-
-		-
-			message: '#^Relation ''race'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/ParticipantTiresController.php
-
-		-
-			message: '#^Relation ''race'' is not found in App\\Models\\Tire model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/ParticipantTiresController.php
-
-		-
-			message: '#^Relation ''tires'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 3
-			path: app/Http/Controllers/ParticipantTiresController.php
-
-		-
 			message: '#^Unable to resolve the template type TKey in call to function collect$#'
 			identifier: argument.templateType
 			count: 1
@@ -2255,30 +1547,6 @@ parameters:
 			identifier: argument.templateType
 			count: 1
 			path: app/Http/Controllers/ParticipantTiresController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$race\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Http/Controllers/ParticipantTransponderController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$transponders\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Http/Controllers/ParticipantTransponderController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$transponders_count\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/ParticipantTransponderController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Transponder\:\:\$participant\.$#'
-			identifier: property.notFound
-			count: 10
-			path: app/Http/Controllers/ParticipantTransponderController.php
 
 		-
 			message: '#^Method App\\Http\\Controllers\\ParticipantTransponderController\:\:create\(\) should return Illuminate\\Http\\Response but returns Illuminate\\View\\View\.$#'
@@ -2317,24 +1585,6 @@ parameters:
 			path: app/Http/Controllers/ParticipantTransponderController.php
 
 		-
-			message: '#^Relation ''participant'' is not found in App\\Models\\Transponder model\.$#'
-			identifier: larastan.relationExistence
-			count: 3
-			path: app/Http/Controllers/ParticipantTransponderController.php
-
-		-
-			message: '#^Relation ''race'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/ParticipantTransponderController.php
-
-		-
-			message: '#^Relation ''transponders'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/ParticipantTransponderController.php
-
-		-
 			message: '#^Unable to resolve the template type TKey in call to function collect$#'
 			identifier: argument.templateType
 			count: 1
@@ -2347,34 +1597,10 @@ parameters:
 			path: app/Http/Controllers/ParticipantTransponderController.php
 
 		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/PrintRaceParticipantReceiptsController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/PrintRaceParticipantsController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\PrintRaceParticipantsController\:\:__invoke\(\) should return Illuminate\\Http\\Response but returns Illuminate\\View\\View\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Http/Controllers/PrintRaceParticipantsController.php
-
-		-
-			message: '#^Relation ''championship'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/PrintRaceParticipantsController.php
-
-		-
-			message: '#^Cannot call method toDateString\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Http/Controllers/PrintRacePenaltySheetController.php
 
 		-
 			message: '#^Method App\\Http\\Controllers\\PrintRacePenaltySheetController\:\:__invoke\(\) has no return type specified\.$#'
@@ -2389,12 +1615,6 @@ parameters:
 			path: app/Http/Controllers/PrivacyPolicyController.php
 
 		-
-			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:races\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Http/Controllers/PublicChampionshipAwardController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\PublicChampionshipAwardController\:\:index\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -2405,24 +1625,6 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: app/Http/Controllers/PublicChampionshipAwardController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/PublicRaceResultController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\RunResult\:\:\$participantResults\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/PublicRaceResultController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\RunResult\:\:\$race\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/PublicRaceResultController.php
 
 		-
 			message: '#^Method App\\Http\\Controllers\\PublicRaceResultController\:\:index\(\) has no return type specified\.$#'
@@ -2437,60 +1639,6 @@ parameters:
 			path: app/Http/Controllers/PublicRaceResultController.php
 
 		-
-			message: '#^Relation ''championship'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/PublicRaceResultController.php
-
-		-
-			message: '#^Relation ''participantResults'' is not found in App\\Models\\RunResult model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/PublicRaceResultController.php
-
-		-
-			message: '#^Relation ''race'' is not found in App\\Models\\RunResult model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/PublicRaceResultController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/RaceCalendarController.php
-
-		-
-			message: '#^Cannot call method format\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Http/Controllers/RaceCalendarController.php
-
-		-
-			message: '#^Parameter \#1 \$ends of method Spatie\\IcalendarGenerator\\Components\\Event\:\:endsAt\(\) expects DateTimeInterface, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/RaceCalendarController.php
-
-		-
-			message: '#^Parameter \#1 \$starts of method Spatie\\IcalendarGenerator\\Components\\Event\:\:startsAt\(\) expects DateTimeInterface, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/RaceCalendarController.php
-
-		-
-			message: '#^Relation ''championship'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/RaceCalendarController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/RaceCommunicationImportController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\RaceCommunicationImportController\:\:create\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -2503,40 +1651,10 @@ parameters:
 			path: app/Http/Controllers/RaceCommunicationImportController.php
 
 		-
-			message: '#^Relation ''championship'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/RaceCommunicationImportController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/RaceCommunicationsController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\RaceCommunicationsController\:\:__invoke\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: app/Http/Controllers/RaceCommunicationsController.php
-
-		-
-			message: '#^Relation ''championship'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/RaceCommunicationsController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/RaceController.php
-
-		-
-			message: '#^Cannot call method merge\(\) on Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\|string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Actions/SaveRace.php
 
 		-
 			message: '#^Method App\\Http\\Controllers\\RaceController\:\:destroy\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\RedirectResponse\.$#'
@@ -2559,12 +1677,6 @@ parameters:
 		-
 			message: '#^Method App\\Http\\Controllers\\RaceController\:\:update\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\RedirectResponse\.$#'
 			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/RaceController.php
-
-		-
-			message: '#^Property App\\Models\\Race\:\:\$canceled_at \(string\|null\) does not accept Carbon\\CarbonImmutable\.$#'
-			identifier: assign.propertyType
 			count: 1
 			path: app/Http/Controllers/RaceController.php
 
@@ -2593,18 +1705,6 @@ parameters:
 			path: app/Http/Controllers/RaceInChampionshipController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$race\.$#'
-			identifier: property.notFound
-			count: 6
-			path: app/Http/Controllers/RaceParticipantController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 5
-			path: app/Http/Controllers/RaceParticipantController.php
-
-		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$name\.$#'
 			identifier: property.notFound
 			count: 2
@@ -2620,12 +1720,6 @@ parameters:
 			message: '#^Call to an undefined method Spatie\\Activitylog\\Models\\Activity\:\:changedOldAttributes\(\)\.$#'
 			identifier: method.notFound
 			count: 2
-			path: app/Http/Controllers/RaceParticipantController.php
-
-		-
-			message: '#^Cannot call method copy\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
 			path: app/Http/Controllers/RaceParticipantController.php
 
 		-
@@ -2725,48 +1819,6 @@ parameters:
 			path: app/Http/Controllers/RaceParticipantController.php
 
 		-
-			message: '#^Relation ''bonuses'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/RaceParticipantController.php
-
-		-
-			message: '#^Relation ''championship'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/RaceParticipantController.php
-
-		-
-			message: '#^Relation ''participants'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/RaceParticipantController.php
-
-		-
-			message: '#^Relation ''payments'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/RaceParticipantController.php
-
-		-
-			message: '#^Relation ''race'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 3
-			path: app/Http/Controllers/RaceParticipantController.php
-
-		-
-			message: '#^Relation ''tires'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/RaceParticipantController.php
-
-		-
-			message: '#^Relation ''transponders'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/RaceParticipantController.php
-
-		-
 			message: '#^Unable to resolve the template type TKey in call to function collect$#'
 			identifier: argument.templateType
 			count: 1
@@ -2779,51 +1831,15 @@ parameters:
 			path: app/Http/Controllers/RaceParticipantController.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/RacePaymentsController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\RacePaymentsController\:\:__invoke\(\) should return Illuminate\\Http\\Response but returns Illuminate\\View\\View\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Http/Controllers/RacePaymentsController.php
 
 		-
-			message: '#^Parameter \#1 \.\.\.\$values of method Illuminate\\Support\\Collection\<int,array\<string, mixed\>\>\:\:push\(\) expects array\{channel\: App\\Models\\PaymentChannelType, count\: mixed, amount\: mixed, confirmed_amount\: mixed\}, array\{channel\: null, count\: mixed, amount\: 0, confirmed_amount\: 0\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Http/Controllers/RacePaymentsController.php
-
-		-
-			message: '#^Relation ''championship'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/RacePaymentsController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$race\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/RaceRegistrationController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Http/Controllers/RaceRegistrationController.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Race\:\:\$isRegistrationOpen\.$#'
 			identifier: property.notFound
 			count: 2
-			path: app/Http/Controllers/RaceRegistrationController.php
-
-		-
-			message: '#^Cannot call method copy\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
 			path: app/Http/Controllers/RaceRegistrationController.php
 
 		-
@@ -2851,76 +1867,16 @@ parameters:
 			path: app/Http/Controllers/RaceRegistrationController.php
 
 		-
-			message: '#^Relation ''championship'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/RaceRegistrationController.php
-
-		-
-			message: '#^Relation ''participants'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/RaceRegistrationController.php
-
-		-
-			message: '#^Relation ''payments'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/RaceRegistrationController.php
-
-		-
-			message: '#^Relation ''race'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/RaceRegistrationController.php
-
-		-
-			message: '#^Relation ''signatures'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/RaceRegistrationController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/RaceTiresController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\RaceTiresController\:\:__invoke\(\) should return Illuminate\\Http\\Response but returns Illuminate\\View\\View\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Http/Controllers/RaceTiresController.php
 
 		-
-			message: '#^Relation ''championship'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/RaceTiresController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/RaceTranspondersController.php
-
-		-
 			message: '#^Method App\\Http\\Controllers\\RaceTranspondersController\:\:__invoke\(\) should return Illuminate\\Http\\Response but returns Illuminate\\View\\View\.$#'
 			identifier: return.type
 			count: 1
 			path: app/Http/Controllers/RaceTranspondersController.php
-
-		-
-			message: '#^Relation ''championship'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/RaceTranspondersController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Http/Controllers/RaceTranspondersImportController.php
 
 		-
 			message: '#^Method App\\Http\\Controllers\\RaceTranspondersImportController\:\:create\(\) has no return type specified\.$#'
@@ -2933,30 +1889,6 @@ parameters:
 			identifier: missingType.return
 			count: 1
 			path: app/Http/Controllers/RaceTranspondersImportController.php
-
-		-
-			message: '#^Relation ''championship'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/RaceTranspondersImportController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/ResultRaceController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\RunResult\:\:\$participantResults\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Http/Controllers/ResultRaceController.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\RunResult\:\:\$race\.$#'
-			identifier: property.notFound
-			count: 5
-			path: app/Http/Controllers/ResultRaceController.php
 
 		-
 			message: '#^Call to an undefined method App\\Models\\ParticipantResult\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\ParticipantResult\>\:\:update\(\)\.$#'
@@ -3055,24 +1987,6 @@ parameters:
 			path: app/Http/Controllers/ResultRaceController.php
 
 		-
-			message: '#^Relation ''championship'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/ResultRaceController.php
-
-		-
-			message: '#^Relation ''participantResults'' is not found in App\\Models\\RunResult model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Http/Controllers/ResultRaceController.php
-
-		-
-			message: '#^Relation ''race'' is not found in App\\Models\\RunResult model\.$#'
-			identifier: larastan.relationExistence
-			count: 7
-			path: app/Http/Controllers/ResultRaceController.php
-
-		-
 			message: '#^Unable to resolve the template type TKey in call to function collect$#'
 			identifier: argument.templateType
 			count: 1
@@ -3089,24 +2003,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: app/Http/Controllers/SwitchLanguageController.php
-
-		-
-			message: '#^Cannot access property \$allow_different_bibs on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/UpdateChampionshipBibSettingsController.php
-
-		-
-			message: '#^Cannot access property \$shared_bib on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/UpdateChampionshipBibSettingsController.php
-
-		-
-			message: '#^Cannot access property \$shared_bib_licences on string\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Http/Controllers/UpdateChampionshipBibSettingsController.php
 
 		-
 			message: '#^Method App\\Http\\Controllers\\UpdateChampionshipBibSettingsController\:\:__invoke\(\) has no return type specified\.$#'
@@ -3301,18 +2197,6 @@ parameters:
 			path: app/Listeners/ApplyBonusToParticipant.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Listeners/ApplyBonusToParticipant.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Listeners/CheckParticipantForWildcard.php
-
-		-
 			message: '#^Method App\\Livewire\\AssignPointsButton\:\:render\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -3347,12 +2231,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: app/Livewire/CategorySelector.php
-
-		-
-			message: '#^Instanceof between string\|null and App\\Data\\AliasesData will always evaluate to false\.$#'
-			identifier: instanceof.alwaysFalse
-			count: 1
-			path: app/Livewire/ChangeParticipantAlias.php
 
 		-
 			message: '#^Method App\\Livewire\\ChangeParticipantAlias\:\:cancelEditing\(\) has no return type specified\.$#'
@@ -3431,12 +2309,6 @@ parameters:
 			identifier: missingType.property
 			count: 1
 			path: app/Livewire/ChangeParticipantNotes.php
-
-		-
-			message: '#^Cannot access property \$value on int\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Livewire/ChangeParticipantPaymentChannel.php
 
 		-
 			message: '#^Method App\\Livewire\\ChangeParticipantPaymentChannel\:\:rules\(\) return type has no value type specified in iterable type array\.$#'
@@ -3601,12 +2473,6 @@ parameters:
 			path: app/Livewire/LinkedDrivers.php
 
 		-
-			message: '#^Relation ''race'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
-			path: app/Livewire/LinkedDrivers.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Participant\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Participant\>\:\:\$properties\.$#'
 			identifier: property.notFound
 			count: 2
@@ -3620,12 +2486,6 @@ parameters:
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Participant\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Participant\>\:\:\$wildcard\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/ParticipantListing.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Livewire/ParticipantListing.php
@@ -3658,18 +2518,6 @@ parameters:
 			message: '#^Call to an undefined method App\\Models\\Participant\|Illuminate\\Database\\Eloquent\\Collection\<int, App\\Models\\Participant\>\:\:update\(\)\.$#'
 			identifier: method.notFound
 			count: 2
-			path: app/Livewire/ParticipantListing.php
-
-		-
-			message: '#^Cannot assign offset ''out_of_zone'' to string\.$#'
-			identifier: offsetAssign.dimType
-			count: 1
-			path: app/Livewire/ParticipantListing.php
-
-		-
-			message: '#^Cannot call method toArray\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
 			path: app/Livewire/ParticipantListing.php
 
 		-
@@ -3841,12 +2689,6 @@ parameters:
 			path: app/Livewire/ParticipantListing.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Livewire/ParticipantSelector.php
-
-		-
 			message: '#^Method App\\Livewire\\ParticipantSelector\:\:mount\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
@@ -3909,18 +2751,6 @@ parameters:
 		-
 			message: '#^Method App\\Livewire\\RaceCommunications\:\:types\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: app/Livewire/RaceCommunications.php
-
-		-
-			message: '#^Property App\\Models\\RaceCommunication\:\:\$read_at \(string\|null\) does not accept Carbon\\CarbonImmutable\|null\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Livewire/RaceCommunications.php
-
-		-
-			message: '#^Relation ''championship'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
 			count: 1
 			path: app/Livewire/RaceCommunications.php
 
@@ -4039,12 +2869,6 @@ parameters:
 			path: app/Models/BibReservation.php
 
 		-
-			message: '#^Method App\\Models\\BibReservation\:\:championship\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/BibReservation.php
-
-		-
 			message: '#^Method App\\Models\\BibReservation\:\:isReservedToDriver\(\) has parameter \$driver with no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -4153,31 +2977,7 @@ parameters:
 			path: app/Models/BibReservation.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Bonus\:\:\$remaining\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/Bonus.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Bonus\:\:\$usages\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/Bonus.php
-
-		-
 			message: '#^Class App\\Models\\Bonus uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Bonus.php
-
-		-
-			message: '#^Method App\\Models\\Bonus\:\:championship\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Bonus.php
-
-		-
-			message: '#^Method App\\Models\\Bonus\:\:remaining\(\) return type with generic class Illuminate\\Database\\Eloquent\\Casts\\Attribute does not specify its types\: TGet, TSet$#'
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/Bonus.php
@@ -4255,31 +3055,7 @@ parameters:
 			path: app/Models/Bonus.php
 
 		-
-			message: '#^Method App\\Models\\Bonus\:\:usages\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Bonus.php
-
-		-
-			message: '#^Relation ''usages'' is not found in App\\Models\\Bonus model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Models/Bonus.php
-
-		-
 			message: '#^Class App\\Models\\Category uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Category.php
-
-		-
-			message: '#^Method App\\Models\\Category\:\:championship\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Category.php
-
-		-
-			message: '#^Method App\\Models\\Category\:\:participants\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/Category.php
@@ -4351,44 +3127,8 @@ parameters:
 			path: app/Models/Championship.php
 
 		-
-			message: '#^Method App\\Models\\Championship\:\:bonuses\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Championship.php
-
-		-
-			message: '#^Method App\\Models\\Championship\:\:categories\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Championship.php
-
-		-
-			message: '#^Method App\\Models\\Championship\:\:penalties\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Championship.php
-
-		-
 			message: '#^Method App\\Models\\Championship\:\:period\(\) return type with generic class Illuminate\\Database\\Eloquent\\Casts\\Attribute does not specify its types\: TGet, TSet$#'
 			identifier: missingType.generics
-			count: 1
-			path: app/Models/Championship.php
-
-		-
-			message: '#^Method App\\Models\\Championship\:\:pointSchemes\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\HasMany does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Championship.php
-
-		-
-			message: '#^Method App\\Models\\Championship\:\:races\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Championship.php
-
-		-
-			message: '#^Method App\\Models\\Championship\:\:tires\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: app/Models/Championship.php
 
@@ -4411,12 +3151,6 @@ parameters:
 			path: app/Models/Championship.php
 
 		-
-			message: '#^Parameter \#2 \$direction of method Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\BibReservation\>\:\:orderBy\(\) expects ''asc''\|''desc''\|SortDirection, ''ASC'' given\.$#'
-			identifier: argument.type
-			count: 1
-			path: app/Models/Championship.php
-
-		-
 			message: '#^Property App\\Models\\Championship\:\:\$hidden type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -4424,24 +3158,6 @@ parameters:
 
 		-
 			message: '#^Class App\\Models\\ChampionshipAward uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/ChampionshipAward.php
-
-		-
-			message: '#^Method App\\Models\\ChampionshipAward\:\:categories\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany does not specify its types\: TRelatedModel, TDeclaringModel, TPivotModel, TAccessor \(2\-4 required\)$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/ChampionshipAward.php
-
-		-
-			message: '#^Method App\\Models\\ChampionshipAward\:\:category\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/ChampionshipAward.php
-
-		-
-			message: '#^Method App\\Models\\ChampionshipAward\:\:races\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsToMany does not specify its types\: TRelatedModel, TDeclaringModel, TPivotModel, TAccessor \(2\-4 required\)$#'
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/ChampionshipAward.php
@@ -4459,43 +3175,13 @@ parameters:
 			path: app/Models/ChampionshipPenalty.php
 
 		-
-			message: '#^Method App\\Models\\ChampionshipPenalty\:\:championship\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/ChampionshipPenalty.php
-
-		-
 			message: '#^Method App\\Models\\ChampionshipPenalty\:\:uniqueIds\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
 			path: app/Models/ChampionshipPenalty.php
 
 		-
-			message: '#^Cannot call method getPointsForPosition\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/ChampionshipPointScheme.php
-
-		-
-			message: '#^Cannot call method getPointsForStatus\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/ChampionshipPointScheme.php
-
-		-
-			message: '#^Cannot call method isStatusRanked\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/ChampionshipPointScheme.php
-
-		-
 			message: '#^Class App\\Models\\ChampionshipPointScheme uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/ChampionshipPointScheme.php
-
-		-
-			message: '#^Method App\\Models\\ChampionshipPointScheme\:\:championship\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/ChampionshipPointScheme.php
@@ -4513,26 +3199,8 @@ parameters:
 			path: app/Models/ChampionshipTire.php
 
 		-
-			message: '#^Method App\\Models\\ChampionshipTire\:\:categories\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/ChampionshipTire.php
-
-		-
-			message: '#^Method App\\Models\\ChampionshipTire\:\:championship\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/ChampionshipTire.php
-
-		-
 			message: '#^Method App\\Models\\ChampionshipTire\:\:formattedPrice\(\) should return string but returns string\|false\.$#'
 			identifier: return.type
-			count: 1
-			path: app/Models/ChampionshipTire.php
-
-		-
-			message: '#^Method App\\Models\\ChampionshipTire\:\:participants\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: app/Models/ChampionshipTire.php
 
@@ -4627,26 +3295,8 @@ parameters:
 			path: app/Models/DriverLicence.php
 
 		-
-			message: '#^Method App\\Models\\ItalianPostalCode\:\:findRegionByCap\(\) should return App\\Enums\\ItalianRegion\|null but returns string\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/ItalianPostalCode.php
-
-		-
 			message: '#^Class App\\Models\\OrbitsBackup uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
 			identifier: missingType.generics
-			count: 1
-			path: app/Models/OrbitsBackup.php
-
-		-
-			message: '#^Method App\\Models\\OrbitsBackup\:\:championship\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/OrbitsBackup.php
-
-		-
-			message: '#^Method App\\Models\\OrbitsBackup\:\:user\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: app/Models/OrbitsBackup.php
 
@@ -4657,44 +3307,8 @@ parameters:
 			path: app/Models/OrbitsBackup.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$bonuses\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Models/Participant.php
-
-		-
-			message: '#^Call to function is_null\(\) with null will always evaluate to true\.$#'
-			identifier: function.alreadyNarrowedType
-			count: 2
-			path: app/Models/Participant.php
-
-		-
-			message: '#^Cannot assign offset ''out_of_zone'' to string\.$#'
-			identifier: offsetAssign.dimType
-			count: 1
-			path: app/Models/Participant.php
-
-		-
-			message: '#^Cannot call method label\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/Participant.php
-
-		-
 			message: '#^Class App\\Models\\Participant uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
 			identifier: missingType.generics
-			count: 1
-			path: app/Models/Participant.php
-
-		-
-			message: '#^If condition is always false\.$#'
-			identifier: if.alwaysFalse
-			count: 2
-			path: app/Models/Participant.php
-
-		-
-			message: '#^Method App\\Models\\Participant\:\:bonuses\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: app/Models/Participant.php
 
@@ -4777,12 +3391,6 @@ parameters:
 			path: app/Models/Participant.php
 
 		-
-			message: '#^Method App\\Models\\Participant\:\:payments\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Participant.php
-
-		-
 			message: '#^Method App\\Models\\Participant\:\:price\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
 			identifier: missingType.generics
 			count: 1
@@ -4797,18 +3405,6 @@ parameters:
 		-
 			message: '#^Method App\\Models\\Participant\:\:regionAndNationality\(\) return type with generic class Illuminate\\Database\\Eloquent\\Casts\\Attribute does not specify its types\: TGet, TSet$#'
 			identifier: missingType.generics
-			count: 1
-			path: app/Models/Participant.php
-
-		-
-			message: '#^Method App\\Models\\Participant\:\:reservations\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Participant.php
-
-		-
-			message: '#^Method App\\Models\\Participant\:\:results\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: app/Models/Participant.php
 
@@ -4903,20 +3499,8 @@ parameters:
 			path: app/Models/Participant.php
 
 		-
-			message: '#^Method App\\Models\\Participant\:\:signatures\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Participant.php
-
-		-
 			message: '#^Method App\\Models\\Participant\:\:signedUrlParameters\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: app/Models/Participant.php
-
-		-
-			message: '#^Method App\\Models\\Participant\:\:tires\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: app/Models/Participant.php
 
@@ -4927,63 +3511,9 @@ parameters:
 			path: app/Models/Participant.php
 
 		-
-			message: '#^Method App\\Models\\Participant\:\:transponders\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Participant.php
-
-		-
 			message: '#^Method App\\Models\\Participant\:\:uniqueIds\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
-			path: app/Models/Participant.php
-
-		-
-			message: '#^Method App\\Models\\Participant\:\:wasProcessedForOutOfZone\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Participant.php
-
-		-
-			message: '#^Offset ''email'' does not exist on non\-falsy\-string\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: app/Models/Participant.php
-
-		-
-			message: '#^Offset ''email'' on string\|null on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 3
-			path: app/Models/Participant.php
-
-		-
-			message: '#^Offset ''engine_manufacturer'' on non\-empty\-string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Models/Participant.php
-
-		-
-			message: '#^Offset ''first_name'' does not exist on non\-falsy\-string\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: app/Models/Participant.php
-
-		-
-			message: '#^Offset ''last_name'' does not exist on non\-falsy\-string\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: app/Models/Participant.php
-
-		-
-			message: '#^Offset ''out_of_zone'' does not exist on string\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: app/Models/Participant.php
-
-		-
-			message: '#^Offset ''out_of_zone'' on string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 2
 			path: app/Models/Participant.php
 
 		-
@@ -5017,37 +3547,7 @@ parameters:
 			path: app/Models/Participant.php
 
 		-
-			message: '#^Strict comparison using \=\=\= between string and App\\ParticipantStatus\:\:Draft will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/Participant.php
-
-		-
-			message: '#^Unreachable statement \- code above always terminates\.$#'
-			identifier: deadCode.unreachable
-			count: 2
-			path: app/Models/Participant.php
-
-		-
 			message: '#^Class App\\Models\\ParticipantResult uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/ParticipantResult.php
-
-		-
-			message: '#^Method App\\Models\\ParticipantResult\:\:category\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/ParticipantResult.php
-
-		-
-			message: '#^Method App\\Models\\ParticipantResult\:\:participant\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/ParticipantResult.php
-
-		-
-			message: '#^Method App\\Models\\ParticipantResult\:\:runResult\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/ParticipantResult.php
@@ -5089,12 +3589,6 @@ parameters:
 			path: app/Models/Payment.php
 
 		-
-			message: '#^Method App\\Models\\Payment\:\:participant\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Payment.php
-
-		-
 			message: '#^PHPDoc type array of property App\\Models\\Payment\:\:\$hidden is not covariant with PHPDoc type list\<string\> of overridden property Illuminate\\Database\\Eloquent\\Model\:\:\$hidden\.$#'
 			identifier: property.phpDocType
 			count: 1
@@ -5113,98 +3607,14 @@ parameters:
 			path: app/Models/Payment.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/Race.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Race\:\:\$isRegistrationOpen\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Models/Race.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$timezone\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Models/Race.php
-
-		-
-			message: '#^Argument of an invalid type array\|string supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: app/Models/Race.php
-
-		-
-			message: '#^Cannot access property \$value on int\<0, max\>\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: app/Models/Race.php
-
-		-
-			message: '#^Cannot call method betweenIncluded\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: app/Models/Race.php
-
-		-
-			message: '#^Cannot call method get\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/Race.php
-
-		-
-			message: '#^Cannot call method greaterThanOrEqualTo\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/Race.php
-
-		-
-			message: '#^Cannot call method isNotEmpty\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/Race.php
-
-		-
-			message: '#^Cannot call method isSameDay\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/Race.php
-
-		-
-			message: '#^Cannot call method lessThanOrEqualTo\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Models/Race.php
-
-		-
-			message: '#^Cannot call method locale\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: app/Models/Race.php
-
-		-
 			message: '#^Class App\\Models\\Race uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
 			identifier: missingType.generics
-			count: 1
-			path: app/Models/Race.php
-
-		-
-			message: '#^Empty array passed to foreach\.$#'
-			identifier: foreach.emptyArray
-			count: 1
-			path: app/Models/Race.php
-
-		-
-			message: '#^Method App\\Models\\Race\:\:championship\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Race.php
-
-		-
-			message: '#^Method App\\Models\\Race\:\:communications\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: app/Models/Race.php
 
@@ -5247,24 +3657,6 @@ parameters:
 		-
 			message: '#^Method App\\Models\\Race\:\:isRegistrationOpen\(\) return type with generic class Illuminate\\Database\\Eloquent\\Casts\\Attribute does not specify its types\: TGet, TSet$#'
 			identifier: missingType.generics
-			count: 1
-			path: app/Models/Race.php
-
-		-
-			message: '#^Method App\\Models\\Race\:\:participants\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Race.php
-
-		-
-			message: '#^Method App\\Models\\Race\:\:period\(\) return type with generic class Illuminate\\Database\\Eloquent\\Casts\\Attribute does not specify its types\: TGet, TSet$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Race.php
-
-		-
-			message: '#^Method App\\Models\\Race\:\:results\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: app/Models/Race.php
 
@@ -5359,12 +3751,6 @@ parameters:
 			path: app/Models/Race.php
 
 		-
-			message: '#^Method App\\Models\\Race\:\:timezone\(\) return type with generic class Illuminate\\Database\\Eloquent\\Casts\\Attribute does not specify its types\: TGet, TSet$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/Race.php
-
-		-
 			message: '#^Method App\\Models\\Race\:\:uniqueIds\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -5389,43 +3775,7 @@ parameters:
 			path: app/Models/Race.php
 
 		-
-			message: '#^Strict comparison using \=\=\= between int\<0, max\> and App\\Models\\RaceType\:\:INTERNATIONAL will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/Race.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between int\<0, max\> and App\\Models\\RaceType\:\:LOCAL will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/Race.php
-
-		-
-			message: '#^Strict comparison using \=\=\= between int\<0, max\> and App\\Models\\RaceType\:\:NATIONAL will always evaluate to false\.$#'
-			identifier: identical.alwaysFalse
-			count: 1
-			path: app/Models/Race.php
-
-		-
-			message: '#^Using nullsafe property access on non\-nullable type int\<0, max\>\. Use \-\> instead\.$#'
-			identifier: nullsafe.neverNull
-			count: 1
-			path: app/Models/Race.php
-
-		-
 			message: '#^Class App\\Models\\RaceCommunication uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/RaceCommunication.php
-
-		-
-			message: '#^Method App\\Models\\RaceCommunication\:\:championship\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/RaceCommunication.php
-
-		-
-			message: '#^Method App\\Models\\RaceCommunication\:\:race\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
 			identifier: missingType.generics
 			count: 1
 			path: app/Models/RaceCommunication.php
@@ -5449,38 +3799,8 @@ parameters:
 			path: app/Models/RaceCommunication.php
 
 		-
-			message: '#^Method App\\Models\\RaceCommunication\:\:user\(\) return type with generic class Illuminate\\Database\\Eloquent\\Relations\\BelongsTo does not specify its types\: TRelatedModel, TDeclaringModel$#'
-			identifier: missingType.generics
-			count: 1
-			path: app/Models/RaceCommunication.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Race\:\:\$championship\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/RegistrationForm.php
-
-		-
-			message: '#^Method App\\Models\\RegistrationForm\:\:resolve\(\) should return App\\Models\\RegistrationForm but returns string\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Models/RegistrationForm.php
-
-		-
 			message: '#^Class App\\Models\\RunResult uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
 			identifier: missingType.generics
-			count: 1
-			path: app/Models/RunResult.php
-
-		-
-			message: '#^Method App\\Models\\RunResult\:\:participantResults\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/RunResult.php
-
-		-
-			message: '#^Method App\\Models\\RunResult\:\:race\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: app/Models/RunResult.php
 
@@ -5515,12 +3835,6 @@ parameters:
 			path: app/Models/Signature.php
 
 		-
-			message: '#^Method App\\Models\\Signature\:\:participant\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Signature.php
-
-		-
 			message: '#^Method App\\Models\\Signature\:\:uniqueIds\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -5547,18 +3861,6 @@ parameters:
 		-
 			message: '#^Class App\\Models\\Tire uses generic trait Illuminate\\Database\\Eloquent\\Factories\\HasFactory but does not specify its types\: TFactory$#'
 			identifier: missingType.generics
-			count: 1
-			path: app/Models/Tire.php
-
-		-
-			message: '#^Method App\\Models\\Tire\:\:participant\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Tire.php
-
-		-
-			message: '#^Method App\\Models\\Tire\:\:race\(\) has no return type specified\.$#'
-			identifier: missingType.return
 			count: 1
 			path: app/Models/Tire.php
 
@@ -5593,12 +3895,6 @@ parameters:
 			path: app/Models/Transponder.php
 
 		-
-			message: '#^Method App\\Models\\Transponder\:\:participant\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Transponder.php
-
-		-
 			message: '#^Method App\\Models\\Transponder\:\:uniqueIds\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -5629,12 +3925,6 @@ parameters:
 			path: app/Models/TrashedParticipant.php
 
 		-
-			message: '#^Method App\\Models\\TrashedParticipant\:\:championship\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/TrashedParticipant.php
-
-		-
 			message: '#^Method App\\Models\\TrashedParticipant\:\:email\(\) return type with generic class Illuminate\\Database\\Eloquent\\Casts\\Attribute does not specify its types\: TGet, TSet$#'
 			identifier: missingType.generics
 			count: 1
@@ -5647,32 +3937,8 @@ parameters:
 			path: app/Models/TrashedParticipant.php
 
 		-
-			message: '#^Method App\\Models\\TrashedParticipant\:\:race\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/TrashedParticipant.php
-
-		-
-			message: '#^Method App\\Models\\TrashedParticipant\:\:racingCategory\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/TrashedParticipant.php
-
-		-
 			message: '#^Method App\\Models\\TrashedParticipant\:\:uniqueIds\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: app/Models/TrashedParticipant.php
-
-		-
-			message: '#^Offset ''email'' on string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: app/Models/TrashedParticipant.php
-
-		-
-			message: '#^Offset ''engine_manufacturer'' on non\-empty\-string on left side of \?\? does not exist\.$#'
-			identifier: nullCoalesce.offset
 			count: 1
 			path: app/Models/TrashedParticipant.php
 
@@ -5725,12 +3991,6 @@ parameters:
 			path: app/Models/WildcardStrategy.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$race\.$#'
-			identifier: property.notFound
-			count: 2
-			path: app/Notifications/ConfirmParticipantRegistration.php
-
-		-
 			message: '#^Method App\\Notifications\\ConfirmParticipantRegistration\:\:toArray\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -5747,12 +4007,6 @@ parameters:
 			identifier: parameter.phpDocType
 			count: 1
 			path: app/Notifications/ConfirmParticipantRegistration.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$race\.$#'
-			identifier: property.notFound
-			count: 3
-			path: app/Notifications/UpdateParticipantRegistration.php
 
 		-
 			message: '#^Method App\\Notifications\\UpdateParticipantRegistration\:\:toArray\(\) has parameter \$notifiable with no type specified\.$#'
@@ -5893,12 +4147,6 @@ parameters:
 			path: app/View/Components/ChampionshipsList.php
 
 		-
-			message: '#^Relation ''races'' is not found in App\\Models\\Championship model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/View/Components/ChampionshipsList.php
-
-		-
 			message: '#^Property App\\View\\Components\\HighlightedRaces\:\:\$races has no type specified\.$#'
 			identifier: missingType.property
 			count: 1
@@ -5923,12 +4171,6 @@ parameters:
 			path: app/View/Components/NextRaces.php
 
 		-
-			message: '#^Relation ''participants'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/View/Components/NextRaces.php
-
-		-
 			message: '#^Method App\\View\\Components\\NextRacesForDrivers\:\:buildRegistrationsByRace\(\) return type with generic class Illuminate\\Support\\Collection does not specify its types\: TKey, TValue$#'
 			identifier: missingType.generics
 			count: 1
@@ -5943,12 +4185,6 @@ parameters:
 		-
 			message: '#^Property App\\View\\Components\\NextRacesForDrivers\:\:\$races with generic class Illuminate\\Database\\Eloquent\\Collection does not specify its types\: TKey, TModel$#'
 			identifier: missingType.generics
-			count: 1
-			path: app/View/Components/NextRacesForDrivers.php
-
-		-
-			message: '#^Relation ''participants'' is not found in App\\Models\\Race model\.$#'
-			identifier: larastan.relationExistence
 			count: 1
 			path: app/View/Components/NextRacesForDrivers.php
 

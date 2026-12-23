@@ -39,8 +39,8 @@ class CopyChampionshipBibReservations
 
         $targetReservations = $targetChampionship->reservations()->notReleased()->get(['bib', 'driver', 'driver_licence_hash']);
 
-        $usedBibs = $targetReservations->pluck('bib')->map(fn ($bib) => (int) $bib);
-        $usedDrivers = $targetReservations->pluck('driver')->map(fn ($driver) => mb_strtolower($driver));
+        $usedBibs = $targetReservations->pluck('bib')->map(fn ($bib): int => (int) $bib);
+        $usedDrivers = $targetReservations->pluck('driver')->map(fn ($driver): string => mb_strtolower($driver));
         $usedLicences = $targetReservations->pluck('driver_licence_hash')->filter();
 
         $targetParticipantBibs = Participant::query()
@@ -55,9 +55,9 @@ class CopyChampionshipBibReservations
         foreach ($candidates as $candidate) {
             $licenceHash = $candidate['driver_licence_hash'];
 
-            $bibUsedByOtherParticipant = $targetParticipantBibs->contains(fn ($participant) => (int) $participant->bib === $candidate['bib'] && $participant->driver_licence !== $licenceHash);
+            $bibUsedByOtherParticipant = $targetParticipantBibs->contains(fn ($participant): bool => (int) $participant->bib === $candidate['bib'] && $participant->driver_licence !== $licenceHash);
 
-            $licenceUsedWithOtherBib = $licenceHash && $targetParticipantBibs->contains(fn ($participant) => $participant->driver_licence === $licenceHash && (int) $participant->bib !== $candidate['bib']);
+            $licenceUsedWithOtherBib = $licenceHash && $targetParticipantBibs->contains(fn ($participant): bool => $participant->driver_licence === $licenceHash && (int) $participant->bib !== $candidate['bib']);
 
             if ($candidate['bib'] < BibReservation::MIN_BIB
                 || $candidate['bib'] > BibReservation::MAX_BIB
@@ -103,7 +103,7 @@ class CopyChampionshipBibReservations
             ->notReleased()
             ->orderBy('bib')
             ->get()
-            ->map(fn (BibReservation $reservation) => [
+            ->map(fn (BibReservation $reservation): array => [
                 'bib' => (int) $reservation->bib,
                 'driver' => $reservation->driver,
                 'driver_licence' => $reservation->driver_licence,
@@ -116,7 +116,7 @@ class CopyChampionshipBibReservations
     /**
      * One candidate for each unique driver licence and bib pair, taking driver details from the most recent registration.
      *
-     * @return Collection<int, array{bib: int<0, max>, driver: string, driver_licence: ?string, driver_licence_hash: string, contact_email: ?string, licence_type: ?DriverLicence}>
+     * @return Collection<int, array{bib: int, driver: string, driver_licence: ?string, driver_licence_hash: string, contact_email: ?string, licence_type: ?DriverLicence}>
      */
     protected function candidatesFromParticipants(Championship $championship): Collection
     {
@@ -125,10 +125,10 @@ class CopyChampionshipBibReservations
             ->registered()
             ->latest()
             ->get()
-            ->unique(fn (Participant $participant) => $participant->driver_licence.'|'.$participant->bib)
+            ->unique(fn (Participant $participant): string => $participant->driver_licence.'|'.$participant->bib)
             ->sortBy('bib')
             ->values()
-            ->map(fn (Participant $participant) => [
+            ->map(fn (Participant $participant): array => [
                 'bib' => (int) $participant->bib,
                 'driver' => (string) $participant->full_name,
                 'driver_licence' => is_string($participant->driver['licence_number'] ?? null) ? $participant->driver['licence_number'] : null,

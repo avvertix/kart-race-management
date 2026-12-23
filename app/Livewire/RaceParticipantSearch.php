@@ -45,7 +45,7 @@ class RaceParticipantSearch extends Component
         if (mb_strlen($this->search) >= 1) {
             $this->participants = Participant::query()
                 ->where('race_id', $this->race->getKey())
-                ->where(function ($query) {
+                ->where(function ($query): void {
                     $query->where('bib', e($this->search))
                         ->orWhere('first_name', 'LIKE', e($this->search).'%')
                         ->orWhere('last_name', 'LIKE', e($this->search).'%');

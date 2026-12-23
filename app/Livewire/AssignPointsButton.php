@@ -50,7 +50,7 @@ class AssignPointsButton extends Component
             return;
         }
 
-        $this->pointSchemes = $schemes->map(fn ($s) => ['id' => $s->getKey(), 'name' => $s->name])->all();
+        $this->pointSchemes = $schemes->map(fn ($s): array => ['id' => $s->getKey(), 'name' => $s->name])->all();
         $this->showModal = true;
     }
 

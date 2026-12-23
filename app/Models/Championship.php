@@ -14,6 +14,8 @@ use App\Data\WildcardSettingsData;
 use App\Enums\EnrollmentStatus;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -65,9 +67,9 @@ class Championship extends Model
     /**
      * The championships open for enrollment now, latest first.
      *
-     * @return \Illuminate\Database\Eloquent\Collection<int, self>
+     * @return Collection<int, self>
      */
-    public static function openForEnrollment(int $limit = 5): \Illuminate\Database\Eloquent\Collection
+    public static function openForEnrollment(int $limit = 5): Collection
     {
         return self::query()
             ->where('enrollment->enabled', true)
@@ -113,30 +115,38 @@ class Championship extends Model
 
     /**
      * Get the races within the championship.
+     *
+     * @return HasMany<Race, $this>
      */
-    public function races()
+    public function races(): HasMany
     {
         return $this->hasMany(Race::class)->orderBy('event_start_at');
     }
 
     /**
      * Get the categories that can participate.
+     *
+     * @return HasMany<Category, $this>
      */
-    public function categories()
+    public function categories(): HasMany
     {
         return $this->hasMany(Category::class);
     }
 
     /**
      * Get the allowed tire models.
+     *
+     * @return HasMany<ChampionshipTire, $this>
      */
-    public function tires()
+    public function tires(): HasMany
     {
         return $this->hasMany(ChampionshipTire::class);
     }
 
     /**
      * Get the point schemes.
+     *
+     * @return HasMany<ChampionshipPointScheme, $this>
      */
     public function pointSchemes(): HasMany
     {
@@ -223,11 +233,13 @@ class Championship extends Model
      */
     public function reservations(): HasMany
     {
-        return $this->hasMany(BibReservation::class)->orderBy('bib', 'ASC');
+        return $this->hasMany(BibReservation::class)->orderBy('bib', 'asc');
     }
 
     /**
      * Get the bonus for drivers in this championship.
+     *
+     * @return HasMany<Bonus, $this>
      */
     public function bonuses(): HasMany
     {
@@ -244,6 +256,8 @@ class Championship extends Model
 
     /**
      * Get the saved penalty templates for this championship.
+     *
+     * @return HasMany<ChampionshipPenalty, $this>
      */
     public function penalties(): HasMany
     {
@@ -259,9 +273,9 @@ class Championship extends Model
         return $this->licences->provider?->label() ?? config('races.licence.provider');
     }
 
-    protected function period(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function period(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(get: function () {
+        return Attribute::make(get: function () {
             return $this->start_at->toDateString().' — '.(optional($this->end_at)->toDateString() ?? '...');
         });
     }

@@ -36,7 +36,7 @@ class LicenceTransferController extends Controller
                 'defaults' => TransferParticipationLicence::defaults($participation),
             ],
             'licenceTypes' => collect(LicenceCatalogue::providers())
-                ->mapWithKeys(fn (LicenceProvider $provider) => [$provider->value => LicenceCatalogue::types($provider)->where('role', LicenceRole::Driver)->values()])
+                ->mapWithKeys(fn (LicenceProvider $provider): array => [$provider->value => LicenceCatalogue::types($provider)->where('role', LicenceRole::Driver)->values()])
                 ->all(),
         ]);
     }

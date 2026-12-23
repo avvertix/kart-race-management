@@ -81,7 +81,7 @@ class ChampionshipRaceCalendarController extends Controller
         return $championship->races()
             ->visible()
             ->notCanceled()
-            ->withCount(['results as published_results_count' => function ($query) {
+            ->withCount(['results as published_results_count' => function ($query): void {
                 $query->whereNotNull('published_at');
             }])
             ->orderBy('event_start_at')

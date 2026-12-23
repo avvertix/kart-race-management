@@ -18,6 +18,7 @@ use App\Enums\LicenceRole;
 use App\Support\LicenceCatalogue;
 use App\Support\Payable;
 use Carbon\CarbonImmutable;
+use Database\Factories\LicenceRequestFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -72,7 +73,7 @@ use Spatie\LaravelData\DataCollection;
  */
 class LicenceRequest extends Model implements Payable
 {
-    /** @use HasFactory<\Database\Factories\LicenceRequestFactory> */
+    /** @use HasFactory<LicenceRequestFactory> */
     use HasFactory;
 
     use HasLicenceType;
@@ -320,7 +321,7 @@ class LicenceRequest extends Model implements Payable
     {
         return array_values(array_filter(
             LicenceRequestSection::cases(),
-            fn (LicenceRequestSection $section) => $section !== LicenceRequestSection::Parents || $this->isUnderage(),
+            fn (LicenceRequestSection $section): bool => $section !== LicenceRequestSection::Parents || $this->isUnderage(),
         ));
     }
 
@@ -337,13 +338,13 @@ class LicenceRequest extends Model implements Payable
         $parentCount = $this->requiredParentCount();
 
         return collect(LicenceDocument::cases())
-            ->filter(fn (LicenceDocument $document) => $document->kind() === $kind
+            ->filter(fn (LicenceDocument $document): bool => $document->kind() === $kind
                 && $document->isAskedBy($this->provider)
                 && ($isUnderage || ! $document->isUnderageOnly()))
-            ->flatMap(fn (LicenceDocument $document) => [
+            ->flatMap(fn (LicenceDocument $document): array => [
                 new RequiredDocument($document),
                 ...($document->isAlsoForEachParent() && $parentCount > 0
-                    ? array_map(fn (int $index) => new RequiredDocument($document, $index), range(0, $parentCount - 1))
+                    ? array_map(fn (int $index): RequiredDocument => new RequiredDocument($document, $index), range(0, $parentCount - 1))
                     : []),
             ])
             ->values();
@@ -367,7 +368,7 @@ class LicenceRequest extends Model implements Payable
     public function isEveryDocumentViewed(): bool
     {
         return $this->allRequiredDocuments()
-            ->every(fn (RequiredDocument $required) => $this->uploadFor($required)?->status === LicenceRequestDocumentStatus::Accepted);
+            ->every(fn (RequiredDocument $required): bool => $this->uploadFor($required)?->status === LicenceRequestDocumentStatus::Accepted);
     }
 
     /**
@@ -375,7 +376,7 @@ class LicenceRequest extends Model implements Payable
      */
     public function uploadFor(RequiredDocument $required): ?LicenceRequestDocument
     {
-        return $this->documents->first(fn (LicenceRequestDocument $document) => $document->document === $required->document
+        return $this->documents->first(fn (LicenceRequestDocument $document): bool => $document->document === $required->document
             && $document->parent_index === $required->parentIndex);
     }
 
@@ -402,7 +403,7 @@ class LicenceRequest extends Model implements Payable
     {
         return array_values(array_filter(
             $this->sections(),
-            fn (LicenceRequestSection $section) => ! $this->isSectionComplete($section),
+            fn (LicenceRequestSection $section): bool => ! $this->isSectionComplete($section),
         ));
     }
 
@@ -419,7 +420,7 @@ class LicenceRequest extends Model implements Payable
 
         throw ValidationException::withMessages([
             'request' => __('Still missing: :sections.', [
-                'sections' => collect($missing)->map(fn (LicenceRequestSection $section) => $section->label())->join(', '),
+                'sections' => collect($missing)->map(fn (LicenceRequestSection $section): string => $section->label())->join(', '),
             ]),
         ]);
     }
@@ -443,7 +444,7 @@ class LicenceRequest extends Model implements Payable
     public function isSectionFlagged(LicenceRequestSection $section): bool
     {
         $hasOpenChangeRequest = $this->changeRequests
-            ->contains(fn (LicenceRequestChangeRequest $changeRequest) => $changeRequest->section === $section && $changeRequest->resolved_at === null);
+            ->contains(fn (LicenceRequestChangeRequest $changeRequest): bool => $changeRequest->section === $section && $changeRequest->resolved_at === null);
 
         if ($hasOpenChangeRequest) {
             return true;
@@ -451,7 +452,7 @@ class LicenceRequest extends Model implements Payable
 
         $kind = $section->documentKind();
 
-        return $kind !== null && $this->documents->contains(fn (LicenceRequestDocument $document) => $document->document->kind() === $kind && $document->status === LicenceRequestDocumentStatus::Flagged);
+        return $kind !== null && $this->documents->contains(fn (LicenceRequestDocument $document): bool => $document->document->kind() === $kind && $document->status === LicenceRequestDocumentStatus::Flagged);
     }
 
     /**
@@ -460,7 +461,7 @@ class LicenceRequest extends Model implements Payable
     public function wasSectionFlagged(LicenceRequestSection $section): bool
     {
         return $this->isSectionFlagged($section)
-            || $this->changeRequests->contains(fn (LicenceRequestChangeRequest $changeRequest) => $changeRequest->section === $section);
+            || $this->changeRequests->contains(fn (LicenceRequestChangeRequest $changeRequest): bool => $changeRequest->section === $section);
     }
 
     /**
@@ -488,7 +489,7 @@ class LicenceRequest extends Model implements Payable
         $this->documents()
             ->get()
             ->reject(fn (LicenceRequestDocument $document) => $required->contains(
-                fn (RequiredDocument $item) => $item->document === $document->document && $item->parentIndex === $document->parent_index,
+                fn (RequiredDocument $item): bool => $item->document === $document->document && $item->parentIndex === $document->parent_index,
             ))
             ->each(fn (LicenceRequestDocument $document) => $document->deleteWithFile());
 
@@ -573,7 +574,7 @@ class LicenceRequest extends Model implements Payable
     public function hasResolvedAllChanges(): bool
     {
         return collect(LicenceRequestSection::cases())
-            ->doesntContain(fn (LicenceRequestSection $section) => $this->isSectionFlagged($section));
+            ->doesntContain(fn (LicenceRequestSection $section): bool => $this->isSectionFlagged($section));
     }
 
     /**
@@ -688,7 +689,7 @@ class LicenceRequest extends Model implements Payable
      */
     public function scopeForDriverLicence(Builder $query): void
     {
-        $query->where(function (Builder $query) {
+        $query->where(function (Builder $query): void {
             foreach (LicenceProvider::cases() as $provider) {
                 $query->orWhere(fn (Builder $query) => $query
                     ->where('provider', $provider)
@@ -721,7 +722,7 @@ class LicenceRequest extends Model implements Payable
 
     protected static function booted(): void
     {
-        static::saving(function (LicenceRequest $licenceRequest) {
+        static::saving(function (LicenceRequest $licenceRequest): void {
             if ($licenceRequest->isDirty('previous_licence_number')) {
                 $licenceRequest->previous_licence_number_hash = $licenceRequest->previous_licence_number === null
                     ? null
@@ -773,6 +774,6 @@ class LicenceRequest extends Model implements Payable
     private function hasRequiredUploads(LicenceDocumentKind $kind): bool
     {
         return $this->requiredDocuments($kind)
-            ->every(fn (RequiredDocument $required) => $this->uploadFor($required) !== null);
+            ->every(fn (RequiredDocument $required): bool => $this->uploadFor($required) !== null);
     }
 }

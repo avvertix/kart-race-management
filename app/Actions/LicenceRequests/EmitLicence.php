@@ -82,7 +82,7 @@ class EmitLicence
                     ->lockForUpdate()
                     ->get();
 
-                $otherYear = $championships->first(fn (Championship $championship) => $championship->start_at->year !== $validityYear);
+                $otherYear = $championships->first(fn (Championship $championship): bool => $championship->start_at->year !== $validityYear);
 
                 if ($otherYear !== null) {
                     throw ValidationException::withMessages(['validity_year' => __('Enrollments wait for this request in a championship of :year.', ['year' => $otherYear->start_at->year])]);
@@ -164,8 +164,8 @@ class EmitLicence
     private function rejectDuplicates(Licence $licence, Collection $moved, Collection $championships): void
     {
         $moved
-            ->filter(fn (Enrollment $enrollment) => $enrollment->status === EnrollmentStatus::Submitted)
-            ->filter(fn (Enrollment $enrollment) => Enrollment::isDriverEnrolled($championships->find($enrollment->championship_id), $licence->number_hash, $licence->holder, except: $enrollment))
+            ->filter(fn (Enrollment $enrollment): bool => $enrollment->status === EnrollmentStatus::Submitted)
+            ->filter(fn (Enrollment $enrollment): bool => Enrollment::isDriverEnrolled($championships->find($enrollment->championship_id), $licence->number_hash, $licence->holder, except: $enrollment))
             ->each(fn (Enrollment $enrollment) => app(RejectEnrollment::class)($enrollment, __('The driver is already enrolled in the championship.')));
     }
 

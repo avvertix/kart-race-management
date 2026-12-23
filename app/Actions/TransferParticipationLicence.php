@@ -104,9 +104,9 @@ class TransferParticipationLicence
             ->whereIn('licence_type', array_map(fn (DriverLicence $category) => $category->value, self::TRANSFERABLE_CATEGORIES))
             ->with('championship')
             ->get()
-            ->sortByDesc(fn (Participant $participant) => [$participant->championship->start_at, $participant->confirmed_at])
+            ->sortByDesc(fn (Participant $participant): array => [$participant->championship->start_at, $participant->confirmed_at])
             ->unique('driver_licence')
-            ->filter(fn (Participant $participant) => filled($participant->driver['licence_number'] ?? null))
+            ->filter(fn (Participant $participant): bool => filled($participant->driver['licence_number'] ?? null))
             ->reject(fn (Participant $participant) => Licence::query()
                 ->where('number_hash', $participant->driver_licence)
                 ->where('validity_year', '>=', self::validityYear($participant))
@@ -200,7 +200,7 @@ class TransferParticipationLicence
     {
         return LicenceCatalogue::types($provider)
             ->where('role', LicenceRole::Driver)
-            ->filter(fn (LicenceTypeData $type) => $type->raceLicenceCategory === $participation->licence_type)
+            ->filter(fn (LicenceTypeData $type): bool => $type->raceLicenceCategory === $participation->licence_type)
             ->values();
     }
 
@@ -215,7 +215,7 @@ class TransferParticipationLicence
             ->where('causer_type', (new User)->getMorphClass())
             ->latest('id')
             ->get()
-            ->first(fn (Activity $activity) => filled(data_get($activity->attribute_changes, 'attributes.confirmed_at')));
+            ->first(fn (Activity $activity): bool => filled(data_get($activity->attribute_changes, 'attributes.confirmed_at')));
 
         return $confirmation?->causer_id === null ? null : (int) $confirmation->causer_id;
     }

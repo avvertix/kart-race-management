@@ -88,11 +88,11 @@ class IssueAwardPrizeCodes
 
         $notQualified = $ranking
             ->reject(fn (array $entry) => $entry['qualified'] ?? true)
-            ->filter(fn (array $entry) => $lowestQualifiedPoints === null || $entry['total_points'] >= $lowestQualifiedPoints)
+            ->filter(fn (array $entry): bool => $lowestQualifiedPoints === null || $entry['total_points'] >= $lowestQualifiedPoints)
             ->take($positions);
 
         return $qualified->union($notQualified)
-            ->sortBy(fn (array $entry, int $position) => [-$entry['total_points'], $position]);
+            ->sortBy(fn (array $entry, int $position): array => [-$entry['total_points'], $position]);
     }
 
     /**
@@ -105,7 +105,7 @@ class IssueAwardPrizeCodes
     {
         return ($this->calculateAwardRanking)($award, publishedOnly: false)
             ->values()
-            ->keyBy(fn (array $entry, int $index) => $index + 1);
+            ->keyBy(fn (array $entry, int $index): int => $index + 1);
     }
 
     /**

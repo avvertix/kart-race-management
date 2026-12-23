@@ -12,6 +12,7 @@ use App\Enums\LicenceRole;
 use App\Enums\LicenceSource;
 use App\Support\LicenceCatalogue;
 use Carbon\CarbonImmutable;
+use Database\Factories\LicenceFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -44,7 +45,7 @@ use Illuminate\Support\Facades\URL;
  */
 class Licence extends Model
 {
-    /** @use HasFactory<\Database\Factories\LicenceFactory> */
+    /** @use HasFactory<LicenceFactory> */
     use HasFactory;
 
     use HasLicenceType;
@@ -145,7 +146,7 @@ class Licence extends Model
      */
     public function markVerifiedBy(User $organizer): void
     {
-        DB::transaction(function () use ($organizer) {
+        DB::transaction(function () use ($organizer): void {
             $this->update([
                 'verified_at' => now(),
                 'verified_by' => $organizer->getKey(),
@@ -256,7 +257,7 @@ class Licence extends Model
             return;
         }
 
-        $query->where(function (Builder $query) {
+        $query->where(function (Builder $query): void {
             foreach (LicenceProvider::cases() as $provider) {
                 $query->orWhere(fn (Builder $query) => $query
                     ->where('provider', $provider)
@@ -277,7 +278,7 @@ class Licence extends Model
 
     protected static function booted(): void
     {
-        static::saving(function (Licence $licence) {
+        static::saving(function (Licence $licence): void {
             if ($licence->isDirty('number')) {
                 $licence->number_hash = self::hashNumber($licence->number);
             }

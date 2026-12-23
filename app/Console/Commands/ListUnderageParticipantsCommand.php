@@ -30,7 +30,7 @@ class ListUnderageParticipantsCommand extends Command
         $categoryTerm = $this->argument('category');
 
         $category = Category::where('championship_id', $race->championship_id)
-            ->where(function ($query) use ($categoryTerm) {
+            ->where(function ($query) use ($categoryTerm): void {
                 $query->where('name', $categoryTerm)
                     ->orWhere('short_name', $categoryTerm);
             })

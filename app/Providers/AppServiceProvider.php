@@ -51,8 +51,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Nightwatch::user(fn (Authenticatable $user) => []);
-        Nightwatch::redactRequests(function (Request $request) {
+        Nightwatch::user(fn (Authenticatable $user): array => []);
+        Nightwatch::redactRequests(function (Request $request): void {
             $request->ip = '***';
         });
 
@@ -121,10 +121,10 @@ class AppServiceProvider extends ServiceProvider
      */
     private function configureAuthorization(): void
     {
-        Gate::define('drivers:view', fn (User $user) => ! $user->isAdmin() && $user->hasPermission('drivers:view'));
-        Gate::define('drivers:create', fn (User $user) => ! $user->isAdmin() && $user->hasPermission('drivers:create'));
-        Gate::define('drivers:update', fn (User $user) => ! $user->isAdmin() && $user->hasPermission('drivers:update'));
-        Gate::define('drivers:delete', fn (User $user) => ! $user->isAdmin() && $user->hasPermission('drivers:delete'));
+        Gate::define('drivers:view', fn (User $user): bool => ! $user->isAdmin() && $user->hasPermission('drivers:view'));
+        Gate::define('drivers:create', fn (User $user): bool => ! $user->isAdmin() && $user->hasPermission('drivers:create'));
+        Gate::define('drivers:update', fn (User $user): bool => ! $user->isAdmin() && $user->hasPermission('drivers:update'));
+        Gate::define('drivers:delete', fn (User $user): bool => ! $user->isAdmin() && $user->hasPermission('drivers:delete'));
     }
 
     /**

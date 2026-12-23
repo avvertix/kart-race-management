@@ -30,8 +30,8 @@ class UserController extends Controller
         $search = $request->query('search');
 
         $users = User::query()
-            ->when($search, function ($query, $search) {
-                $query->where(function ($query) use ($search) {
+            ->when($search, function ($query, $search): void {
+                $query->where(function ($query) use ($search): void {
                     $query->where('name', 'LIKE', "%{$search}%")
                         ->orWhere('email', 'LIKE', "%{$search}%");
                 });

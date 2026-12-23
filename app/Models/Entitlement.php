@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\EntitlementMode;
 use Carbon\CarbonImmutable;
+use Database\Factories\EntitlementFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -32,7 +33,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
  */
 class Entitlement extends Model
 {
-    /** @use HasFactory<\Database\Factories\EntitlementFactory> */
+    /** @use HasFactory<EntitlementFactory> */
     use HasFactory;
 
     protected $fillable = [

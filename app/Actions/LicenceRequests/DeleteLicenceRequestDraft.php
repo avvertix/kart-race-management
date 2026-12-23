@@ -19,7 +19,7 @@ class DeleteLicenceRequestDraft
      */
     public function __invoke(LicenceRequest $licenceRequest): void
     {
-        DB::transaction(function () use ($licenceRequest) {
+        DB::transaction(function () use ($licenceRequest): void {
             $locked = $licenceRequest->lockInStatus(LicenceRequestStatus::Draft, __('Only a draft can be deleted.'));
 
             if ($locked->enrollments()->active()->exists()) {

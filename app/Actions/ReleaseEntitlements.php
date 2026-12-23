@@ -16,7 +16,7 @@ class ReleaseEntitlements
      */
     public function __invoke(Participant $participant): void
     {
-        DB::transaction(function () use ($participant) {
+        DB::transaction(function () use ($participant): void {
             $used = DB::table('participant_entitlement')->where('participant_id', $participant->getKey())->get();
 
             foreach ($used as $usage) {

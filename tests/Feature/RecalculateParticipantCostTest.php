@@ -110,6 +110,15 @@ class RecalculateParticipantCostTest extends TestCase
         ])->assertFailed();
     }
 
+    public function test_fails_with_cancelled_race(): void
+    {
+        $race = Race::factory()->cancelled()->create();
+
+        $this->artisan('participants:recalculate-cost', [
+            'race' => $race->uuid,
+        ])->assertFailed();
+    }
+
     public function test_notify_participant_flag_sends_notification_to_changed_participants(): void
     {
         Notification::fake();

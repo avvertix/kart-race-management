@@ -4,10 +4,17 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Actions\CalculateParticipationCost;
+use App\Data\RegistrationCostData;
+use App\Events\ParticipantUpdated;
+use App\Listeners\ApplyBonusToParticipant;
+use App\Listeners\ApplyEntitlementToParticipant;
 use App\Models\Participant;
 use App\Models\Race;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Pipeline;
 use Illuminate\Support\Facades\Storage;
+use LogicException;
 
 class RecalculateParticipantCost extends Command
 {
@@ -29,6 +36,12 @@ class RecalculateParticipantCost extends Command
             return Command::FAILURE;
         }
 
+        if ($race->isCancelled()) {
+            $this->error("Race [{$race->uuid}] is cancelled: its costs cannot be recalculated.");
+
+            return Command::FAILURE;
+        }
+
         $isDryRun = $this->option('dry-run');
 
         $this->line($isDryRun
@@ -38,7 +51,8 @@ class RecalculateParticipantCost extends Command
 
         $participants = Participant::where('race_id', $race->id)
             ->with(['racingCategory', 'championship', 'bonuses'])
-            ->get();
+            ->get()
+            ->each(fn (Participant $participant) => $participant->setRelation('race', $race));
 
         if ($participants->isEmpty()) {
             $this->warn('No participants found for this race.');
@@ -51,11 +65,15 @@ class RecalculateParticipantCost extends Command
         $changedIds = [];
 
         foreach ($participants as $participant) {
-            $savedCost = $participant->cost?->total() ?? null;
-            $newCost = $participant->calculateParticipationCost();
+            $savedCost = $participant->cost;
+
+            $newCost = $isDryRun
+                ? $participant->calculateParticipationCost(currentPrices: true)
+                : $this->recalculate($participant, $race);
+
             $newTotal = $newCost->total();
 
-            $changed = $savedCost !== $newTotal;
+            $changed = $savedCost?->details()->all() !== $newCost->details()->all();
 
             if ($changed) {
                 $changedCount++;
@@ -65,20 +83,15 @@ class RecalculateParticipantCost extends Command
             $rows[] = [
                 $participant->bib,
                 $participant->full_name,
-                $savedCost !== null ? number_format($savedCost / 100, 2) : '—',
+                $savedCost !== null ? number_format($savedCost->total() / 100, 2) : '—',
                 number_format($newTotal / 100, 2),
                 $changed ? '<comment>yes</comment>' : 'no',
                 $participant->payment_confirmed_at?->toDateString(),
                 $participant->id,
             ];
 
-            if (! $isDryRun && $changed) {
-                $participant->cost = $newCost;
-                $participant->save();
-
-                if ($this->option('notify-participant')) {
-                    $participant->sendUpdateParticipantNotification();
-                }
+            if (! $isDryRun && $changed && $this->option('notify-participant')) {
+                $participant->sendUpdateParticipantNotification();
             }
         }
 
@@ -98,5 +111,24 @@ class RecalculateParticipantCost extends Command
         }
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * Recalculate and save the cost with the prices in force now, as an update that changes the category does: the saved
+     * fee and tires are forgotten, and the Bonus and Entitlement uses are applied or fitted to the current fee.
+     */
+    private function recalculate(Participant $participant, Race $race): RegistrationCostData
+    {
+        $participant->cost = null;
+
+        Pipeline::send(new ParticipantUpdated($participant, $race, categoryChanged: false, licenceChanged: false))
+            ->through([
+                ApplyBonusToParticipant::class,
+                ApplyEntitlementToParticipant::class,
+                CalculateParticipationCost::class,
+            ])
+            ->thenReturn();
+
+        return $participant->cost ?? throw new LogicException("The cost of participant [{$participant->uuid}] was not calculated.");
     }
 }

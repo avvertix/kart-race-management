@@ -102,6 +102,36 @@ class ParticipantPriceTest extends TestCase
         ], $price->toArray());
     }
 
+    public function test_bonus_higher_than_the_race_fee_does_not_discount_the_tires()
+    {
+        $championship = Championship::factory()
+            ->priced(12000)
+            ->withCredits(15000)
+            ->create();
+
+        $category = Category::factory()
+            ->recycle($championship)
+            ->withTireState([
+                'name' => 'T1',
+                'price' => 5000,
+            ])
+            ->create();
+
+        $price = Participant::factory()
+            ->recycle($championship)
+            ->category($category)
+            ->usingCredits()
+            ->create()
+            ->price();
+
+        $this->assertSame([
+            __('Race fee') => 12000,
+            __('Tires (:model)', ['model' => 'T1']) => 5000,
+            __('Discount') => -12000,
+            __('Total') => 5000,
+        ], $price->toArray());
+    }
+
     public function test_category_without_tire()
     {
         $category = Category::factory()

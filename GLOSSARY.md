@@ -54,6 +54,18 @@ A Licence Request for a holder who had a Licence the previous year, identified b
 
 ### Championships and races
 
+**Race**:
+A single event of one championship that Drivers register for. Everyone in it follows the same fee rules: two groups that pay differently on the same day are two Races. Its results can count towards several rankings.
+_Avoid_: Round, event
+
+**Race Fee**:
+What a Driver pays to take part in a Race, tires excluded. It is the Race's own fee when it has one, otherwise the Category's, otherwise the championship's. A Participant keeps the fee they registered with, unless their Category changes or the organizer recalculates the Race.
+_Avoid_: Registration price, participation cost, enrollment fee
+
+**Category**:
+A class of vehicles and Drivers that race under the same technical rules, and use the same tires, within a championship. Every Race of the championship offers the same Categories.
+_Avoid_: Class
+
 **Participant**:
 A Driver's registration to a single race.
 _Avoid_: Entry, registration (when referring to the record)

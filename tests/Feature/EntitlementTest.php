@@ -227,6 +227,200 @@ class EntitlementTest extends TestCase
             ->assertSee(__(':used of :amount used', ['used' => 1, 'amount' => trans_choice(':count race fee|:count race fees', 3, ['count' => 3])]));
     }
 
+    public function test_changing_category_and_editing_again_applies_the_credit_once_on_the_new_fee(): void
+    {
+        Notification::fake();
+
+        $championship = $this->championship();
+        $race = Race::factory()->recycle($championship)->create();
+        $category = Category::factory()->recycle($championship)->withPrice(18000)->create();
+        $cheaperCategory = Category::factory()->recycle($championship)->withPrice(12000)->create();
+        $entitlement = Entitlement::factory()->recycle($championship)->create(['licence_hash' => Licence::hashNumber('D0001'), 'amount' => 2, 'remaining' => 2]);
+        $this->register($race, $category)->assertSessionHasNoErrors();
+        $participant = Participant::query()->sole();
+
+        $this->edit($participant, $cheaperCategory)->assertSessionHasNoErrors();
+        $this->edit($participant, $cheaperCategory)->assertSessionHasNoErrors();
+
+        $this->assertSame(1, $entitlement->fresh()->remaining);
+        $this->assertSame(12000, $participant->fresh()->cost->registration_cost);
+        $this->assertSame(-12000, $participant->fresh()->cost->discount);
+    }
+
+    public function test_editing_a_registration_after_the_fee_was_lowered_keeps_the_fee_and_the_credit(): void
+    {
+        Notification::fake();
+
+        $championship = $this->championship();
+        $race = Race::factory()->recycle($championship)->create();
+        $category = Category::factory()->recycle($championship)->withPrice(18000)->create();
+        $entitlement = Entitlement::factory()->recycle($championship)->create(['licence_hash' => Licence::hashNumber('D0001')]);
+        $this->register($race, $category)->assertSessionHasNoErrors();
+        $participant = Participant::query()->sole();
+        $category->update(['registration_price' => 12000]);
+
+        $this->edit($participant, $category)->assertSessionHasNoErrors();
+
+        $this->assertSame(0, $entitlement->fresh()->remaining);
+        $this->assertSame(0, $participant->fresh()->cost->total());
+        $this->assertSame(18000, $participant->fresh()->cost->registration_cost);
+    }
+
+    public function test_a_paid_registration_keeps_its_fee_when_edited_after_the_fee_changed(): void
+    {
+        Notification::fake();
+
+        $championship = $this->championship();
+        $race = Race::factory()->recycle($championship)->create();
+        $category = Category::factory()->recycle($championship)->withPrice(18000)->create();
+        $this->register($race, $category)->assertSessionHasNoErrors();
+        $participant = Participant::query()->sole();
+        $participant->update(['payment_confirmed_at' => now()]);
+        $category->update(['registration_price' => 20000]);
+
+        $this->edit($participant, $category)->assertSessionHasNoErrors();
+
+        $this->assertSame(18000, $participant->fresh()->cost->total());
+    }
+
+    public function test_a_paid_registration_moved_to_a_cheaper_category_is_not_discounted_more_than_the_fee(): void
+    {
+        Notification::fake();
+
+        $championship = $this->championship();
+        $race = Race::factory()->recycle($championship)->create();
+        $category = Category::factory()->recycle($championship)->withPrice(18000)->create();
+        $cheaperCategory = Category::factory()->recycle($championship)->withPrice(12000)->withTireState(['price' => 5000])->create();
+        Entitlement::factory()->recycle($championship)->create(['licence_hash' => Licence::hashNumber('D0001')]);
+        $this->register($race, $category)->assertSessionHasNoErrors();
+        $participant = Participant::query()->sole();
+        $participant->update(['payment_confirmed_at' => now()]);
+
+        $this->edit($participant, $cheaperCategory)->assertSessionHasNoErrors();
+
+        $this->assertSame(-12000, $participant->fresh()->cost->discount);
+        $this->assertSame(5000, $participant->fresh()->cost->total());
+        $this->assertDatabaseHas('participant_entitlement', ['participant_id' => $participant->getKey(), 'amount' => 12000]);
+    }
+
+    public function test_a_paid_registration_moved_to_a_cheaper_category_gets_back_the_balance_it_no_longer_uses(): void
+    {
+        Notification::fake();
+
+        $championship = $this->championship();
+        $race = Race::factory()->recycle($championship)->create();
+        $category = Category::factory()->recycle($championship)->withPrice(18000)->create();
+        $cheaperCategory = Category::factory()->recycle($championship)->withPrice(12000)->create();
+        $entitlement = Entitlement::factory()->recycle($championship)->create(['licence_hash' => Licence::hashNumber('D0001'), 'mode' => EntitlementMode::Balance, 'amount' => 20000, 'remaining' => 20000]);
+        $this->register($race, $category)->assertSessionHasNoErrors();
+        $participant = Participant::query()->sole();
+        $participant->update(['payment_confirmed_at' => now()]);
+
+        $this->edit($participant, $cheaperCategory)->assertSessionHasNoErrors();
+
+        $this->assertSame(8000, $entitlement->fresh()->remaining);
+        $this->assertSame(12000, $entitlement->fresh()->used());
+        $this->assertSame(-12000, $participant->fresh()->cost->discount);
+    }
+
+    public function test_recalculating_costs_applies_a_credit_obtained_after_registering(): void
+    {
+        Notification::fake();
+
+        $championship = $this->championship();
+        $race = Race::factory()->recycle($championship)->create();
+        $category = Category::factory()->recycle($championship)->withPrice(18000)->create();
+        $this->register($race, $category)->assertSessionHasNoErrors();
+        $entitlement = Entitlement::factory()->recycle($championship)->create(['licence_hash' => Licence::hashNumber('D0001')]);
+
+        $this->artisan('participants:recalculate-cost', ['race' => $race->uuid])->assertSuccessful();
+
+        $this->assertSame(0, $entitlement->fresh()->remaining);
+        $this->assertSame(-18000, Participant::query()->sole()->cost->discount);
+    }
+
+    public function test_recalculating_costs_after_the_fee_was_lowered_gives_back_the_balance_no_longer_used(): void
+    {
+        Notification::fake();
+
+        $championship = $this->championship();
+        $race = Race::factory()->recycle($championship)->create();
+        $category = Category::factory()->recycle($championship)->withPrice(18000)->create();
+        $entitlement = Entitlement::factory()->recycle($championship)->create(['licence_hash' => Licence::hashNumber('D0001'), 'mode' => EntitlementMode::Balance, 'amount' => 20000, 'remaining' => 20000]);
+        $this->register($race, $category)->assertSessionHasNoErrors();
+        $category->update(['registration_price' => 12000]);
+
+        $this->artisan('participants:recalculate-cost', ['race' => $race->uuid, '--dry-run' => true])->assertSuccessful();
+
+        $this->assertSame(2000, $entitlement->fresh()->remaining);
+
+        $this->artisan('participants:recalculate-cost', ['race' => $race->uuid])->assertSuccessful();
+
+        $this->assertSame(8000, $entitlement->fresh()->remaining);
+        $this->assertSame(-12000, Participant::query()->sole()->cost->discount);
+    }
+
+    public function test_an_earlier_category_change_does_not_apply_a_later_fee(): void
+    {
+        Notification::fake();
+
+        $championship = $this->championship();
+        $race = Race::factory()->recycle($championship)->create();
+        $category = Category::factory()->recycle($championship)->withPrice(18000)->create();
+        $otherCategory = Category::factory()->recycle($championship)->withPrice(15000)->create();
+        $entitlement = Entitlement::factory()->recycle($championship)->create(['licence_hash' => Licence::hashNumber('D0001'), 'mode' => EntitlementMode::Balance, 'amount' => 20000, 'remaining' => 20000]);
+        $this->register($race, $category)->assertSessionHasNoErrors();
+        $participant = Participant::query()->sole();
+        $this->edit($participant, $otherCategory)->assertSessionHasNoErrors();
+        $otherCategory->update(['registration_price' => 12000]);
+
+        $this->edit($participant, $otherCategory)->assertSessionHasNoErrors();
+
+        $this->assertSame(15000, $participant->fresh()->cost->registration_cost);
+        $this->assertSame(-15000, $participant->fresh()->cost->discount);
+        $this->assertSame(5000, $entitlement->fresh()->remaining);
+    }
+
+    public function test_changing_licence_applies_its_credit_on_the_fee_the_participant_registered_with(): void
+    {
+        Notification::fake();
+
+        $championship = $this->championship();
+        $race = Race::factory()->recycle($championship)->create();
+        $category = Category::factory()->recycle($championship)->withPrice(18000)->create();
+        $previous = Entitlement::factory()->recycle($championship)->create(['licence_hash' => Licence::hashNumber('D0001')]);
+        $next = Entitlement::factory()->recycle($championship)->create(['licence_hash' => Licence::hashNumber('D0002')]);
+        $this->register($race, $category)->assertSessionHasNoErrors();
+        $participant = Participant::query()->sole();
+        $category->update(['registration_price' => 12000]);
+
+        $this->edit($participant, $category, ['driver_licence_number' => 'D0002'])->assertSessionHasNoErrors();
+
+        $this->assertSame(1, $previous->fresh()->remaining);
+        $this->assertSame(0, $next->fresh()->remaining);
+        $this->assertSame(18000, $participant->fresh()->cost->registration_cost);
+        $this->assertSame(-18000, $participant->fresh()->cost->discount);
+    }
+
+    public function test_recalculating_costs_after_the_fee_was_lowered_discounts_the_new_fee(): void
+    {
+        Notification::fake();
+
+        $championship = $this->championship();
+        $race = Race::factory()->recycle($championship)->create();
+        $category = Category::factory()->recycle($championship)->withPrice(18000)->create();
+        $entitlement = Entitlement::factory()->recycle($championship)->create(['licence_hash' => Licence::hashNumber('D0001')]);
+        $this->register($race, $category)->assertSessionHasNoErrors();
+        $participant = Participant::query()->sole();
+        $category->update(['registration_price' => 12000]);
+
+        $this->artisan('participants:recalculate-cost', ['race' => $race->uuid])->assertSuccessful();
+
+        $this->assertSame(0, $entitlement->fresh()->remaining);
+        $this->assertSame(0, $participant->fresh()->cost->total());
+        $this->assertSame(-12000, $participant->fresh()->cost->discount);
+    }
+
     private function championship(): Championship
     {
         return Championship::factory()->create(['bonus_enabled' => false, 'entitlements_enabled' => true]);
@@ -253,5 +447,23 @@ class EntitlementTest extends TestCase
         $this->travelBack();
 
         return $response;
+    }
+
+    /**
+     * @param  array<string, mixed>  $input
+     */
+    private function edit(Participant $participant, Category $category, array $input = []): \Illuminate\Testing\TestResponse
+    {
+        return $this->actingAs(User::factory()->organizer()->create())
+            ->put(route('participants.update', $participant), [
+                'bib' => 100,
+                'category' => $category->ulid,
+                ...$this->generateValidDriver(),
+                ...$this->generateValidCompetitor(),
+                ...$this->generateValidMechanic(),
+                ...$this->generateValidVehicle(),
+                'consent_privacy' => true,
+                ...$input,
+            ]);
     }
 }

@@ -75,8 +75,10 @@ class Category extends Model
 
     /**
      * Get the selectable tire for the category
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasOne<ChampionshipTire, $this>
      */
-    public function tire()
+    public function tire(): \Illuminate\Database\Eloquent\Relations\HasOne
     {
         return $this->hasOne(ChampionshipTire::class, 'id', 'championship_tire_id');
     }

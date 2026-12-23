@@ -223,22 +223,10 @@ parameters:
 			path: app/Actions/CalculateAwardRanking.php
 
 		-
-			message: '#^Property App\\Models\\Participant\:\:\$cost \(string\|null\) does not accept App\\Data\\RegistrationCostData\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Actions/CalculateParticipationCost.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$full_name\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Actions/CopyChampionshipBibReservations.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Category\:\:\$tire\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Actions/CopyChampionshipCategories.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Championship\:\:\$categories\.$#'
@@ -793,31 +781,13 @@ parameters:
 			path: app/Console/Commands/RecalculateParticipantCost.php
 
 		-
-			message: '#^Cannot call method total\(\) on string\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: app/Console/Commands/RecalculateParticipantCost.php
-
-		-
 			message: '#^Parameter \#2 \$contents of static method Illuminate\\Contracts\\Filesystem\\Filesystem\:\:put\(\) expects Illuminate\\Http\\File\|Illuminate\\Http\\UploadedFile\|Psr\\Http\\Message\\StreamInterface\|resource\|string, string\|false given\.$#'
 			identifier: argument.type
 			count: 1
 			path: app/Console/Commands/RecalculateParticipantCost.php
 
 		-
-			message: '#^Property App\\Models\\Participant\:\:\$cost \(string\|null\) does not accept App\\Data\\RegistrationCostData\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: app/Console/Commands/RecalculateParticipantCost.php
-
-		-
 			message: '#^Relation ''bonuses'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Console/Commands/RecalculateParticipantCost.php
-
-		-
-			message: '#^Relation ''racingCategory'' is not found in App\\Models\\Participant model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
 			path: app/Console/Commands/RecalculateParticipantCost.php
@@ -844,12 +814,6 @@ parameters:
 			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$driverLicenceNumber\.$#'
 			identifier: property.notFound
 			count: 3
-			path: app/Console/Commands/VerifyParticipantsOutOfZone.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$racingCategory\.$#'
-			identifier: property.notFound
-			count: 1
 			path: app/Console/Commands/VerifyParticipantsOutOfZone.php
 
 		-
@@ -1015,12 +979,6 @@ parameters:
 			path: app/Exports/PrintRaceReceipts.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$racingCategory\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Exports/RaceParticipantsExport.php
-
-		-
 			message: '#^Cannot call method localizedName\(\) on int\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -1163,12 +1121,6 @@ parameters:
 			identifier: ternary.alwaysFalse
 			count: 1
 			path: app/Exports/RaceParticipantsExport.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$racingCategory\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Exports/RaceParticipantsForTimingExport.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$region_and_nationality\.$#'
@@ -1605,12 +1557,6 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Collection\<int,Spatie\\Activitylog\\Models\\Activity\>\:\:map\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
-			count: 1
-			path: app/Http/Controllers/ChampionshipCategoryController.php
-
-		-
-			message: '#^Relation ''tire'' is not found in App\\Models\\Category model\.$#'
-			identifier: larastan.relationExistence
 			count: 1
 			path: app/Http/Controllers/ChampionshipCategoryController.php
 
@@ -2203,12 +2149,6 @@ parameters:
 			path: app/Http/Controllers/ParticipantTireVerificationController.php
 
 		-
-			message: '#^Relation ''racingCategory'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
-			path: app/Http/Controllers/ParticipantTireVerificationController.php
-
-		-
 			message: '#^Relation ''tires'' is not found in App\\Models\\Participant model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
@@ -2296,12 +2236,6 @@ parameters:
 			message: '#^Relation ''race'' is not found in App\\Models\\Tire model\.$#'
 			identifier: larastan.relationExistence
 			count: 1
-			path: app/Http/Controllers/ParticipantTiresController.php
-
-		-
-			message: '#^Relation ''racingCategory'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 2
 			path: app/Http/Controllers/ParticipantTiresController.php
 
 		-
@@ -2830,12 +2764,6 @@ parameters:
 			message: '#^Relation ''race'' is not found in App\\Models\\Participant model\.$#'
 			identifier: larastan.relationExistence
 			count: 3
-			path: app/Http/Controllers/RaceParticipantController.php
-
-		-
-			message: '#^Relation ''racingCategory'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
-			count: 1
 			path: app/Http/Controllers/RaceParticipantController.php
 
 		-
@@ -3395,12 +3323,6 @@ parameters:
 			identifier: property.notFound
 			count: 1
 			path: app/Listeners/CheckParticipantForWildcard.php
-
-		-
-			message: '#^Call to an undefined method Spatie\\Activitylog\\Models\\Activity\:\:changedAttributes\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: app/Listeners/RemoveBonusFromParticipantWhenCostChanges.php
 
 		-
 			message: '#^Method App\\Livewire\\AssignPointsButton\:\:render\(\) has no return type specified\.$#'
@@ -4417,12 +4339,6 @@ parameters:
 			path: app/Models/Category.php
 
 		-
-			message: '#^Method App\\Models\\Category\:\:tire\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Category.php
-
-		-
 			message: '#^Method App\\Models\\Category\:\:uniqueIds\(\) return type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
 			count: 1
@@ -4437,12 +4353,6 @@ parameters:
 		-
 			message: '#^Property App\\Models\\Category\:\:\$with type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: app/Models/Category.php
-
-		-
-			message: '#^Relation ''tire'' is not found in App\\Models\\Category model\.$#'
-			identifier: larastan.relationExistence
 			count: 1
 			path: app/Models/Category.php
 
@@ -4765,12 +4675,6 @@ parameters:
 			path: app/Models/Participant.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Participant\:\:\$racingCategory\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Models/Participant.php
-
-		-
 			message: '#^Call to function is_null\(\) with null will always evaluate to true\.$#'
 			identifier: function.alreadyNarrowedType
 			count: 2
@@ -4779,12 +4683,6 @@ parameters:
 		-
 			message: '#^Cannot assign offset ''out_of_zone'' to string\.$#'
 			identifier: offsetAssign.dimType
-			count: 1
-			path: app/Models/Participant.php
-
-		-
-			message: '#^Cannot call method details\(\) on string\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: app/Models/Participant.php
 
@@ -4904,12 +4802,6 @@ parameters:
 
 		-
 			message: '#^Method App\\Models\\Participant\:\:qrCodeSvg\(\) has no return type specified\.$#'
-			identifier: missingType.return
-			count: 1
-			path: app/Models/Participant.php
-
-		-
-			message: '#^Method App\\Models\\Participant\:\:racingCategory\(\) has no return type specified\.$#'
 			identifier: missingType.return
 			count: 1
 			path: app/Models/Participant.php
@@ -5133,12 +5025,6 @@ parameters:
 		-
 			message: '#^Property App\\Models\\Participant\:\:\$with type has no value type specified in iterable type array\.$#'
 			identifier: missingType.iterableValue
-			count: 1
-			path: app/Models/Participant.php
-
-		-
-			message: '#^Relation ''racingCategory'' is not found in App\\Models\\Participant model\.$#'
-			identifier: larastan.relationExistence
 			count: 1
 			path: app/Models/Participant.php
 

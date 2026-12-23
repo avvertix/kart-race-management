@@ -35,6 +35,7 @@ use Spatie\Activitylog\Support\LogOptions;
 /**
  * @property ?DriverLicence $licence_type
  * @property ?array<string, mixed> $driver
+ * @property ?RegistrationCostData $cost
  */
 class Participant extends Model implements HasLocalePreference
 {
@@ -140,8 +141,10 @@ class Participant extends Model implements HasLocalePreference
 
     /**
      * Category
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<Category, $this>
      */
-    public function racingCategory()
+    public function racingCategory(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
         return $this->belongsTo(Category::class, 'category_id', 'id');
     }
@@ -425,26 +428,30 @@ class Participant extends Model implements HasLocalePreference
         return $this->calculateParticipationCost()->details();
     }
 
-    public function calculateParticipationCost(): RegistrationCostData
+    /**
+     * The Race Fee, in cents, the participant pays: the one saved with their cost, otherwise the one in force now.
+     */
+    public function raceFee(): int
     {
-        // Use category-specific registration price if available, otherwise fall back to championship or config default
-        $raceFee = $this->racingCategory->registration_price
-            ?? $this->championship->registration_price
-            ?? (int) config('races.price');
+        return $this->cost->registration_cost ?? $this->race->feeFor($this->racingCategory);
+    }
 
-        $bonusMode = $this->championship->bonuses->bonus_mode ?? BonusMode::CREDIT;
-
-        $fixedBonusAmount = $this->championship->bonuses->fixed_bonus_amount ?? (int) config('races.bonus_amount');
-
-        // Sum the actual deducted amounts from the pivot table
-        $totalBonusDiscount = 0;
-
-        if ($this->use_bonus) {
-
-            $totalBonusDiscount = $bonusMode === BonusMode::BALANCE ? $this->bonuses->sum('pivot.amount') : ($this->bonuses->count() * $fixedBonusAmount);
+    /**
+     * Calculate the cost. The fee and tires saved with the cost are kept, even if their prices changed since, unless
+     * $currentPrices asks for the ones in force now. The discount is always worked out again.
+     */
+    public function calculateParticipationCost(bool $currentPrices = false): RegistrationCostData
+    {
+        if ($this->cost !== null && ! $currentPrices) {
+            return new RegistrationCostData(
+                registration_cost: $this->cost->registration_cost,
+                tire_cost: $this->cost->tire_cost,
+                tire_model: $this->cost->tire_model,
+                discount: $this->discountFor($this->cost->registration_cost),
+            );
         }
 
-        $totalBonusDiscount += (int) $this->entitlements()->sum('participant_entitlement.amount');
+        $raceFee = $this->race->feeFor($this->racingCategory);
 
         $tire = $this->racingCategory->tire;
 
@@ -452,7 +459,7 @@ class Participant extends Model implements HasLocalePreference
             registration_cost: $raceFee,
             tire_cost: $tire?->price,
             tire_model: $tire?->name,
-            discount: $totalBonusDiscount > 0 ? 0 - $totalBonusDiscount : 0,
+            discount: $this->discountFor($raceFee),
         );
     }
 
@@ -624,5 +631,27 @@ class Participant extends Model implements HasLocalePreference
             'cost' => RegistrationCostData::class,
             'region' => ItalianRegion::class,
         ];
+    }
+
+    /**
+     * The discount from bonuses and Entitlements, as a negative amount. It never exceeds the race fee, so it never pays for
+     * the tires.
+     */
+    private function discountFor(int $raceFee): int
+    {
+        $bonusMode = $this->championship->bonuses->bonus_mode ?? BonusMode::CREDIT;
+
+        $fixedBonusAmount = $this->championship->bonuses->fixed_bonus_amount ?? (int) config('races.bonus_amount');
+
+        // Sum the actual deducted amounts from the pivot table
+        $totalDiscount = 0;
+
+        if ($this->use_bonus) {
+            $totalDiscount = $bonusMode === BonusMode::BALANCE ? $this->bonuses->sum('pivot.amount') : ($this->bonuses->count() * $fixedBonusAmount);
+        }
+
+        $totalDiscount += (int) $this->entitlements()->sum('participant_entitlement.amount');
+
+        return 0 - min($totalDiscount, $raceFee);
     }
 }

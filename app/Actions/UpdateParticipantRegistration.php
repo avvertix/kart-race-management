@@ -46,15 +46,19 @@ class UpdateParticipantRegistration
 
         $category = Category::whereUlid($validatedInput['category'])->firstOrFail();
 
+        $categoryChanged = $participant->category_id !== $category->getKey();
+
         $originalDriverEmail = $participant->driver['email'] ?? '';
 
         try {
 
             $licenceHash = hash('sha512', $validatedInput['driver_licence_number']);
 
+            $licenceChanged = $participant->driver_licence !== $licenceHash;
+
             $hasSharedBib = $this->usesSharedBib($race, $validatedInput['driver_licence_number'], $validatedInput['bib']);
 
-            $updatedParticipant = Cache::lock("participant:{$validatedInput['bib']}", 10)->block(5, function () use ($race, $validatedInput, $participant, $category, $licenceHash, $hasSharedBib) {
+            $updatedParticipant = Cache::lock("participant:{$validatedInput['bib']}", 10)->block(5, function () use ($race, $validatedInput, $participant, $category, $categoryChanged, $licenceHash, $hasSharedBib) {
 
                 $bibRules = [];
 
@@ -88,6 +92,11 @@ class UpdateParticipantRegistration
                     ->validate();
 
                 $licenceHash = hash('sha512', $validatedInput['driver_licence_number']);
+
+                if ($categoryChanged) {
+                    // A new category brings its own fee and tires: forget the saved ones, so the cost is worked out again
+                    $participant->forceFill(['cost' => null]);
+                }
 
                 $participant->update([
                     'bib' => $validatedInput['bib'],
@@ -139,7 +148,7 @@ class UpdateParticipantRegistration
                 return $participant->fresh();
             });
 
-            Pipeline::send(new ParticipantUpdated($updatedParticipant, $race))
+            Pipeline::send(new ParticipantUpdated($updatedParticipant, $race, $categoryChanged, $licenceChanged))
                 ->through([
                     RemoveBonusFromParticipantWhenCostChanges::class,
                     RemoveEntitlementFromParticipantWhenCostChanges::class,

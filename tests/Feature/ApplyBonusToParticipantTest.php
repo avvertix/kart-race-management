@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Events\ParticipantRegistered;
+use App\Events\ParticipantUpdated;
 use App\Listeners\ApplyBonusToParticipant;
 use App\Models\Bonus;
 use App\Models\Category;
@@ -364,5 +365,32 @@ class ApplyBonusToParticipantTest extends TestCase
         }], 'used_amount');
 
         $this->assertEquals(5000, $freshBonus->remaining);
+    }
+
+    public function test_balance_bonus_used_beyond_the_race_fee_is_given_back_even_after_payment()
+    {
+        $championship = Championship::factory()->withBalanceBonus()->create();
+
+        $race = Race::factory()->recycle($championship)->create();
+
+        $category = Category::factory()->recycle($championship)->withPrice(12000)->create();
+
+        $bonus = Bonus::factory()->recycle($championship)->create(['amount' => 20000]);
+
+        $participant = Participant::factory()
+            ->for($race)
+            ->for($championship)
+            ->category($category)
+            ->usingBalance(bonus: $bonus, used_amount: 18000)
+            ->create(['payment_confirmed_at' => now()]);
+
+        $event = new ParticipantUpdated($participant, $race, categoryChanged: true, licenceChanged: false);
+
+        (new ApplyBonusToParticipant())->handle($event, function ($event) {
+            return $event;
+        });
+
+        $this->assertSame(8000, $bonus->fresh()->remaining);
+        $this->assertSame(-12000, $participant->fresh()->calculateParticipationCost()->discount);
     }
 }

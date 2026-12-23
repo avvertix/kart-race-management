@@ -59,7 +59,7 @@ class RemoveBonusFromParticipantWhenCostChangesTest extends TestCase
             'category_id' => $category->getKey(),
         ]);
 
-        $event = new ParticipantUpdated($participant->fresh(), $race);
+        $event = new ParticipantUpdated($participant->fresh(), $race, categoryChanged: true, licenceChanged: false);
 
         (new RemoveBonusFromParticipantWhenCostChanges())->handle($event, function ($event) {
             return $event;
@@ -109,7 +109,7 @@ class RemoveBonusFromParticipantWhenCostChangesTest extends TestCase
             'category_id' => $category->getKey(),
         ]);
 
-        $event = new ParticipantUpdated($participant->fresh(), $race);
+        $event = new ParticipantUpdated($participant->fresh(), $race, categoryChanged: true, licenceChanged: false);
 
         (new RemoveBonusFromParticipantWhenCostChanges())->handle($event, function ($event) {
             return $event;
@@ -161,7 +161,7 @@ class RemoveBonusFromParticipantWhenCostChangesTest extends TestCase
             'category_id' => $category->getKey(),
         ]);
 
-        $event = new ParticipantUpdated($participant->fresh(), $race);
+        $event = new ParticipantUpdated($participant->fresh(), $race, categoryChanged: true, licenceChanged: false);
 
         (new RemoveBonusFromParticipantWhenCostChanges())->handle($event, function ($event) {
             return $event;

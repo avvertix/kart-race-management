@@ -6,7 +6,10 @@ namespace App\Listeners;
 
 use App\Events\ParticipantRegistered;
 use App\Events\ParticipantUpdated;
+use App\Models\BonusMode;
+use App\Models\Participant;
 use Closure;
+use Illuminate\Support\Facades\DB;
 
 class ApplyBonusToParticipant
 {
@@ -31,9 +34,7 @@ class ApplyBonusToParticipant
 
         $fixedBonusAmount = $championship->bonuses->fixed_bonus_amount ?? (int) config('races.bonus_amount');
 
-        $registrationPrice = $event->participant->racingCategory->registration_price
-            ?? $championship->registration_price
-            ?? (int) config('races.price');
+        $registrationPrice = $event->participant->raceFee();
 
         $bonus = $championship->bonuses()->licenceHash($event->participant->driver_licence)->first();
 
@@ -43,6 +44,10 @@ class ApplyBonusToParticipant
 
         // Check if bonus already applied to participant or if payment is already submitted/confirmed
         if ($event->participant->bonuses()->exists() || $event->participant->use_bonus) {
+            if (($championship->bonuses->bonus_mode ?? BonusMode::CREDIT) === BonusMode::BALANCE) {
+                $this->fitBalanceUsesToRaceFee($event->participant, $registrationPrice);
+            }
+
             return $next($event);
         }
 
@@ -58,13 +63,15 @@ class ApplyBonusToParticipant
             return $next($event);
         }
 
-        $bonusMode = $championship->bonuses->bonus_mode ?? \App\Models\BonusMode::CREDIT;
+        $bonusMode = $championship->bonuses->bonus_mode ?? BonusMode::CREDIT;
 
         $remainingBonuses = $bonus->remaining;
 
         $event->participant->update(['use_bonus' => true]);
 
-        if ($bonusMode === \App\Models\BonusMode::CREDIT) {
+        $event->participant->unsetRelation('bonuses');
+
+        if ($bonusMode === BonusMode::CREDIT) {
             // In CREDIT mode, deduct the actual registration cost from the credit balance
             // The bonus amount represents total credit available
 
@@ -96,5 +103,43 @@ class ApplyBonusToParticipant
         }
 
         return $next($event);
+    }
+
+    /**
+     * Keep the balance uses adding up to what they discount: when the race fee is now lower than the uses, even after a
+     * payment, lower them to it, newest first. The Bonus gets the excess back, as its remaining amount is what its uses
+     * do not add up to.
+     */
+    private function fitBalanceUsesToRaceFee(Participant $participant, int $raceFee): void
+    {
+        DB::transaction(function () use ($participant, $raceFee) {
+            $uses = DB::table('participant_bonus')
+                ->where('participant_id', $participant->getKey())
+                ->orderByDesc('id')
+                ->lockForUpdate()
+                ->get();
+
+            $excess = (int) $uses->sum('amount') - $raceFee;
+
+            foreach ($uses as $use) {
+                if ($excess <= 0) {
+                    break;
+                }
+
+                $cut = min($excess, (int) $use->amount);
+
+                $usage = DB::table('participant_bonus')->where('id', $use->id);
+
+                if ($cut === (int) $use->amount) {
+                    $usage->delete();
+                } else {
+                    $usage->update(['amount' => (int) $use->amount - $cut, 'updated_at' => now()]);
+                }
+
+                $excess -= $cut;
+            }
+        });
+
+        $participant->unsetRelation('bonuses');
     }
 }

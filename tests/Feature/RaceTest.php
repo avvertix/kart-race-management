@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Enums\ItalianRegion;
 use App\Models\Championship;
 use App\Models\Race;
 use App\Models\RaceType;
+use App\Models\RegistrationForm;
 use App\Models\User;
 use Carbon\Carbon;
 use Plannr\Laravel\FastRefreshDatabase\Traits\FastRefreshDatabase;
@@ -380,5 +382,121 @@ class RaceTest extends TestCase
 
         $this->assertSame(2, $championship->races()->count());
         $this->assertSame(2, Race::query()->where('title', 'Round 1')->count());
+    }
+
+    public function test_new_race_keeps_every_setting_of_the_form(): void
+    {
+        $user = User::factory()->organizer()->create();
+        $championship = Championship::factory()->create(['entitlements_enabled' => true]);
+
+        $this->travelTo(Carbon::parse('2023-03-04'));
+
+        $this->actingAs($user)
+            ->post(route('championships.races.store', $championship), [
+                'start' => '2023-03-05',
+                'track' => 'Franciacorta',
+                'title' => 'National Round',
+                'race_type' => RaceType::NATIONAL->value,
+                'zone_regions' => [ItalianRegion::LOMBARDIA->value, ItalianRegion::PIEMONTE->value],
+                'registration_form' => RegistrationForm::cases()[0]->value,
+                'bonus_enabled' => 'false',
+                'entitlements_enabled' => 'false',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $race = $championship->races()->sole();
+
+        $this->assertEquals([ItalianRegion::LOMBARDIA->value, ItalianRegion::PIEMONTE->value], $race->zone_regions->all());
+        $this->assertSame(RegistrationForm::cases()[0], $race->registration_form);
+        $this->assertFalse($race->bonus_enabled);
+        $this->assertFalse($race->entitlements_enabled);
+    }
+
+    public function test_new_race_without_these_settings_follows_the_championship(): void
+    {
+        $user = User::factory()->organizer()->create();
+        $championship = Championship::factory()->create();
+
+        $this->travelTo(Carbon::parse('2023-03-04'));
+
+        $this->actingAs($user)
+            ->post(route('championships.races.store', $championship), [
+                'start' => '2023-03-05',
+                'track' => 'Franciacorta',
+                'title' => 'Round',
+            ])
+            ->assertSessionHasNoErrors();
+
+        $race = $championship->races()->sole();
+
+        $this->assertNull($race->zone_regions);
+        $this->assertNull($race->registration_form);
+        $this->assertNull($race->bonus_enabled);
+        $this->assertNull($race->entitlements_enabled);
+    }
+
+    public function test_new_race_refuses_invalid_settings(): void
+    {
+        $user = User::factory()->organizer()->create();
+        $championship = Championship::factory()->create();
+
+        $this->travelTo(Carbon::parse('2023-03-04'));
+
+        $this->actingAs($user)
+            ->from(route('championships.races.create', $championship))
+            ->post(route('championships.races.store', $championship), [
+                'start' => '2023-03-05',
+                'track' => 'Franciacorta',
+                'title' => 'Round',
+                'zone_regions' => ['atlantis'],
+                'registration_form' => 'unknown',
+                'bonus_enabled' => 'maybe',
+                'entitlements_enabled' => 'true',
+            ])
+            ->assertSessionHasErrors(['zone_regions.0', 'registration_form', 'bonus_enabled', 'entitlements_enabled']);
+
+        $this->assertSame(0, $championship->races()->count());
+    }
+
+    public function test_new_race_can_start_today_but_not_earlier(): void
+    {
+        $user = User::factory()->organizer()->create();
+        $championship = Championship::factory()->create();
+
+        $this->travelTo(Carbon::parse('2023-03-05 10:00:00', config('races.timezone')));
+
+        $this->actingAs($user)
+            ->from(route('championships.races.create', $championship))
+            ->post(route('championships.races.store', $championship), ['start' => '2023-03-04', 'track' => 'Franciacorta', 'title' => 'Yesterday'])
+            ->assertSessionHasErrors('start');
+
+        $this->actingAs($user)
+            ->post(route('championships.races.store', $championship), ['start' => '2023-03-05', 'track' => 'Franciacorta', 'title' => 'Today'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(['Today'], $championship->races()->pluck('title')->all());
+    }
+
+    public function test_a_race_that_already_started_keeps_its_dates_when_edited(): void
+    {
+        $user = User::factory()->organizer()->create();
+
+        $race = Race::factory()->create([
+            'event_start_at' => Carbon::parse('2023-03-04 09:00:00', config('races.timezone')),
+            'event_end_at' => Carbon::parse('2023-03-05 18:00:00', config('races.timezone')),
+        ]);
+
+        $this->travelTo(Carbon::parse('2023-03-05 10:00:00', config('races.timezone')));
+
+        $this->actingAs($user)
+            ->put(route('races.update', $race), ['start' => '2023-03-04', 'end' => '2023-03-05', 'track' => 'Franciacorta', 'title' => 'Renamed'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('Renamed', $race->fresh()->title);
+
+        $this->actingAs($user)
+            ->from(route('races.edit', $race))
+            ->put(route('races.update', $race), ['start' => '2023-03-03', 'end' => '2023-03-05', 'track' => 'Franciacorta', 'title' => 'Renamed'])
+            ->assertSessionHasErrors('start');
     }
 }

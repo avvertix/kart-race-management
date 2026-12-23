@@ -235,6 +235,14 @@ class Championship extends Model
     }
 
     /**
+     * Whether bonuses reduce the race fees: unless turned off, and never alongside promo codes and enrollment discounts.
+     */
+    public function isBonusEnabled(): bool
+    {
+        return ! $this->entitlements_enabled && $this->bonus_enabled !== false;
+    }
+
+    /**
      * Get the saved penalty templates for this championship.
      */
     public function penalties(): HasMany

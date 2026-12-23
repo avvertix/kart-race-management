@@ -399,7 +399,6 @@ class RaceTest extends TestCase
                 'race_type' => RaceType::NATIONAL->value,
                 'zone_regions' => [ItalianRegion::LOMBARDIA->value, ItalianRegion::PIEMONTE->value],
                 'registration_form' => RegistrationForm::cases()[0]->value,
-                'bonus_enabled' => 'false',
                 'entitlements_enabled' => 'false',
             ])
             ->assertSessionHasNoErrors();
@@ -408,7 +407,6 @@ class RaceTest extends TestCase
 
         $this->assertEquals([ItalianRegion::LOMBARDIA->value, ItalianRegion::PIEMONTE->value], $race->zone_regions->all());
         $this->assertSame(RegistrationForm::cases()[0], $race->registration_form);
-        $this->assertFalse($race->bonus_enabled);
         $this->assertFalse($race->entitlements_enabled);
     }
 
@@ -498,5 +496,78 @@ class RaceTest extends TestCase
             ->from(route('races.edit', $race))
             ->put(route('races.update', $race), ['start' => '2023-03-03', 'end' => '2023-03-05', 'track' => 'Franciacorta', 'title' => 'Renamed'])
             ->assertSessionHasErrors('start');
+    }
+
+    public function test_a_race_can_only_turn_the_bonus_off(): void
+    {
+        $user = User::factory()->organizer()->create();
+        $championship = Championship::factory()->create();
+
+        $this->travelTo(Carbon::parse('2023-03-04'));
+
+        $this->actingAs($user)
+            ->from(route('championships.races.create', $championship))
+            ->post(route('championships.races.store', $championship), ['start' => '2023-03-05', 'track' => 'Franciacorta', 'title' => 'Round', 'bonus_enabled' => 'true'])
+            ->assertSessionHasErrors('bonus_enabled');
+
+        $this->assertSame(0, $championship->races()->count());
+    }
+
+    public function test_the_bonus_is_asked_only_when_the_championship_uses_bonuses(): void
+    {
+        $user = User::factory()->organizer()->create();
+
+        $this->actingAs($user)
+            ->get(route('championships.races.create', Championship::factory()->create()))
+            ->assertOk()
+            ->assertSee(__('Whether bonuses reduce the race fee of this race.'));
+
+        $this->actingAs($user)
+            ->get(route('championships.races.create', Championship::factory()->create(['bonus_enabled' => false])))
+            ->assertOk()
+            ->assertDontSee(__('Whether bonuses reduce the race fee of this race.'));
+
+        $this->actingAs($user)
+            ->get(route('championships.races.create', Championship::factory()->create(['entitlements_enabled' => true])))
+            ->assertOk()
+            ->assertDontSee(__('Whether bonuses reduce the race fee of this race.'));
+    }
+
+    public function test_a_race_can_turn_the_bonus_off(): void
+    {
+        $user = User::factory()->organizer()->create();
+        $championship = Championship::factory()->create();
+
+        $this->travelTo(Carbon::parse('2023-03-04'));
+
+        $this->actingAs($user)
+            ->post(route('championships.races.store', $championship), ['start' => '2023-03-05', 'track' => 'Franciacorta', 'title' => 'Round', 'bonus_enabled' => 'false'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertFalse($championship->races()->sole()->bonus_enabled);
+    }
+
+    public function test_a_race_cannot_opt_out_of_a_discount_the_championship_does_not_use(): void
+    {
+        $user = User::factory()->organizer()->create();
+        $withPromoCodes = Championship::factory()->create(['entitlements_enabled' => true]);
+        $withoutBonuses = Championship::factory()->create(['bonus_enabled' => false]);
+
+        $this->travelTo(Carbon::parse('2023-03-04'));
+
+        $race = ['start' => '2023-03-05', 'track' => 'Franciacorta', 'title' => 'Round', 'bonus_enabled' => 'false', 'entitlements_enabled' => 'false'];
+
+        $this->actingAs($user)
+            ->from(route('championships.races.create', $withPromoCodes))
+            ->post(route('championships.races.store', $withPromoCodes), $race)
+            ->assertSessionHasErrors('bonus_enabled')
+            ->assertSessionDoesntHaveErrors('entitlements_enabled');
+
+        $this->actingAs($user)
+            ->from(route('championships.races.create', $withoutBonuses))
+            ->post(route('championships.races.store', $withoutBonuses), $race)
+            ->assertSessionHasErrors(['bonus_enabled', 'entitlements_enabled']);
+
+        $this->assertSame(0, Race::count());
     }
 }

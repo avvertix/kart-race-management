@@ -122,16 +122,17 @@
                         </flux:select>
                         <x-input-error for="registration_form" class="mt-2" />
                     </div>
-                    <div class="col-span-6 sm:col-span-4">
-                        <x-label for="bonus_enabled" value="{{ __('Bonus') }}" />
-                        <p class="text-zinc-600 text-sm">{{ __('Control bonus usage for this race. Leave blank to use the championship setting or the default.') }}</p>
-                        <flux:select name="bonus_enabled" id="bonus_enabled" class="mt-1 block w-full">
-                            <option value="" @selected(blank(old('bonus_enabled', optional($race ?? null)->bonus_enabled)))>{{ __('Use championship / default') }}</option>
-                            <option value="true" @selected(old('bonus_enabled', optional($race ?? null)->bonus_enabled) === true)>{{ __('Enabled') }}</option>
-                            <option value="false" @selected(old('bonus_enabled', optional($race ?? null)->bonus_enabled) === false)>{{ __('Disabled') }}</option>
-                        </flux:select>
-                        <x-input-error for="bonus_enabled" class="mt-2" />
-                    </div>
+                    @if ($championship->isBonusEnabled())
+                        <div class="col-span-6 sm:col-span-4">
+                            <x-label for="bonus_enabled" value="{{ __('Bonus') }}" />
+                            <p class="text-zinc-600 text-sm">{{ __('Whether bonuses reduce the race fee of this race.') }}</p>
+                            <flux:select name="bonus_enabled" id="bonus_enabled" class="mt-1 block w-full">
+                                <option value="" @selected(old('bonus_enabled', optional($race ?? null)->bonus_enabled) !== false && old('bonus_enabled') !== 'false')>{{ __('Apply, as in the championship') }}</option>
+                                <option value="false" @selected(old('bonus_enabled', optional($race ?? null)->bonus_enabled) === false || old('bonus_enabled') === 'false')>{{ __('Don\'t apply to this race') }}</option>
+                            </flux:select>
+                            <x-input-error for="bonus_enabled" class="mt-2" />
+                        </div>
+                    @endif
                     @if ($championship->entitlements_enabled)
                         @feature(\App\Features\LicencesAndEnrollments::class)
                             <div class="col-span-6 sm:col-span-4">

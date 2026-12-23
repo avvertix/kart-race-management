@@ -68,8 +68,6 @@ Clear
 Competitor email
 Configure how BIB (race number) assignment is enforced across the championship.
 Confirmed at
-Control bonus usage for races in this championship. Individual races can override this setting.
-Control bonus usage for this race. Leave blank to use the championship setting or the default.
 Copy IBAN
 Copy message
 Cost

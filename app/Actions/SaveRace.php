@@ -32,7 +32,7 @@ class SaveRace
      */
     public function create(Championship $championship, array $input): Race
     {
-        return $this->save($championship->races()->make(), $input);
+        return $this->save($championship->races()->make(), $championship, $input);
     }
 
     /**
@@ -42,15 +42,15 @@ class SaveRace
      */
     public function update(Race $race, array $input): Race
     {
-        return $this->save($race, $input);
+        return $this->save($race, $race->championship()->sole(), $input);
     }
 
     /**
      * @param  RaceInput  $input
      */
-    private function save(Race $race, array $input): Race
+    private function save(Race $race, Championship $championship, array $input): Race
     {
-        $validated = Validator::make($input, $this->rules($race, $input))->validate();
+        $validated = Validator::make($input, $this->rules($race, $championship, $input))->validate();
 
         $start = $this->parseDate($validated['start'], config('races.start_time'));
         $end = filled($validated['end'] ?? null)
@@ -78,7 +78,7 @@ class SaveRace
                 : null,
             'type' => filled($validated['race_type'] ?? null) ? RaceType::from((int) $validated['race_type']) : RaceType::LOCAL,
             'registration_form' => filled($validated['registration_form'] ?? null) ? RegistrationForm::from($validated['registration_form']) : null,
-            'bonus_enabled' => filled($validated['bonus_enabled'] ?? null) ? $validated['bonus_enabled'] === 'true' : null,
+            'bonus_enabled' => ($validated['bonus_enabled'] ?? null) === 'false' ? false : null,
             'entitlements_enabled' => ($validated['entitlements_enabled'] ?? null) === 'false' ? false : null,
             'zone_regions' => filled($validated['zone_regions'] ?? null) ? $validated['zone_regions'] : null,
         ])->save();
@@ -89,10 +89,12 @@ class SaveRace
     /**
      * A race starts today or later. An existing race keeps its start date, also once it has passed.
      *
+     * Bonuses and promo codes are switched on by the championship: a race can only opt out of the one the championship uses.
+     *
      * @param  array<string, mixed>  $input
      * @return array<string, mixed>
      */
-    private function rules(Race $race, array $input): array
+    private function rules(Race $race, Championship $championship, array $input): array
     {
         $keepsItsStartDate = $race->exists
             && ($input['start'] ?? null) === Date::parse($race->event_start_at)->setTimezone(config('races.timezone'))->toDateString();
@@ -113,8 +115,8 @@ class SaveRace
             'registration_opens_at' => ['nullable', 'date', 'before:start'],
             'registration_closes_at' => ['nullable', 'date', 'after:registration_opens_at'],
             'registration_form' => ['nullable', new Enum(RegistrationForm::class)],
-            'bonus_enabled' => ['nullable', 'in:true,false'],
-            'entitlements_enabled' => ['nullable', 'in:false'],
+            'bonus_enabled' => ['nullable', Rule::prohibitedIf(! $championship->isBonusEnabled()), 'in:false'],
+            'entitlements_enabled' => ['nullable', Rule::prohibitedIf(! $championship->entitlements_enabled), 'in:false'],
             'zone_regions' => ['nullable', 'array'],
             'zone_regions.*' => ['string', new Enum(ItalianRegion::class)],
         ];

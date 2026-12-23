@@ -40,6 +40,7 @@ class Race extends Model
         'bonus_enabled',
         'entitlements_enabled',
         'zone_regions',
+        'registration_price',
     ];
 
     /**
@@ -295,12 +296,13 @@ class Race extends Model
     }
 
     /**
-     * The Race Fee, in cents, for who registers now in the category: the category's own, or the championship's, or the
-     * platform default, also for a registration without a category.
+     * The Race Fee, in cents, for who registers now in the category: the race's own, or the category's, or the
+     * championship's, or the platform default, also for a registration without a category. See ADR 0007.
      */
     public function feeFor(?Category $category): int
     {
-        return $category->registration_price
+        return $this->registration_price
+            ?? $category->registration_price
             ?? $this->championship->registration_price
             ?? (int) config('races.price');
     }
@@ -382,6 +384,7 @@ class Race extends Model
             'bonus_enabled' => 'boolean',
             'entitlements_enabled' => 'boolean',
             'zone_regions' => AsCollection::class,
+            'registration_price' => 'integer',
         ];
     }
 }

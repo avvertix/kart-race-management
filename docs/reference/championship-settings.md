@@ -45,12 +45,21 @@ Each championship lists the options drivers enroll with, in the order set by the
 
 | Setting | Meaning | Default |
 |---|---|---|
-| Registration price | Race fee, unless the category sets its own | Platform-wide price |
+| Registration price | Race fee, unless the race or the category sets its own | Platform-wide price |
 | Bonuses enabled | Legacy Bonuses apply to race fees. Discouraged: use Entitlements instead | Off for championships created with early access to licences and enrollments, on otherwise |
 | Entitlements enabled (**new**) | Entitlements from promo codes and enrollment options apply to race fees. Requires bonuses to be off | On for championships created with early access to licences and enrollments, off otherwise |
 | Bonus mode, fixed bonus amount | Legacy Bonus settings | Credit |
 
-Each race can override whether bonuses or Entitlements apply to it. By default a race follows the championship.
+Each race can turn off the bonuses or Entitlements the championship uses. By default a race follows the championship.
+
+A race can also have its own fee, set when creating or editing it, which everyone registering for it pays whatever their category. The fee a driver pays is the first one set among:
+
+1. the race's own fee;
+2. the category's fee;
+3. the championship's registration price;
+4. the platform-wide price.
+
+A fee of 0 makes the race or category free; only an empty fee moves on to the next one. Tyres are added on top, and promo codes, enrollment discounts and bonuses discount whichever fee applies. Changing a fee doesn't change registrations already made. See [ADR 0007](../adr/0007-race-fees-not-race-types.md).
 
 ## Race numbers and registration form
 

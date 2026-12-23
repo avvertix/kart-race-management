@@ -39,7 +39,8 @@
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.1",
         "phpunit/phpunit": "^12.0",
-        "plannr/laravel-fast-refresh-database": "^1.2"
+        "plannr/laravel-fast-refresh-database": "^1.2",
+        "rector/rector": "^2.9"
     },
     "replace": {
         "symfony/polyfill-php80": "*",
@@ -80,6 +81,12 @@
         ],
         "types:check": [
             "phpstan analyse"
+        ],
+        "refactor": [
+            "rector process"
+        ],
+        "refactor:check": [
+            "rector process --dry-run"
         ],
         "test": [
             "@php artisan config:clear --ansi",

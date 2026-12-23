@@ -133,6 +133,7 @@ class RaceParticipantController extends Controller
             'payments',
             'federationAuthorizations',
             'bonuses',
+            'entitlements',
         ])->loadCount('tires', 'transponders');
 
         $activities = $this->buildActivityLog($participant);

@@ -12,7 +12,8 @@ use Illuminate\Validation\ValidationException;
 class CalculateParticipationCost
 {
     /**
-     * Calculate and save participation cost for the current participant.
+     * Calculate and save participation cost for the current participant. A saved cost keeps its fee and tires, even if
+     * their prices changed since: an update that changes the category clears them first.
      */
     public function handle(ParticipantRegistered|ParticipantUpdated $event, Closure $next): ParticipantRegistered|ParticipantUpdated
     {
@@ -24,9 +25,7 @@ class CalculateParticipationCost
 
         $participant = $event->participant;
 
-        $cost = $participant->calculateParticipationCost();
-
-        $participant->cost = $cost;
+        $participant->cost = $participant->calculateParticipationCost();
         $participant->save();
 
         return $next($event);

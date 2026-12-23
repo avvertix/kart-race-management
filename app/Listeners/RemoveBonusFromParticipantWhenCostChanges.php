@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Listeners;
 
-use App\Events\ParticipantRegistered;
 use App\Events\ParticipantUpdated;
 use Closure;
 
@@ -21,7 +20,7 @@ class RemoveBonusFromParticipantWhenCostChanges
     /**
      * Handle the event.
      */
-    public function handle(ParticipantRegistered|ParticipantUpdated $event, Closure $next): ParticipantRegistered|ParticipantUpdated
+    public function handle(ParticipantUpdated $event, Closure $next): ParticipantUpdated
     {
         // If the registration cost has changed, we need to remove the bonus usage before it gets calculated again
 
@@ -35,16 +34,7 @@ class RemoveBonusFromParticipantWhenCostChanges
 
         // TODO: what if the race is already completed?
 
-        // Check if category_id changed in any of the updated activities
-        $activities = $event->participant->activitiesAsSubject()
-            ->forEvent('updated')
-            ->get();
-
-        $categoryChanged = $activities->contains(function ($activity) {
-            return isset($activity->changedAttributes()['category_id']);
-        });
-
-        if ($categoryChanged
+        if ($event->categoryChanged
             && blank($event->participant->payment_confirmed_at)
             && ! $event->participant->payments()->exists()) {
             $event->participant->bonuses()->detach();

@@ -294,6 +294,17 @@ class Race extends Model
         return $championship !== null && $championship->entitlements_enabled && $this->entitlements_enabled !== false;
     }
 
+    /**
+     * The Race Fee, in cents, for who registers now in the category: the category's own, or the championship's, or the
+     * platform default, also for a registration without a category.
+     */
+    public function feeFor(?Category $category): int
+    {
+        return $category->registration_price
+            ?? $this->championship->registration_price
+            ?? (int) config('races.price');
+    }
+
     protected function period(): \Illuminate\Database\Eloquent\Casts\Attribute
     {
         return \Illuminate\Database\Eloquent\Casts\Attribute::make(get: function () {

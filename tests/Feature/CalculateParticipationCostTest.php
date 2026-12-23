@@ -78,7 +78,7 @@ class CalculateParticipationCostTest extends TestCase
             ])
             ->create();
 
-        $event = new ParticipantUpdated($participant, $race);
+        $event = new ParticipantUpdated($participant, $race, categoryChanged: false, licenceChanged: false);
 
         (new CalculateParticipationCost())->handle($event, function ($event) {
             return $event;
@@ -125,127 +125,6 @@ class CalculateParticipationCostTest extends TestCase
         $participant->refresh();
 
         $this->assertEquals(12000, $participant->cost->registration_cost);
-    }
-
-    public function test_cost_updated_when_category_changed_to_different_registration_price()
-    {
-        config([
-            'races.price' => 15000,
-        ]);
-
-        $race = Race::factory()->create();
-
-        $categoryA = Category::factory()
-            ->recycle($race->championship)
-            ->create([
-                'name' => 'Category A',
-                'registration_price' => 10000,
-            ]);
-
-        $categoryB = Category::factory()
-            ->recycle($race->championship)
-            ->create([
-                'name' => 'Category B',
-                'registration_price' => 20000,
-            ]);
-
-        $participant = Participant::factory()
-            ->for($race)
-            ->for($race->championship)
-            ->category($categoryA)
-            ->driver([
-                'first_name' => 'John',
-                'last_name' => 'Racer',
-                'licence_number' => 'D0001',
-                'bib' => 100,
-            ])
-            ->create();
-
-        $event = new ParticipantRegistered($participant, $race);
-
-        (new CalculateParticipationCost())->handle($event, function ($event) {
-            return $event;
-        });
-
-        $participant->refresh();
-
-        $this->assertEquals(10000, $participant->cost->registration_cost);
-
-        // Change category
-        $participant->category_id = $categoryB->id;
-        $participant->save();
-        $participant->refresh();
-
-        $updateEvent = new ParticipantUpdated($participant, $race);
-
-        (new CalculateParticipationCost())->handle($updateEvent, function ($event) {
-            return $event;
-        });
-
-        $participant->refresh();
-
-        $this->assertEquals(20000, $participant->cost->registration_cost);
-    }
-
-    public function test_cost_updated_when_category_changed_from_priced_to_default()
-    {
-        config([
-            'races.price' => 15000,
-        ]);
-
-        $race = Race::factory()->create();
-
-        $categoryWithPrice = Category::factory()
-            ->recycle($race->championship)
-            ->create([
-                'name' => 'Premium Category',
-                'registration_price' => 25000,
-            ]);
-
-        $categoryWithoutPrice = Category::factory()
-            ->recycle($race->championship)
-            ->create([
-                'name' => 'Standard Category',
-                'registration_price' => null,
-            ]);
-
-        $participant = Participant::factory()
-            ->for($race)
-            ->for($race->championship)
-            ->category($categoryWithPrice)
-            ->driver([
-                'first_name' => 'John',
-                'last_name' => 'Racer',
-                'licence_number' => 'D0001',
-                'bib' => 100,
-            ])
-            ->create();
-
-        $event = new ParticipantRegistered($participant, $race);
-
-        (new CalculateParticipationCost())->handle($event, function ($event) {
-            return $event;
-        });
-
-        $participant->refresh();
-
-        $this->assertEquals(25000, $participant->cost->registration_cost);
-
-        // Change to category without specific price
-        $participant->category_id = $categoryWithoutPrice->id;
-        $participant->save();
-        $participant->refresh();
-
-        $updateEvent = new ParticipantUpdated($participant, $race);
-
-        (new CalculateParticipationCost())->handle($updateEvent, function ($event) {
-            return $event;
-        });
-
-        $participant->refresh();
-
-        // Should fall back to config default
-        $this->assertEquals(15000, $participant->cost->registration_cost);
     }
 
     public function test_cost_includes_tire_price()
@@ -387,7 +266,7 @@ class CalculateParticipationCostTest extends TestCase
         });
     }
 
-    public function test_cost_recalculated_when_already_set()
+    public function test_saved_fee_and_tires_kept_when_updated_without_changing_category()
     {
         config([
             'races.price' => 15000,
@@ -397,6 +276,7 @@ class CalculateParticipationCostTest extends TestCase
 
         $category = Category::factory()
             ->recycle($race->championship)
+            ->withTireState(['name' => 'New tire', 'price' => 5000])
             ->create([
                 'registration_price' => 20000,
             ]);
@@ -414,15 +294,15 @@ class CalculateParticipationCostTest extends TestCase
             ->create([
                 'cost' => new RegistrationCostData(
                     registration_cost: 10000,
-                    tire_cost: 0,
-                    tire_model: null,
+                    tire_cost: 4000,
+                    tire_model: 'Old tire',
                     discount: 0,
                 ),
             ]);
 
         $this->assertEquals(10000, $participant->cost->registration_cost);
 
-        $event = new ParticipantUpdated($participant, $race);
+        $event = new ParticipantUpdated($participant, $race, categoryChanged: false, licenceChanged: false);
 
         (new CalculateParticipationCost())->handle($event, function ($event) {
             return $event;
@@ -430,7 +310,8 @@ class CalculateParticipationCostTest extends TestCase
 
         $participant->refresh();
 
-        // Cost should be recalculated based on current category
-        $this->assertEquals(20000, $participant->cost->registration_cost);
+        $this->assertSame(10000, $participant->cost->registration_cost);
+        $this->assertSame(4000, $participant->cost->tire_cost);
+        $this->assertSame('Old tire', $participant->cost->tire_model);
     }
 }

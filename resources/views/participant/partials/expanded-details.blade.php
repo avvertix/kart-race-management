@@ -163,7 +163,13 @@
                     <span class="text-sm bg-indigo-100 text-indigo-700 px-2 py-1 rounded-sm">{{ __('Bonus')}}</span>
                 @endif
 
+                @foreach ($item->entitlements as $entitlement)
+                    <span class="text-sm bg-indigo-100 text-indigo-700 px-2 py-1 rounded-sm" title="{{ $entitlement->mode->label() }}">{{ __('Race fee discount') }} <x-price>{{ $entitlement->pivot->amount }}</x-price></span>
+                @endforeach
+
                 <livewire:change-participant-payment-channel :participant="$item" :key="$item->getKey()" />
+
+                <x-payment-difference :participant="$item" />
 
                 @foreach ($item->payments as $payment)
                     <a class="text-orange-600 hover:text-orange-900" href="{{ $payment->downloadUrl }}" target="_blank">{{ __('Receipt uploaded on') }} <x-time :value="$payment->created_at" /></a>

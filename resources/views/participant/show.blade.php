@@ -98,6 +98,7 @@
                     <div>
                         <span class="block text-xs text-zinc-500">{{ __('Price') }}</span>
                         <x-price class="font-mono text-lg font-bold">{{ $participant->price()->last() }}</x-price>
+                        <x-payment-difference :participant="$participant" class="block" />
                     </div>
                     <div class="prose prose-zinc">
                         <table>
@@ -110,6 +111,11 @@
                             @endforeach
                         </table>
                     </div>
+                    @foreach ($participant->entitlements as $entitlement)
+                        <span class="inline-flex items-center rounded-md bg-indigo-50 px-2 py-1 text-xs font-medium text-indigo-700 ring-1 ring-inset ring-indigo-700/10" title="{{ $entitlement->mode->label() }}">
+                            {{ __('Race fee discount') }}&nbsp;<x-price>{{ $entitlement->pivot->amount }}</x-price>
+                        </span>
+                    @endforeach
                     @if ($participant->payment_channel)
                         <div>
                             <span class="block text-xs text-zinc-500">{{ __('Channel') }}</span>
@@ -123,11 +129,6 @@
                             {{ __('Receipt uploaded on') }} <x-time :value="$payment->created_at" />
                         </a>
                     @endforeach
-                    @if ($participant->payment_confirmed_at)
-                        <span class="inline-flex items-center rounded-md bg-green-50 px-2 py-1 text-xs font-medium text-green-700 ring-1 ring-inset ring-green-600/20">
-                            {{ __('Payment confirmed') }}
-                        </span>
-                    @endif
                 </div>
                 @endif
             </div>

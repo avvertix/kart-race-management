@@ -18,10 +18,15 @@ class ParticipantUpdated
 
     /**
      * Create a new event instance.
+     *
+     * @param  bool  $categoryChanged  Whether this update changed the category, and so the fee and tires to pay
+     * @param  bool  $licenceChanged  Whether this update changed the driver licence number, and so the credits to use
      */
     public function __construct(
         public Participant $participant,
-        public Race $race
+        public Race $race,
+        public bool $categoryChanged,
+        public bool $licenceChanged,
     ) {
         //
     }

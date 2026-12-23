@@ -1910,5 +1910,6 @@
     "Remove confirmation": "Rimuovi conferma",
     "Remove the payment confirmation?": "Rimuovere la conferma del pagamento?",
     "Whether bonuses reduce the race fee of this race.": "Se i bonus riducono la quota di iscrizione di questa gara.",
-    "Control bonus usage for races in this championship. Individual races can turn it off.": "Controlla l'uso dei bonus nelle gare di questo campionato. Le singole gare possono disattivarlo."
+    "Control bonus usage for races in this championship. Individual races can turn it off.": "Controlla l'uso dei bonus nelle gare di questo campionato. Le singole gare possono disattivarlo.",
+    "Fee paid by everyone registering for this race, whatever their category: it replaces the category and championship fees. Leave empty to use them. Use the decimal notation, e.g. for a cost of 80,00 € insert 8000.": "Quota pagata da chiunque si iscriva a questa gara, qualunque sia la sua categoria: sostituisce le quote della categoria e del campionato. Lascia vuoto per usarle. Usa la notazione decimale, ad esempio per un costo di 80,00 € inserisci 8000."
 }

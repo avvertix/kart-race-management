@@ -7,7 +7,7 @@ An **Entitlement** is a right to pay less for race fees in one championship. It 
 - **credits**: a number of race fees covered, or
 - **balance**: an amount of money to spend on race fees.
 
-It reduces the race fee only, never the tyres. At most one Entitlement is used per race registration: the oldest one, credits before balance. A credit covers the whole race fee of the chosen category, whatever it costs; a balance covers the fee up to what is left. A Licence can collect several Entitlements, mixing credits and balance. Deleting the registration, cancelling the race or changing the fee gives the used amount back.
+It reduces the race fee only, never the tyres. At most one Entitlement is used per race registration: the oldest one, credits before balance. A credit covers the whole race fee, whatever it costs; a balance covers the fee up to what is left. A Licence can collect several Entitlements, mixing credits and balance. Deleting the registration, cancelling the race or changing the fee gives the used amount back.
 
 Whether Entitlements can be used in a race depends on its configuration. By default they can be used in every race of a championship that has them turned on, and each race can override that, as with bonuses today. Where they are allowed, they are always applied: the driver doesn't choose race by race.
 

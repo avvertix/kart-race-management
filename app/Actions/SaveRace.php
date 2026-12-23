@@ -21,7 +21,7 @@ use Illuminate\Validation\Rules\Enum;
  *
  * Dates are read in the races timezone. A date without a time starts and ends at the configured race times.
  *
- * @phpstan-type RaceInput array{start?: string, end?: ?string, title?: string, description?: ?string, track?: string, hidden?: ?string, participants_total_limit?: int|string|null, race_type?: int|string|null, registration_opens_at?: ?string, registration_closes_at?: ?string, registration_form?: ?string, bonus_enabled?: ?string, entitlements_enabled?: ?string, zone_regions?: ?array<int, string>}
+ * @phpstan-type RaceInput array{start?: string, end?: ?string, title?: string, description?: ?string, track?: string, hidden?: ?string, participants_total_limit?: int|string|null, race_type?: int|string|null, registration_opens_at?: ?string, registration_closes_at?: ?string, registration_form?: ?string, bonus_enabled?: ?string, entitlements_enabled?: ?string, zone_regions?: ?array<int, string>, registration_price?: int|string|null}
  */
 class SaveRace
 {
@@ -81,6 +81,7 @@ class SaveRace
             'bonus_enabled' => ($validated['bonus_enabled'] ?? null) === 'false' ? false : null,
             'entitlements_enabled' => ($validated['entitlements_enabled'] ?? null) === 'false' ? false : null,
             'zone_regions' => filled($validated['zone_regions'] ?? null) ? $validated['zone_regions'] : null,
+            'registration_price' => filled($validated['registration_price'] ?? null) ? (int) $validated['registration_price'] : null,
         ])->save();
 
         return $race;
@@ -119,6 +120,7 @@ class SaveRace
             'entitlements_enabled' => ['nullable', Rule::prohibitedIf(! $championship->entitlements_enabled), 'in:false'],
             'zone_regions' => ['nullable', 'array'],
             'zone_regions.*' => ['string', new Enum(ItalianRegion::class)],
+            'registration_price' => ['nullable', 'integer', 'min:0'],
         ];
     }
 

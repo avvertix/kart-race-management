@@ -122,6 +122,12 @@
                         </flux:select>
                         <x-input-error for="registration_form" class="mt-2" />
                     </div>
+                    <div class="col-span-6 sm:col-span-4">
+                        <x-label for="registration_price" value="{{ __('Race fee') }}" />
+                        <p class="text-zinc-600 text-sm">{{ __('Fee paid by everyone registering for this race, whatever their category: it replaces the category and championship fees. Leave empty to use them. Use the decimal notation, e.g. for a cost of 80,00 € insert 8000.') }}</p>
+                        <x-input id="registration_price" type="number" name="registration_price" :value="old('registration_price', optional($race ?? null)->registration_price)" class="mt-1 block w-full" min="0" step="1" />
+                        <x-input-error for="registration_price" class="mt-2" />
+                    </div>
                     @if ($championship->isBonusEnabled())
                         <div class="col-span-6 sm:col-span-4">
                             <x-label for="bonus_enabled" value="{{ __('Bonus') }}" />

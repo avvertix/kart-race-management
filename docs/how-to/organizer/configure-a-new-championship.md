@@ -20,7 +20,7 @@ Use this guide when creating a championship that uses enrollment, a specific lic
 6. **Choose how race fees are discounted** in **Settings › Payments and discounts**:
    - new championships already use Entitlements, for promo codes and the race fee discounts of enrollment options, with bonuses off;
    - bonuses are discouraged: switch back to them only if you must, by turning Entitlements off first.
-7. **Add categories and tyres** from **Settings**, then races from the **Races** tab, as usual.
+7. **Add categories and tyres** from **Settings**, then races from the **Races** tab, as usual. For races that cost the same for every category, e.g. regional rounds at a lower price, fill in the race's **Race fee**: it replaces the category and championship fees for that race. Leave it empty on the other races.
 
 ## Check
 

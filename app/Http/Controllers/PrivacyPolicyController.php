@@ -8,13 +8,14 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
+use Illuminate\View\View;
 
 class PrivacyPolicyController extends Controller
 {
     /**
      * Show the privacy policy for the application.
      *
-     * @return \Illuminate\View\View
+     * @return View
      */
     public function show(Request $request)
     {

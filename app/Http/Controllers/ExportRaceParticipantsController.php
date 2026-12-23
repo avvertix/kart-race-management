@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Exports\RaceParticipantsExport;
 use App\Models\Race;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 
 class ExportRaceParticipantsController extends Controller
@@ -14,7 +15,7 @@ class ExportRaceParticipantsController extends Controller
     /**
      * Handle the incoming request.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function __invoke(Request $request, Race $race)
     {

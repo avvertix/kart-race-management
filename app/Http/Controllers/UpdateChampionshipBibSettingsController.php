@@ -20,7 +20,7 @@ class UpdateChampionshipBibSettingsController extends Controller
         ]);
 
         $sharedBibLicences = collect(preg_split('/[\r\n,]+/', $validated['shared_bib_licences'] ?? '', -1, PREG_SPLIT_NO_EMPTY))
-            ->map(fn ($licence) => mb_trim($licence))
+            ->map(fn ($licence): string => mb_trim($licence))
             ->filter()
             ->values()
             ->all();

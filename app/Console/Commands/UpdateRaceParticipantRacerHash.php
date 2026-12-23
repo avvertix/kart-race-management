@@ -45,7 +45,7 @@ class UpdateRaceParticipantRacerHash extends Command
             $headers = ['ULID', 'Name', 'Driver Licence', 'Current Racer Hash', 'New Racer Hash', 'Will change?'];
             $rows = [];
 
-            $query->chunk(100, function ($participants) use (&$rows) {
+            $query->chunk(100, function ($participants) use (&$rows): void {
                 foreach ($participants as $participant) {
                     $newHash = mb_substr($participant->driver_licence, 0, 8);
                     $rows[] = [
@@ -67,7 +67,7 @@ class UpdateRaceParticipantRacerHash extends Command
         $bar = $this->output->createProgressBar($count);
         $bar->start();
 
-        $query->chunk(100, function ($participants) use ($bar) {
+        $query->chunk(100, function ($participants) use ($bar): void {
             foreach ($participants as $participant) {
                 $participant->update(['racer_hash' => mb_substr($participant->driver_licence, 0, 8)]);
                 $bar->advance();

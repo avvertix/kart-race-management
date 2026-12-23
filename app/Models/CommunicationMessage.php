@@ -6,6 +6,7 @@ namespace App\Models;
 
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Casts\AsCollection;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -31,7 +32,7 @@ class CommunicationMessage extends Model implements Htmlable
         $now = now();
 
         return $query->where('starts_at', '<=', $now)
-            ->where(function ($query) use ($now) {
+            ->where(function ($query) use ($now): void {
                 $query->where('ends_at', '>=', $now)
                     ->orWhereNull('ends_at');
             });
@@ -42,7 +43,7 @@ class CommunicationMessage extends Model implements Htmlable
      */
     public function scopeTargetUser($query, $role)
     {
-        return $query->where(function ($query) use ($role) {
+        return $query->where(function ($query) use ($role): void {
             $query->whereJsonContains('target_user_role', $role)
                 ->orWhereJsonContains('target_user_role', 'all');
         });
@@ -53,7 +54,7 @@ class CommunicationMessage extends Model implements Htmlable
      */
     public function scopeTargetAnonymousUsers($query)
     {
-        return $query->where(function ($query) {
+        return $query->where(function ($query): void {
 
             $query
                 ->WhereJsonContains('target_user_role', 'all')
@@ -69,9 +70,9 @@ class CommunicationMessage extends Model implements Htmlable
         ]);
     }
 
-    protected function status(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function status(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(get: function ($value = null) {
+        return Attribute::make(get: function ($value = null) {
             $now = now();
             if ($this->ends_at && $now->greaterThan($this->ends_at)) {
                 return __('Expired');

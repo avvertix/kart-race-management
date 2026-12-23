@@ -78,7 +78,7 @@ class LicenceRequestForm extends Component
         $this->driverOnly = $licenceRequest->licence_type !== null && ! $licenceRequest->includes_competitor;
         $this->previousLicenceNumber = $licenceRequest->previous_licence_number ?? '';
         $this->holder = $licenceRequest->holder?->toArray() ?? $this->blankPerson();
-        $this->parents = array_map(fn (HolderData $parent) => $parent->toArray(), $licenceRequest->parentHolders());
+        $this->parents = array_map(fn (HolderData $parent): array => $parent->toArray(), $licenceRequest->parentHolders());
 
         $this->openSection = $this->nextSection();
     }
@@ -187,17 +187,17 @@ class LicenceRequestForm extends Component
         }
 
         $rules = collect(array_keys($this->parents))
-            ->flatMap(fn (int $index) => HolderData::validationRules(['parents' => $this->parents], "parents.{$index}"))
+            ->flatMap(fn (int $index): array => HolderData::validationRules(['parents' => $this->parents], "parents.{$index}"))
             ->all();
 
         $attributes = collect(array_keys($this->parents))
-            ->flatMap(fn (int $index) => $this->holderAttributes("parents.{$index}"))
+            ->flatMap(fn (int $index): array => $this->holderAttributes("parents.{$index}"))
             ->all();
 
         $validated = $this->validate(['parents' => ['required', 'array', 'min:1', 'max:2'], ...$rules], attributes: $attributes);
 
         $this->licenceRequest->update([
-            'parents' => array_map(fn (array $parent) => HolderData::fromValidated($parent), array_values($validated['parents'])),
+            'parents' => array_map(fn (array $parent): HolderData => HolderData::fromValidated($parent), array_values($validated['parents'])),
         ]);
 
         $this->licenceRequest->forgetUploadsNoLongerAskedFor();
@@ -364,7 +364,7 @@ class LicenceRequestForm extends Component
         $required = $this->licenceRequest->requiredDocuments($kind);
 
         return __(':uploaded of :total uploaded', [
-            'uploaded' => $required->filter(fn (RequiredDocument $document) => $this->licenceRequest->uploadFor($document) !== null)->count(),
+            'uploaded' => $required->filter(fn (RequiredDocument $document): bool => $this->licenceRequest->uploadFor($document) !== null)->count(),
             'total' => $required->count(),
         ]);
     }
@@ -372,7 +372,7 @@ class LicenceRequestForm extends Component
     private function findRequiredDocument(string $key): ?RequiredDocument
     {
         return $this->licenceRequest->allRequiredDocuments()
-            ->first(fn (RequiredDocument $required) => $required->key() === $key);
+            ->first(fn (RequiredDocument $required): bool => $required->key() === $key);
     }
 
     private function ensureCanEdit(LicenceRequestSection $section): void

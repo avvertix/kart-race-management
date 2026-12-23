@@ -5,15 +5,7 @@ declare(strict_types=1);
 namespace App\Console\Commands;
 
 use App\Actions\ProcessMyLapsResult;
-use App\Data\Results\RacerRaceResultData;
-use App\Data\Results\RunResultData;
-use App\Models\Race;
-use App\Models\ResultStatus;
-use App\Models\RunType;
 use Illuminate\Console\Command;
-use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Storage;
-use Saloon\XmlWrangler\XmlReader;
 
 class RaceResultCommand extends Command
 {

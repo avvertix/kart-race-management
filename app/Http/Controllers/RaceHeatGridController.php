@@ -8,6 +8,7 @@ use App\Actions\BuildRaceHeatGrids;
 use App\Models\Race;
 use App\Models\RunResult;
 use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class RaceHeatGridController extends Controller
 {
@@ -15,7 +16,7 @@ class RaceHeatGridController extends Controller
      * Show, for each category, the heats assignment from the qualifying
      * and the pre-final grid from the heats results.
      */
-    public function index(Request $request, Race $race, BuildRaceHeatGrids $buildGrids)
+    public function index(Request $request, Race $race, BuildRaceHeatGrids $buildGrids): View
     {
         $this->authorize('view', $race);
         $this->authorize('viewAny', RunResult::class);

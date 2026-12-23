@@ -63,7 +63,7 @@ class DriverEnrollments extends Component
             'timezone' => config('races.timezone'),
             'activeEnrollments' => $active->values(),
             'closedEnrollments' => $closed->values(),
-            'progress' => $this->enrollments->mapWithKeys(fn (Enrollment $enrollment) => [$enrollment->getKey() => EnrollmentProgress::of($enrollment, $user)]),
+            'progress' => $this->enrollments->mapWithKeys(fn (Enrollment $enrollment): array => [$enrollment->getKey() => EnrollmentProgress::of($enrollment, $user)]),
             'enrolledChampionships' => $active->pluck('championship_id')->unique()->all(),
         ]);
     }

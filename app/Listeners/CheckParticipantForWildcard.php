@@ -26,7 +26,7 @@ class CheckParticipantForWildcard implements ShouldQueue
     {
         $championship = $event->race->championship;
 
-        if (! $championship->wildcard?->enabled) {
+        if (! $championship->wildcard->enabled) {
             return $next($event);
         }
 

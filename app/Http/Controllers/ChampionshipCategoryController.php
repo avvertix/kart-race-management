@@ -24,7 +24,7 @@ class ChampionshipCategoryController extends Controller
     {
         return view('category.index', [
             'championship' => $championship,
-            'categories' => $championship->categories()->with('tire')->withCount('participants')->orderBy('name', 'ASC')->get(),
+            'categories' => $championship->categories()->with('tire')->withCount('participants')->orderBy('name', 'asc')->get(),
         ]);
     }
 
@@ -101,7 +101,7 @@ class ChampionshipCategoryController extends Controller
             return array_filter([
                 $attrs['championship_tire_id'] ?? null,
                 $old['championship_tire_id'] ?? null,
-            ], fn ($v) => ! is_null($v));
+            ], fn ($v): bool => ! is_null($v));
         })->unique()->values();
 
         $tiresById = $tireIds->isNotEmpty()

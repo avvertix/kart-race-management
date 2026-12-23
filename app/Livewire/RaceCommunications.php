@@ -8,6 +8,7 @@ use App\Models\CommunicationType;
 use App\Models\Race;
 use App\Models\RaceCommunication;
 use App\Models\RunType;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Locked;
@@ -36,13 +37,13 @@ class RaceCommunications extends Component
     }
 
     #[Computed]
-    public function penalties(): \Illuminate\Database\Eloquent\Collection
+    public function penalties(): Collection
     {
         return $this->race->championship->penalties()->get();
     }
 
     #[Computed]
-    public function communications(): \Illuminate\Database\Eloquent\Collection
+    public function communications(): Collection
     {
         return RaceCommunication::where('race_id', $this->race_id)
             ->with('user')

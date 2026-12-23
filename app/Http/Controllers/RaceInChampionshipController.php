@@ -8,6 +8,7 @@ use App\Actions\SaveRace;
 use App\Models\Championship;
 use App\Models\Race;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class RaceInChampionshipController extends Controller
 {
@@ -24,7 +25,7 @@ class RaceInChampionshipController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function create(Championship $championship)
     {
@@ -36,7 +37,7 @@ class RaceInChampionshipController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function store(Championship $championship, Request $request, SaveRace $saveRace)
     {

@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Models\Participant;
 use App\Models\Tire;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -25,7 +26,7 @@ class ParticipantTiresController extends Controller
     /**
      * Display a listing of the resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function index(Participant $participant)
     {
@@ -41,7 +42,7 @@ class ParticipantTiresController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function create(Participant $participant)
     {
@@ -57,7 +58,7 @@ class ParticipantTiresController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function store(Request $request, Participant $participant)
     {
@@ -90,7 +91,7 @@ class ParticipantTiresController extends Controller
      * Show the form for creating a new resource.
      *
      * @param  Participant  $participant
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit(Tire $tire)
     {

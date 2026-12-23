@@ -9,6 +9,7 @@ use App\Actions\SaveRace;
 use App\Models\Participant;
 use App\Models\Race;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
 class RaceController extends Controller
@@ -26,7 +27,7 @@ class RaceController extends Controller
     /**
      * Display the specified resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(Race $race)
     {
@@ -65,7 +66,7 @@ class RaceController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function edit(Race $race)
     {
@@ -78,7 +79,7 @@ class RaceController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function update(Request $request, Race $race, SaveRace $saveRace)
     {
@@ -93,15 +94,15 @@ class RaceController extends Controller
     /**
      * Remove the specified resource from storage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function destroy(Race $race, ReleaseEntitlements $releaseEntitlements)
     {
-        DB::transaction(function () use ($race, $releaseEntitlements) {
+        DB::transaction(function () use ($race, $releaseEntitlements): void {
             $race->canceled_at = now();
             $race->save();
 
-            $race->participants()->whereHas('entitlements')->get()->each(function (Participant $participant) use ($releaseEntitlements) {
+            $race->participants()->whereHas('entitlements')->get()->each(function (Participant $participant) use ($releaseEntitlements): void {
                 $releaseEntitlements($participant);
 
                 $participant->forceFill(['cost' => $participant->calculateParticipationCost()])->save();

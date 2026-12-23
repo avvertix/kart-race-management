@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Create a race in a championship, or update an existing one, from the race form or an imported line.
@@ -28,7 +29,7 @@ class SaveRace
     /**
      * @param  RaceInput  $input
      *
-     * @throws \Illuminate\Validation\ValidationException
+     * @throws ValidationException
      */
     public function create(Championship $championship, array $input): Race
     {
@@ -38,7 +39,7 @@ class SaveRace
     /**
      * @param  RaceInput  $input
      *
-     * @throws \Illuminate\Validation\ValidationException
+     * @throws ValidationException
      */
     public function update(Race $race, array $input): Race
     {

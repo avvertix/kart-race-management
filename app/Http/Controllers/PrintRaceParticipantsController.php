@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Models\Race;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Fluent;
 use Illuminate\Validation\Rule;
 
@@ -15,7 +16,7 @@ class PrintRaceParticipantsController extends Controller
     /**
      * Handle the incoming request.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function __invoke(Request $request, Race $race)
     {
@@ -29,7 +30,7 @@ class PrintRaceParticipantsController extends Controller
             'to' => 'nullable|date',
             'pid' => [
                 'nullable',
-                Rule::exists('participants', 'id')->where(function (Builder $query) use ($race) {
+                Rule::exists('participants', 'id')->where(function (Builder $query) use ($race): void {
                     $query->where('race_id', $race->getKey());
                 }),
             ],
@@ -38,22 +39,22 @@ class PrintRaceParticipantsController extends Controller
         $participants = $race->participants()
             ->withCount('tires')
             ->with(['racingCategory'])
-            ->when($validated->get('pid'), function ($query, $participantId) {
+            ->when($validated->get('pid'), function ($query, $participantId): void {
                 $query->where('id', $participantId);
             })
-            ->when($validated->get('sort') === 'registration', function ($query) {
-                $query->orderBy('created_at', 'ASC');
-            }, function ($query) {
+            ->when($validated->get('sort') === 'registration', function ($query): void {
+                $query->orderBy('created_at', 'asc');
+            }, function ($query): void {
                 $query->orderBy('bib');
             })
-            ->when($validated->filled('from'), function ($query, $registrationDateFrom) use ($validated) {
+            ->when($validated->filled('from'), function ($query, $registrationDateFrom) use ($validated): void {
                 $query->where('created_at', '>=', $validated->date('from')->startOfDay());
             })
-            ->when($validated->filled('to'), function ($query, $registrationDateTo) use ($validated) {
+            ->when($validated->filled('to'), function ($query, $registrationDateTo) use ($validated): void {
                 $query->where('created_at', '<=', $validated->date('to')->endOfDay());
             })
             ->get()
-            ->each(function ($participant) use ($race) {
+            ->each(function ($participant) use ($race): void {
                 $participant->setRelation('championship', $race->championship);
             });
 

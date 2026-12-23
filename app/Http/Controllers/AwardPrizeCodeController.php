@@ -50,7 +50,7 @@ class AwardPrizeCodeController extends Controller
             'positions' => $positions,
             'winners' => IssueAwardPrizeCodes::candidates($ranking, $positions)
                 ->union($ranking->only($issued->keys()->all()))
-                ->sortBy(fn (array $entry, int $position) => [-$entry['total_points'], $position]),
+                ->sortBy(fn (array $entry, int $position): array => [-$entry['total_points'], $position]),
             'issued' => $issued,
             'championships' => $this->championshipsFor($award),
             'hasUnpublishedResults' => $this->totals($calculateAwardRanking($award, publishedOnly: true)) !== $this->totals($calculateAwardRanking($award, publishedOnly: false)),
@@ -82,8 +82,8 @@ class AwardPrizeCodeController extends Controller
         $submitted = $validated['prizes'];
 
         $prizes = collect($submitted)
-            ->reject(fn (array $prize) => blank($prize['amount'] ?? null) || (float) $prize['amount'] === 0.0)
-            ->mapWithKeys(fn (array $prize, int|string $position) => [(int) $position => [
+            ->reject(fn (array $prize): bool => blank($prize['amount'] ?? null) || (float) $prize['amount'] === 0.0)
+            ->mapWithKeys(fn (array $prize, int|string $position): array => [(int) $position => [
                 'racer_hash' => $prize['racer_hash'],
                 'amount' => $mode->amountFromInput($prize['amount']),
             ]])
@@ -128,6 +128,6 @@ class AwardPrizeCodeController extends Controller
      */
     private function totals(\Illuminate\Support\Collection $ranking): array
     {
-        return $ranking->mapWithKeys(fn (array $entry) => [$entry['racer_hash'] => $entry['total_points']])->sortKeys()->all();
+        return $ranking->mapWithKeys(fn (array $entry): array => [$entry['racer_hash'] => $entry['total_points']])->sortKeys()->all();
     }
 }

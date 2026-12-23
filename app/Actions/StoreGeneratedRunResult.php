@@ -7,7 +7,6 @@ namespace App\Actions;
 use App\Models\Race;
 use App\Models\RunResult;
 use App\Models\RunType;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -17,9 +16,9 @@ use Illuminate\Support\Facades\DB;
 class StoreGeneratedRunResult
 {
     /**
-     * @param  Collection<int, array<string, mixed>>  $rows  Participant result attributes
+     * @param  iterable<int, array<string, mixed>>  $rows  Participant result attributes
      */
-    public function __invoke(Race $race, RunType $runType, string $title, Collection $rows): RunResult
+    public function __invoke(Race $race, RunType $runType, string $title, iterable $rows): RunResult
     {
         return DB::transaction(function () use ($race, $runType, $title, $rows) {
             $previous = $race->results()

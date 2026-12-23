@@ -75,7 +75,7 @@ class ChampionshipPageLayout extends Component
             ];
         }
 
-        return array_map(fn (array $tab) => [
+        return array_map(fn (array $tab): array => [
             'label' => (string) $tab[0],
             'url' => $tab[1],
             'current' => $tab[2],

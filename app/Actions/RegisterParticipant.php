@@ -13,6 +13,7 @@ use App\Models\Category;
 use App\Models\CompetitorLicence;
 use App\Models\DriverLicence;
 use App\Models\Licence;
+use App\Models\Participant;
 use App\Models\Race;
 use App\Models\Sex;
 use App\Models\User;
@@ -34,7 +35,7 @@ class RegisterParticipant
      * Creates a new race participant.
      *
      * @param  User|null  $user  The user that is performing the operation
-     * @return \App\Models\Participant
+     * @return Participant
      */
     public function __invoke(Race $race, array $input, ?User $user = null)
     {

@@ -20,7 +20,7 @@ class WelcomeNewUser extends Component
         // TODO: show this form only for driver users
 
         $this->show = $user !== null
-            && Participant::where(function ($q) use ($user) {
+            && Participant::where(function ($q) use ($user): void {
                 $q->where('claimed_by', $user->id)->orWhere('added_by', $user->id);
             })->doesntExist();
     }

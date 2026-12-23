@@ -39,7 +39,7 @@ class UpdateChampionshipEnrollmentSettingsController extends Controller
             'enabled' => [
                 'nullable',
                 'boolean',
-                function (string $attribute, mixed $value, Closure $fail) use ($championship) {
+                function (string $attribute, mixed $value, Closure $fail) use ($championship): void {
                     if (filter_var($value, FILTER_VALIDATE_BOOLEAN) && $championship->enrollmentOptions()->offered()->doesntExist()) {
                         $fail(__('Add an enrollment option before letting drivers enroll.'));
                     }

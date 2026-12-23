@@ -7,6 +7,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Str;
 
 class Bonus extends Model
@@ -30,13 +32,18 @@ class Bonus extends Model
 
     /**
      * Get the championship
+     *
+     * @return BelongsTo<Championship, $this>
      */
-    public function championship()
+    public function championship(): BelongsTo
     {
         return $this->belongsTo(Championship::class);
     }
 
-    public function usages()
+    /**
+     * @return BelongsToMany<Participant, $this>
+     */
+    public function usages(): BelongsToMany
     {
         return $this->belongsToMany(Participant::class, 'participant_bonus')
             ->withPivot('amount')
@@ -69,7 +76,9 @@ class Bonus extends Model
     }
 
     /**
-     * Get the user's first name.
+     * Get the bonus still available: credits left or amount left, depending on the championship bonus mode.
+     *
+     * @return Attribute<int, never>
      */
     protected function remaining(): Attribute
     {

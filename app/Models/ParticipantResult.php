@@ -77,6 +77,8 @@ class ParticipantResult extends Model
 
     /**
      * Get the run result this participant result belongs to.
+     *
+     * @return BelongsTo<RunResult, $this>
      */
     public function runResult(): BelongsTo
     {
@@ -86,6 +88,8 @@ class ParticipantResult extends Model
     /**
      * Get the participant this result belongs to (nullable).
      * This relationship can be established via participant_id or racer_hash.
+     *
+     * @return BelongsTo<Participant, $this>
      */
     public function participant(): BelongsTo
     {
@@ -95,6 +99,8 @@ class ParticipantResult extends Model
     /**
      * Get the category this result belongs to (nullable).
      * This relationship can be established via category_id or category timekeep_label.
+     *
+     * @return BelongsTo<Category, $this>
      */
     public function category(): BelongsTo
     {

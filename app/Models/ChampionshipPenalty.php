@@ -44,6 +44,9 @@ class ChampionshipPenalty extends Model
         return 'ulid';
     }
 
+    /**
+     * @return BelongsTo<Championship, $this>
+     */
     public function championship(): BelongsTo
     {
         return $this->belongsTo(Championship::class);

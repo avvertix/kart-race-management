@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\LicenceDocument;
 use App\Enums\LicenceRequestDocumentStatus;
 use Carbon\CarbonImmutable;
+use Database\Factories\LicenceRequestDocumentFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -31,7 +32,7 @@ use Illuminate\Support\Facades\Storage;
  */
 class LicenceRequestDocument extends Model
 {
-    /** @use HasFactory<\Database\Factories\LicenceRequestDocumentFactory> */
+    /** @use HasFactory<LicenceRequestDocumentFactory> */
     use HasFactory;
 
     protected $fillable = [

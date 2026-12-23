@@ -25,7 +25,7 @@ class ChampionshipPointSchemeController extends Controller
     {
         return view('point-scheme.index', [
             'championship' => $championship,
-            'pointSchemes' => $championship->pointSchemes()->orderBy('name', 'ASC')->get(),
+            'pointSchemes' => $championship->pointSchemes()->orderBy('name', 'asc')->get(),
         ]);
     }
 

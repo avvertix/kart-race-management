@@ -110,13 +110,13 @@ class AssignPointsToRunResult
         $positions = [];
 
         $participantResults
-            ->filter(fn ($r) => ! $r->status->unfinishedOrPenalty())
+            ->filter(fn ($r): bool => ! $r->status->unfinishedOrPenalty())
             ->groupBy('category')
             ->each(function (Collection $categoryResults) use (&$positions): void {
-                [$wildcards, $nonWildcards] = $categoryResults->partition(fn ($r) => (bool) ($r->participant?->wildcard));
+                [$wildcards, $nonWildcards] = $categoryResults->partition(fn ($r): bool => (bool) ($r->participant?->wildcard));
 
                 foreach ([$wildcards, $nonWildcards] as $group) {
-                    $group->sortBy(fn ($r) => (int) $r->position_in_category)
+                    $group->sortBy(fn ($r): int => (int) $r->position_in_category)
                         ->values()
                         ->each(function ($result, int $index) use (&$positions): void {
                             $positions[$result->getKey()] = $index + 1;

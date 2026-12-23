@@ -26,19 +26,19 @@ class PublicLicenceRenewalController extends Controller
         return view('public-licence-renewal.show', [
             'renewalYear' => LicenceRequest::validityYearFor(now()),
             'renewalPrice' => LicenceCatalogue::renewalPriceLabel(),
-            'licenceTypes' => collect($providers)->mapWithKeys(fn (LicenceProvider $provider) => [
-                $provider->label() => LicenceCatalogue::types($provider)->map(fn (LicenceTypeData $type) => $type->name)->values(),
+            'licenceTypes' => collect($providers)->mapWithKeys(fn (LicenceProvider $provider): array => [
+                $provider->label() => LicenceCatalogue::types($provider)->map(fn (LicenceTypeData $type): string => $type->name)->values(),
             ]),
             'documents' => collect(LicenceDocument::cases())
-                ->map(fn (LicenceDocument $document) => [
+                ->map(fn (LicenceDocument $document): array => [
                     'document' => $document,
-                    'askedBy' => array_values(array_filter($providers, fn (LicenceProvider $provider) => $document->isAskedBy($provider))),
+                    'askedBy' => array_values(array_filter($providers, fn (LicenceProvider $provider): bool => $document->isAskedBy($provider))),
                 ])
-                ->filter(fn (array $item) => $item['askedBy'] !== [])
-                ->map(fn (array $item) => [
+                ->filter(fn (array $item): bool => $item['askedBy'] !== [])
+                ->map(fn (array $item): array => [
                     ...$item,
                     'onlyFor' => count($item['askedBy']) < count($providers)
-                        ? collect($item['askedBy'])->map(fn (LicenceProvider $provider) => $provider->label())->join(', ')
+                        ? collect($item['askedBy'])->map(fn (LicenceProvider $provider): string => $provider->label())->join(', ')
                         : null,
                 ])
                 ->values(),

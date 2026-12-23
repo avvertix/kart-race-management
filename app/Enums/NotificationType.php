@@ -55,7 +55,7 @@ enum NotificationType: string
      */
     public static function fromNotificationClass(string $class): ?self
     {
-        return collect(self::cases())->first(fn (self $type) => $type->notificationClass() === $class);
+        return collect(self::cases())->first(fn (self $type): bool => $type->notificationClass() === $class);
     }
 
     /**

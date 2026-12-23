@@ -168,7 +168,7 @@ class SubmitEnrollment
             'renew' => [
                 'nullable',
                 'required_without_all:licence,licence_request',
-                Rule::in(EnrollmentSubjects::for($user, $championship)->where('kind', 'renewal')->map(fn (array $subject) => mb_substr($subject['value'], mb_strlen('renew:')))->all()),
+                Rule::in(EnrollmentSubjects::for($user, $championship)->where('kind', 'renewal')->map(fn (array $subject): string => mb_substr($subject['value'], mb_strlen('renew:')))->all()),
             ],
         ];
     }

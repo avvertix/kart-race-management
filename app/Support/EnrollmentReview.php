@@ -39,7 +39,7 @@ class EnrollmentReview
         $licenceRequest = $enrollment->licence === null && $enrollment->licenceRequest !== null
             ? self::summarise($enrollment->licenceRequest)
             : null;
-        $reservation = $enrollment->reservations->first(fn (BibReservation $reservation) => $reservation->status !== BibReservationStatus::Released);
+        $reservation = $enrollment->reservations->first(fn (BibReservation $reservation): bool => $reservation->status !== BibReservationStatus::Released);
 
         $checklist = array_values(array_filter([
             self::item('licence', __('Licence'), ...self::licenceState($enrollment, $licenceRequest)),

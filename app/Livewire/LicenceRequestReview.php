@@ -271,10 +271,10 @@ class LicenceRequestReview extends Component
         $licenceRequest = $this->licenceRequest->refresh()->load(['user', 'documents', 'changeRequests', 'latestPayment', 'licence']);
 
         $changesRequestedAt = $licenceRequest->changes_requested_at;
-        $isNew = fn (RequiredDocument $required) => $licenceRequest->uploadFor($required)?->isUploadedAfter($changesRequestedAt) === true;
+        $isNew = fn (RequiredDocument $required): bool => $licenceRequest->uploadFor($required)?->isUploadedAfter($changesRequestedAt) === true;
 
         $requiredDocuments = $licenceRequest->allRequiredDocuments()
-            ->sortBy(fn (RequiredDocument $required) => $isNew($required) ? 0 : 1)
+            ->sortBy(fn (RequiredDocument $required): int => $isNew($required) ? 0 : 1)
             ->values();
 
         $uploads = $requiredDocuments->map(fn (RequiredDocument $required) => $licenceRequest->uploadFor($required))->filter();

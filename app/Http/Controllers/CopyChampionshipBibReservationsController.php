@@ -25,7 +25,7 @@ class CopyChampionshipBibReservationsController extends Controller
             ->where(fn ($query) => $query
                 ->whereHas('reservations')
                 ->orWhereIn('id', Participant::query()->select('championship_id')))
-            ->orderBy('title', 'ASC')
+            ->orderBy('title', 'asc')
             ->withCount('reservations')
             ->get();
 

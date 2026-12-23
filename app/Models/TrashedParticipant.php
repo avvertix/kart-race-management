@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Categories\Category;
 use App\Data\RegistrationCostData;
 use App\Models\Category as ModelsCategory;
 use Illuminate\Database\Eloquent\Casts\AsArrayObject;
 use Illuminate\Database\Eloquent\Casts\AsCollection;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class TrashedParticipant extends Model
 {
@@ -78,24 +79,30 @@ class TrashedParticipant extends Model
 
     /**
      * Get the championship
+     *
+     * @return BelongsTo<Championship, $this>
      */
-    public function championship()
+    public function championship(): BelongsTo
     {
         return $this->belongsTo(Championship::class);
     }
 
     /**
      * Get the race
+     *
+     * @return BelongsTo<Race, $this>
      */
-    public function race()
+    public function race(): BelongsTo
     {
         return $this->belongsTo(Race::class);
     }
 
     /**
      * Category
+     *
+     * @return BelongsTo<ModelsCategory, $this>
      */
-    public function racingCategory()
+    public function racingCategory(): BelongsTo
     {
         return $this->belongsTo(ModelsCategory::class, 'category_id', 'id');
     }
@@ -110,16 +117,16 @@ class TrashedParticipant extends Model
         return $this->locale ?? config('app.locale');
     }
 
-    protected function engine(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function engine(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(get: function ($value = null) {
+        return Attribute::make(get: function ($value = null) {
             return $this->vehicles[0]['engine_manufacturer'] ?? null;
         });
     }
 
-    protected function email(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function email(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(get: function ($value = null) {
+        return Attribute::make(get: function ($value = null) {
             return $this->driver['email'] ?? null;
         });
     }

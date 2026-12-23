@@ -78,7 +78,7 @@ class EnrollmentList
             ->selectRaw('status, count(*) as aggregate')
             ->groupBy('status')
             ->pluck('aggregate', 'status')
-            ->map(fn ($count) => (int) $count)
+            ->map(fn ($count): int => (int) $count)
             ->all();
 
         $request->session()->put(self::SESSION_KEY, [
@@ -125,7 +125,7 @@ class EnrollmentList
             (string) __('Waiting') => EnrollmentStep::waiting(),
             (string) __('Follow up') => array_values(array_filter(
                 EnrollmentStep::followUp(),
-                fn (EnrollmentStep $step) => $step !== EnrollmentStep::LicenceNotValid || $step === $this->current || $this->count($step) > 0,
+                fn (EnrollmentStep $step): bool => $step !== EnrollmentStep::LicenceNotValid || $step === $this->current || $this->count($step) > 0,
             )),
             (string) __('By status') => EnrollmentStatus::cases(),
         ];

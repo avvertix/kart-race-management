@@ -25,7 +25,7 @@ class StoreLicenceRequestUpload
     public function __invoke(LicenceRequest $licenceRequest, RequiredDocument $required, UploadedFile $file): LicenceRequestDocument
     {
         $isAskedFor = $licenceRequest->requiredDocuments($required->document->kind())
-            ->contains(fn (RequiredDocument $asked) => $asked->key() === $required->key());
+            ->contains(fn (RequiredDocument $asked): bool => $asked->key() === $required->key());
 
         if (! $isAskedFor) {
             throw ValidationException::withMessages([

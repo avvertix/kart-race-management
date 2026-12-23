@@ -175,7 +175,7 @@ class ChampionshipPromoCodeController extends Controller
 
         abort_unless($promoCode->championship->entitlements_enabled, 404);
 
-        DB::transaction(function () use ($promoCode) {
+        DB::transaction(function () use ($promoCode): void {
             $locked = PromoCode::query()->whereKey($promoCode->getKey())->lockForUpdate()->firstOrFail();
 
             abort_unless($locked->status === PromoCodeStatus::Unclaimed, 403);
@@ -196,7 +196,7 @@ class ChampionshipPromoCodeController extends Controller
 
         abort_unless($promoCode->championship->entitlements_enabled, 404);
 
-        DB::transaction(function () use ($promoCode) {
+        DB::transaction(function () use ($promoCode): void {
             $locked = PromoCode::query()->whereKey($promoCode->getKey())->lockForUpdate()->firstOrFail();
 
             abort_unless($locked->status === PromoCodeStatus::Revoked, 403);

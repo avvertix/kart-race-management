@@ -8,7 +8,6 @@ use App\Models\ParticipantResult;
 use App\Models\Race;
 use App\Models\RunResult;
 use App\Models\RunType;
-use Illuminate\Support\Arr;
 use InvalidArgumentException;
 
 /**
@@ -69,7 +68,7 @@ class CombineHeatResults
             $positionInCategory[$row->category] = ($positionInCategory[$row->category] ?? 0) + 1;
 
             return [
-                ...Arr::only($row->getAttributes(), self::COPIED_ATTRIBUTES),
+                ...array_intersect_key($row->getAttributes(), array_flip(self::COPIED_ATTRIBUTES)),
                 'position' => (string) ($index + 1),
                 'position_in_category' => (string) $positionInCategory[$row->category],
                 'gap_from_leader' => '',

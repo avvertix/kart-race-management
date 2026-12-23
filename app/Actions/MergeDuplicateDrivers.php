@@ -32,7 +32,7 @@ class MergeDuplicateDrivers
             ]);
         }
 
-        if ($duplicates->contains(fn (Participant $participant) => $participant->championship_id !== $canonical->championship_id)) {
+        if ($duplicates->contains(fn (Participant $participant): bool => $participant->championship_id !== $canonical->championship_id)) {
             throw ValidationException::withMessages([
                 'duplicates' => __('Participations must belong to the same championship.'),
             ]);
@@ -51,8 +51,8 @@ class MergeDuplicateDrivers
 
         $racerHash = mb_substr($licenceHash, 0, 8);
 
-        DB::transaction(function () use ($canonical, $participations, $licenceNumber, $licenceHash, $racerHash) {
-            $participations->each(function (Participant $participant) use ($canonical, $licenceNumber, $licenceHash, $racerHash) {
+        DB::transaction(function () use ($canonical, $participations, $licenceNumber, $licenceHash, $racerHash): void {
+            $participations->each(function (Participant $participant) use ($canonical, $licenceNumber, $licenceHash, $racerHash): void {
                 $previousLicenceNumber = $participant->driver['licence_number'] ?? null;
                 $previousRacerHash = $participant->racer_hash;
 

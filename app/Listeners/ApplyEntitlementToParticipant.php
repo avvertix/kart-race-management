@@ -36,7 +36,7 @@ class ApplyEntitlementToParticipant
 
         $paid = filled($participant->payment_confirmed_at) || $participant->payments()->exists();
 
-        DB::transaction(function () use ($participant, $race, $raceFee, $paid) {
+        DB::transaction(function () use ($participant, $race, $raceFee, $paid): void {
             $participant->newQuery()->whereKey($participant->getKey())->lockForUpdate()->first();
 
             if ($participant->entitlements()->exists()) {

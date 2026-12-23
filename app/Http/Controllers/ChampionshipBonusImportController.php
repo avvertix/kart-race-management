@@ -67,7 +67,7 @@ class ChampionshipBonusImportController extends Controller
             ]
         );
 
-        $validator->after(function ($validator) use ($data) {
+        $validator->after(function ($validator) use ($data): void {
             foreach ($data as $index => $row) {
                 if (empty($row['driver_licence']) && empty($row['driver_fiscal_code'])) {
                     $validator->errors()->add(

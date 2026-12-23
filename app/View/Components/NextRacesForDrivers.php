@@ -54,7 +54,7 @@ class NextRacesForDrivers extends Component
             ->whereIn('championship_id', $championshipIds)
             ->latest()
             ->get()
-            ->unique(fn (Participant $p) => $p->championship_id.'-'.$p->driver_licence);
+            ->unique(fn (Participant $p): string => $p->championship_id.'-'.$p->driver_licence);
 
         $licenceHashes = $linkedParticipants->pluck('driver_licence')->filter()->unique()->values()->all();
 
@@ -71,7 +71,7 @@ class NextRacesForDrivers extends Component
 
             $entries = $linkedParticipants
                 ->where('championship_id', $race->championship_id)
-                ->map(fn (Participant $linked) => [
+                ->map(fn (Participant $linked): array => [
                     'linked' => $linked,
                     'participation' => $existingForRace->firstWhere('driver_licence', $linked->driver_licence),
                 ])

@@ -38,7 +38,7 @@ class EnrollmentSubjects
             ->with('licenceRequest')
             ->orderBy('id')
             ->get()
-            ->map(fn (Licence $licence) => [
+            ->map(fn (Licence $licence): array => [
                 'value' => 'licence:'.$licence->ulid,
                 'label' => $licence->holder->fullName().' · '.$licence->licenceTypeLabel().' · '.$licence->number,
                 'kind' => 'licence',
@@ -57,7 +57,7 @@ class EnrollmentSubjects
             ->whereNotIn('id', $active->pluck('licence_request_id')->filter()->all())
             ->latest()
             ->get()
-            ->map(fn (LicenceRequest $licenceRequest) => [
+            ->map(fn (LicenceRequest $licenceRequest): array => [
                 'value' => 'licence_request:'.$licenceRequest->ulid,
                 'label' => collect([$licenceRequest->holder?->fullName(), $licenceRequest->licenceTypeLabel(), (string) __('Licence request: the enrollment waits for the licence')])->filter()->join(' · '),
                 'kind' => 'licence',
@@ -85,9 +85,9 @@ class EnrollmentSubjects
             ->orderByDesc('validity_year')
             ->get()
             ->unique(fn (Licence $licence) => $licence->holder->identityKey())
-            ->reject(fn (Licence $licence) => in_array($licence->holder->identityKey(), $coveredHolders, true));
+            ->reject(fn (Licence $licence): bool => in_array($licence->holder->identityKey(), $coveredHolders, true));
 
-        $renewals = $renewable->map(fn (Licence $licence) => [
+        $renewals = $renewable->map(fn (Licence $licence): array => [
             'value' => 'renew:'.$licence->ulid,
             'label' => __('Renew for :year', ['year' => $year]).' · '.$licence->holder->fullName().' · '.$licence->licenceTypeLabel().' · '.$licence->number,
             'kind' => 'renewal',
@@ -103,11 +103,11 @@ class EnrollmentSubjects
         $renewedHolders = [...$coveredHolders, ...$renewable->map(fn (Licence $licence) => $licence->holder->identityKey())->all()];
 
         $raceRenewals = TransferParticipationLicence::candidates($user)
-            ->filter(fn (Participant $participation) => TransferParticipationLicence::validityYear($participation) < $year)
-            ->map(fn (Participant $participation) => ['participation' => $participation, 'holder' => TransferParticipationLicence::holder($participation)])
-            ->reject(fn (array $item) => in_array(self::identityKeyOf($item['participation']), $renewedHolders, true))
-            ->unique(fn (array $item) => self::identityKeyOf($item['participation']))
-            ->map(fn (array $item) => [
+            ->filter(fn (Participant $participation): bool => TransferParticipationLicence::validityYear($participation) < $year)
+            ->map(fn (Participant $participation): array => ['participation' => $participation, 'holder' => TransferParticipationLicence::holder($participation)])
+            ->reject(fn (array $item): bool => in_array(self::identityKeyOf($item['participation']), $renewedHolders, true))
+            ->unique(fn (array $item): string => self::identityKeyOf($item['participation']))
+            ->map(fn (array $item): array => [
                 'value' => 'renew:'.SubmitEnrollment::RENEW_FROM_RACE.$item['participation']->uuid,
                 'label' => __('Renew for :year', ['year' => $year]).' · '.self::nameOf($item['participation']).' · '.$item['participation']->driver['licence_number'],
                 'kind' => 'renewal',

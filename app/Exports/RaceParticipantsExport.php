@@ -8,6 +8,7 @@ use App\Models\CompetitorLicence;
 use App\Models\Participant;
 use App\Models\Race;
 use App\Models\Sex;
+use Illuminate\Database\Eloquent\Builder;
 use Vitorccs\LaravelCsv\Concerns\Exportables\Exportable;
 use Vitorccs\LaravelCsv\Concerns\Exportables\FromQuery;
 use Vitorccs\LaravelCsv\Concerns\WithHeadings;
@@ -21,11 +22,15 @@ class RaceParticipantsExport implements FromQuery, WithHeadings, WithMapping
         private Race $race
     ) {}
 
-    public function query()
+    /**
+     * @return Builder<Participant>
+     */
+    public function query(): Builder
     {
         return $this->race
             ->participants()
-            ->orderBy('bib');
+            ->orderBy('bib')
+            ->getQuery();
     }
 
     public function headings(): array

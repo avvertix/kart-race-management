@@ -70,7 +70,7 @@ class User extends Authenticatable implements HasLocalePreference, MustVerifyEma
         Feature::for($candidates->all())->load([LicencesAndEnrollments::class]);
 
         return $candidates
-            ->filter(fn (self $user) => ($user->hasRole(Role::Organizer) || $user->wantsEmail($type))
+            ->filter(fn (self $user): bool => ($user->hasRole(Role::Organizer) || $user->wantsEmail($type))
                 && Feature::for($user)->active(LicencesAndEnrollments::class))
             ->values();
     }

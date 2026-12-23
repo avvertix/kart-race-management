@@ -46,12 +46,12 @@ class ChampionshipSettingsLayout extends Component
         ];
 
         return array_values(array_map(
-            fn (array $item) => [
+            fn (array $item): array => [
                 'label' => (string) $item[0],
                 'url' => route($item[1], $championship),
                 'current' => request()->routeIs(...$item[2]),
             ],
-            array_filter($items, fn (array $item) => $item[3]),
+            array_filter($items, fn (array $item): bool => $item[3]),
         ));
     }
 

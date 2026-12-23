@@ -5,11 +5,15 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\ItalianRegion;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\AsArrayObject;
 use Illuminate\Database\Eloquent\Casts\AsCollection;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Race extends Model
 {
@@ -74,32 +78,40 @@ class Race extends Model
 
     /**
      * Get the championship that contains the race.
+     *
+     * @return BelongsTo<Championship, $this>
      */
-    public function championship()
+    public function championship(): BelongsTo
     {
         return $this->belongsTo(Championship::class);
     }
 
     /**
      * Get the participants to the race.
+     *
+     * @return HasMany<Participant, $this>
      */
-    public function participants()
+    public function participants(): HasMany
     {
         return $this->hasMany(Participant::class)->registered();
     }
 
     /**
      * Get the run results for the race.
+     *
+     * @return HasMany<RunResult, $this>
      */
-    public function results()
+    public function results(): HasMany
     {
         return $this->hasMany(RunResult::class);
     }
 
     /**
      * Get the communications posted for this race.
+     *
+     * @return HasMany<RaceCommunication, $this>
      */
-    public function communications()
+    public function communications(): HasMany
     {
         return $this->hasMany(RaceCommunication::class)->latest();
     }
@@ -107,8 +119,8 @@ class Race extends Model
     /**
      * Filter races available for registration
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeWithRegistrationOpen($query)
     {
@@ -122,8 +134,8 @@ class Race extends Model
     /**
      * Filter races that happens today
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeNextRaces($query)
     {
@@ -138,8 +150,8 @@ class Race extends Model
     /**
      * Filter races that happens today
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeActive($query)
     {
@@ -154,8 +166,8 @@ class Race extends Model
     /**
      * Filter closed and completed races
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeClosed($query)
     {
@@ -169,8 +181,8 @@ class Race extends Model
     /**
      * Filter races that are scheduled or completed. Exclude canceled races.
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeNotCanceled($query)
     {
@@ -183,8 +195,8 @@ class Race extends Model
     /**
      * Filter only visible races
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeVisible($query)
     {
@@ -195,8 +207,8 @@ class Race extends Model
     /**
      * Filter races that are hidden
      *
-     * @param  \Illuminate\Database\Eloquent\Builder  $query
-     * @return \Illuminate\Database\Eloquent\Builder
+     * @param  Builder  $query
+     * @return Builder
      */
     public function scopeHidden($query)
     {
@@ -245,7 +257,7 @@ class Race extends Model
 
     public function isNationalOrInternational()
     {
-        return $this->type?->value >= RaceType::NATIONAL->value;
+        return in_array($this->type, [RaceType::NATIONAL, RaceType::INTERNATIONAL], true);
     }
 
     public function isInternational()
@@ -307,23 +319,32 @@ class Race extends Model
             ?? (int) config('races.price');
     }
 
-    protected function period(): \Illuminate\Database\Eloquent\Casts\Attribute
+    /**
+     * The event dates in the current locale and the race timezone.
+     *
+     * The locale is set through settings(), as Carbon types locale() as returning a string too.
+     *
+     * @return Attribute<string, never>
+     */
+    protected function period(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(get: function () {
+        return Attribute::make(get: function () {
+            $locale = ['locale' => app()->currentLocale()];
+
             if ($this->event_end_at && ! $this->event_end_at->isSameDay($this->event_start_at)) {
-                return $this->event_start_at->locale(app()->currentLocale())->setTimezone($this->timezone)->isoFormat('l').' — '.$this->event_end_at->locale(app()->currentLocale())->setTimezone($this->timezone)->isoFormat('l');
+                return $this->event_start_at->settings($locale)->setTimezone($this->timezone)->isoFormat('l').' — '.$this->event_end_at->settings($locale)->setTimezone($this->timezone)->isoFormat('l');
             }
 
-            return $this->event_start_at->locale(app()->currentLocale())->setTimezone($this->timezone)->isoFormat('D MMM YYYY');
+            return $this->event_start_at->settings($locale)->setTimezone($this->timezone)->isoFormat('D MMM YYYY');
         });
     }
 
     /**
      * Is the registration open for the race?
      */
-    protected function isRegistrationOpen(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function isRegistrationOpen(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(get: function () {
+        return Attribute::make(get: function () {
             $now = now();
 
             return
@@ -332,9 +353,9 @@ class Race extends Model
         });
     }
 
-    protected function status(): \Illuminate\Database\Eloquent\Casts\Attribute
+    protected function status(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(get: function () {
+        return Attribute::make(get: function () {
             if (! is_null($this->canceled_at)) {
                 return 'canceled';
             }
@@ -355,9 +376,12 @@ class Race extends Model
         });
     }
 
-    protected function timezone(): \Illuminate\Database\Eloquent\Casts\Attribute
+    /**
+     * @return Attribute<string, never>
+     */
+    protected function timezone(): Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::make(get: function () {
+        return Attribute::make(get: function () {
             return config('races.timezone', 'UTC');
         });
     }

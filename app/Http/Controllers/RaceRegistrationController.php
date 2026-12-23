@@ -14,6 +14,7 @@ use App\Models\DriverLicence;
 use App\Models\Participant;
 use App\Models\Race;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -24,7 +25,7 @@ class RaceRegistrationController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function create(Race $race, Request $request)
     {
@@ -44,12 +45,12 @@ class RaceRegistrationController extends Controller
         $acceptedDriverLicences = $licenceSettings->accepted_driver_licences;
         $driverLicences = empty($acceptedDriverLicences)
             ? DriverLicence::cases()
-            : array_values(array_filter(DriverLicence::cases(), fn ($l) => in_array($l->value, $acceptedDriverLicences)));
+            : array_values(array_filter(DriverLicence::cases(), fn ($l): bool => in_array($l->value, $acceptedDriverLicences)));
 
         $acceptedCompetitorLicences = $licenceSettings->accepted_competitor_licences;
         $competitorLicences = empty($acceptedCompetitorLicences)
             ? CompetitorLicence::cases()
-            : array_values(array_filter(CompetitorLicence::cases(), fn ($l) => in_array($l->value, $acceptedCompetitorLicences)));
+            : array_values(array_filter(CompetitorLicence::cases(), fn ($l): bool => in_array($l->value, $acceptedCompetitorLicences)));
 
         $participant = null;
         $licencePickers = null;
@@ -65,7 +66,7 @@ class RaceRegistrationController extends Controller
                 if ($validated['from'] ?? false) {
                     $participant = Participant::where('uuid', $validated['from'])
                         ->where('championship_id', $race->championship_id)
-                        ->where(function ($q) use ($user) {
+                        ->where(function ($q) use ($user): void {
                             $q->where('claimed_by', $user->id)
                                 ->orWhere('added_by', $user->id);
                         })
@@ -102,7 +103,7 @@ class RaceRegistrationController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function store(Race $race, Request $request, RegisterParticipant $registerParticipant)
     {
@@ -133,7 +134,7 @@ class RaceRegistrationController extends Controller
      * Display the specified resource.
      *
      * @param  Participant  $participant
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(Participant $registration, Request $request)
     {

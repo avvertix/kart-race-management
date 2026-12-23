@@ -84,7 +84,7 @@ class RaceNumberPicker extends Component
         $availability = RaceNumberAvailability::in($championship, $this->ownLicenceHashes($user, $showHolders), $this->enrollment);
 
         $this->states = '-'.collect(range(BibReservation::MIN_BIB, BibReservation::MAX_BIB))
-            ->map(fn (int $bib) => match ($availability->state($bib)) {
+            ->map(fn (int $bib): string => match ($availability->state($bib)) {
                 RaceNumberState::Free => 'f',
                 RaceNumberState::Reserved => 'r',
                 RaceNumberState::Used => 'u',
@@ -93,13 +93,13 @@ class RaceNumberPicker extends Component
 
         if ($showHolders) {
             $this->holders = collect(range(BibReservation::MIN_BIB, BibReservation::MAX_BIB))
-                ->mapWithKeys(fn (int $bib) => [$bib => $availability->holder($bib)])
+                ->mapWithKeys(fn (int $bib): array => [$bib => $availability->holder($bib)])
                 ->filter()
                 ->all();
         }
 
         $this->hundreds = collect(range(0, 9))
-            ->map(fn (int $hundred) => [
+            ->map(fn (int $hundred): array => [
                 'hundred' => $hundred,
                 'from' => max(BibReservation::MIN_BIB, $hundred * 100),
                 'to' => $hundred * 100 + 99,
@@ -122,7 +122,7 @@ class RaceNumberPicker extends Component
     {
         return view('components.race-number-picker', [
             'labels' => [
-                'states' => collect(RaceNumberState::cases())->mapWithKeys(fn (RaceNumberState $state) => [mb_substr($state->value, 0, 1) => $state->label()])->all(),
+                'states' => collect(RaceNumberState::cases())->mapWithKeys(fn (RaceNumberState $state): array => [mb_substr($state->value, 0, 1) => $state->label()])->all(),
                 'pick' => __('your pick'),
                 'pickShort' => __('your pick: :bib'),
                 'outOfRange' => __('Pick a number between :min and :max.', ['min' => BibReservation::MIN_BIB, 'max' => BibReservation::MAX_BIB]),
@@ -168,11 +168,11 @@ class RaceNumberPicker extends Component
         };
 
         return $licences
-            ->map(fn (Licence $licence) => [
+            ->map(fn (Licence $licence): array => [
                 'licence' => $licence,
                 'reservation' => PickRaceNumber::reservationHeldBy($this->championship, $licence, $this->enrollment),
             ])
-            ->filter(fn (array $held) => $held['reservation'] !== null)
+            ->filter(fn (array $held): bool => $held['reservation'] !== null)
             ->map(fn (array $held) => (string) __('Number :bib is reserved for :driver.', ['bib' => $held['reservation']->bib, 'driver' => $held['licence']->holder->fullName()]))
             ->values()
             ->toBase();
@@ -195,7 +195,7 @@ class RaceNumberPicker extends Component
             ->latest()
             ->limit(50)
             ->get(['bib', 'championship_id', 'first_name', 'last_name'])
-            ->unique(fn (Participant $participant) => $participant->championship_id.'-'.$participant->bib)
+            ->unique(fn (Participant $participant): string => $participant->championship_id.'-'.$participant->bib)
             ->take(12);
 
         /** @var Collection<int, string> $titles */

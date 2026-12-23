@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\EntitlementMode;
 use Carbon\CarbonImmutable;
+use Database\Factories\EnrollmentOptionFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -36,7 +37,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class EnrollmentOption extends Model
 {
-    /** @use HasFactory<\Database\Factories\EnrollmentOptionFactory> */
+    /** @use HasFactory<EnrollmentOptionFactory> */
     use HasFactory;
 
     use HasUlids;

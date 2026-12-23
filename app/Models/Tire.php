@@ -7,6 +7,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Tire extends Model
 {
@@ -54,16 +55,20 @@ class Tire extends Model
 
     /**
      * Get the participant that owns this transponder.
+     *
+     * @return BelongsTo<Participant, $this>
      */
-    public function participant()
+    public function participant(): BelongsTo
     {
         return $this->belongsTo(Participant::class);
     }
 
     /**
      * Get the participant that owns this transponder.
+     *
+     * @return BelongsTo<Race, $this>
      */
-    public function race()
+    public function race(): BelongsTo
     {
         return $this->belongsTo(Race::class);
     }

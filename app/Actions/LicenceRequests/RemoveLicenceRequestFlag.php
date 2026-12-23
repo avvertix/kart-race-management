@@ -19,7 +19,7 @@ class RemoveLicenceRequestFlag
      */
     public function __invoke(LicenceRequestChangeRequest $changeRequest, User $organizer): void
     {
-        DB::transaction(function () use ($changeRequest, $organizer) {
+        DB::transaction(function () use ($changeRequest, $organizer): void {
             $changeRequest->licenceRequest->lockForReview(
                 LicenceRequestStatus::underReview(),
                 $organizer,

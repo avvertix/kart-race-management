@@ -9,7 +9,6 @@ use App\Models\Race;
 use App\Models\RunResult;
 use App\Models\RunType;
 use App\Support\LapTime;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
 
@@ -68,7 +67,7 @@ class CombineQualifyingSeries
                     $previousTime = $index > 0 ? LapTime::toMilliseconds($ordered[$index - 1]->best_lap_time) : null;
 
                     return [
-                        ...Arr::only($row->getAttributes(), self::COPIED_ATTRIBUTES),
+                        ...array_intersect_key($row->getAttributes(), array_flip(self::COPIED_ATTRIBUTES)),
                         'position' => (string) ++$position,
                         'position_in_category' => (string) ($index + 1),
                         'gap_from_leader' => $index > 0 && $time !== null && $leaderTime !== null ? $this->formatGap($time - $leaderTime) : '',

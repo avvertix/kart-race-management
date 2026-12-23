@@ -8,6 +8,7 @@ use App\Actions\SaveRace;
 use App\Models\Championship;
 use App\Models\Race;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -17,7 +18,7 @@ class RaceImportController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function create(Request $request, Championship $championship)
     {
@@ -31,7 +32,7 @@ class RaceImportController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function store(Request $request, Championship $championship, SaveRace $saveRace)
     {
@@ -42,7 +43,7 @@ class RaceImportController extends Controller
         ]);
 
         $lines = collect(Str::of($validated['races'])->split('/[\n\r]+/'))
-            ->filter(fn (string $line) => filled($line))
+            ->filter(fn (string $line): bool => filled($line))
             ->map(function (string $line) {
                 $parsedLine = str_getcsv($line, ';');
 
@@ -55,7 +56,7 @@ class RaceImportController extends Controller
                 ];
             });
 
-        DB::transaction(function () use ($lines, $championship, $saveRace) {
+        DB::transaction(function () use ($lines, $championship, $saveRace): void {
             $errors = $lines->map(function (array $input, int $index) use ($championship, $saveRace) {
                 try {
                     $saveRace->create($championship, $input);

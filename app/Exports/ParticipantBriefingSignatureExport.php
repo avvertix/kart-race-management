@@ -23,7 +23,7 @@ class ParticipantBriefingSignatureExport implements FromView, WithEvents
         return $this->race
             ->participants()
             ->has('transponders')
-            ->orderBy('bib', 'ASC')
+            ->orderBy('bib', 'asc')
             ->get();
     }
 

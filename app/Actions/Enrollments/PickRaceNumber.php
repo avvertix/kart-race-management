@@ -33,7 +33,7 @@ class PickRaceNumber
     {
         $bib = $this->validated($bib);
 
-        return $this->whileHolding($bib, fn () => DB::transaction(fn () => $this->assign($enrollment, $bib, $user, $byOrganizer)));
+        return $this->whileHolding($bib, fn () => DB::transaction(fn (): BibReservation => $this->assign($enrollment, $bib, $user, $byOrganizer)));
     }
 
     /**

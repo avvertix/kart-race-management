@@ -47,7 +47,7 @@ class PointsConfigData extends Data
             }
 
             $runTypes[(int) $key] = new RunTypePointsData(
-                positions: array_map(fn ($v) => (float) $v, $config['positions'] ?? []),
+                positions: array_map(fn ($v): float => (float) $v, $config['positions'] ?? []),
                 statuses: $statuses,
             );
         }

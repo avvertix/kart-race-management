@@ -6,6 +6,7 @@ namespace App\View\Components;
 
 use App\Models\CommunicationMessage;
 use Closure;
+use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
 class BroadcastCommunications extends Component
@@ -21,7 +22,7 @@ class BroadcastCommunications extends Component
     {
         $this->communications = CommunicationMessage::query()
             ->active()
-            ->when($this->getUserRole(), function ($query, $role) {
+            ->when($this->getUserRole(), function ($query, $role): void {
                 $query->targetUser($role);
             })
             ->get();
@@ -30,7 +31,7 @@ class BroadcastCommunications extends Component
     /**
      * Get the view / contents that represent the component.
      *
-     * @return \Illuminate\Contracts\View\View|Closure|string
+     * @return View|Closure|string
      */
     public function render()
     {

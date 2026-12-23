@@ -20,7 +20,7 @@ enum LicenceProvider: string
     public static function options(): array
     {
         return collect(self::cases())
-            ->mapWithKeys(fn (self $provider) => [$provider->value => $provider->label()])
+            ->mapWithKeys(fn (self $provider): array => [$provider->value => $provider->label()])
             ->all();
     }
 

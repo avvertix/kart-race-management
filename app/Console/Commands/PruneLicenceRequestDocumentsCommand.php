@@ -37,7 +37,7 @@ class PruneLicenceRequestDocumentsCommand extends Command
             ->pastDocumentRetention()
             ->withCount(['documents', 'payments'])
             ->lazyById()
-            ->each(function (LicenceRequest $licenceRequest) use ($isDryRun, $pruneDocuments, &$count) {
+            ->each(function (LicenceRequest $licenceRequest) use ($isDryRun, $pruneDocuments, &$count): void {
                 $this->line(sprintf(
                     '%s: %d documents, %d payment proofs',
                     $licenceRequest->ulid,

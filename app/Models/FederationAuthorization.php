@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Carbon\Carbon;
+use Database\Factories\FederationAuthorizationFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,7 +18,7 @@ use Illuminate\Support\Facades\URL;
  */
 class FederationAuthorization extends Model
 {
-    /** @use HasFactory<\Database\Factories\FederationAuthorizationFactory> */
+    /** @use HasFactory<FederationAuthorizationFactory> */
     use HasFactory;
 
     /**

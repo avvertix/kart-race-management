@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class RunResult extends Model
 {
@@ -61,16 +63,20 @@ class RunResult extends Model
 
     /**
      * Get the race.
+     *
+     * @return BelongsTo<Race, $this>
      */
-    public function race()
+    public function race(): BelongsTo
     {
         return $this->belongsTo(Race::class);
     }
 
     /**
      * Get the participant results for this run.
+     *
+     * @return HasMany<ParticipantResult, $this>
      */
-    public function participantResults()
+    public function participantResults(): HasMany
     {
         return $this->hasMany(ParticipantResult::class);
     }

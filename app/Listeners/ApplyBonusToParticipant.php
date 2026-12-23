@@ -112,7 +112,7 @@ class ApplyBonusToParticipant
      */
     private function fitBalanceUsesToRaceFee(Participant $participant, int $raceFee): void
     {
-        DB::transaction(function () use ($participant, $raceFee) {
+        DB::transaction(function () use ($participant, $raceFee): void {
             $uses = DB::table('participant_bonus')
                 ->where('participant_id', $participant->getKey())
                 ->orderByDesc('id')

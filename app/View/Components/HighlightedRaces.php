@@ -7,6 +7,7 @@ namespace App\View\Components;
 use App\Models\Championship;
 use App\Models\Race;
 use Closure;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\Component;
 
@@ -22,11 +23,11 @@ class HighlightedRaces extends Component
     public function __construct(Championship $championship)
     {
         $this->races = Race::query()
-            ->when($championship->exists, function ($query, $state) use ($championship) {
+            ->when($championship->exists, function ($query, $state) use ($championship): void {
                 $query->where('championship_id', $championship->getKey());
             })
             ->withRegistrationOpen()
-            ->orWhere(function (Builder $query) {
+            ->orWhere(function (Builder $query): void {
                 $query->active();
             })
             ->orderBy('event_start_at')
@@ -37,7 +38,7 @@ class HighlightedRaces extends Component
     /**
      * Get the view / contents that represent the component.
      *
-     * @return \Illuminate\Contracts\View\View|Closure|string
+     * @return View|Closure|string
      */
     public function render()
     {

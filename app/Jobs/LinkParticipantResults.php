@@ -35,7 +35,7 @@ class LinkParticipantResults implements ShouldQueue
             ->get()
             ->keyBy('racer_hash');
 
-        $unlinkedResults->each(function ($participantResult) use ($participants) {
+        $unlinkedResults->each(function ($participantResult) use ($participants): void {
             $participant = $participants->get($participantResult->racer_hash);
 
             if ($participant === null) {

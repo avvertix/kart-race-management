@@ -9,6 +9,7 @@ use App\Models\BibReservation;
 use App\Models\Championship;
 use App\Models\Participant;
 use App\Models\User;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -60,7 +61,7 @@ class CreateBibReservation
         }
 
         $expiresAt = ! empty($input['reservation_expiration_date'])
-            ? \Illuminate\Support\Facades\Date::parse($input['reservation_expiration_date'])->endOfDay()
+            ? Date::parse($input['reservation_expiration_date'])->endOfDay()
             : null;
 
         return $championship->reservations()->create([

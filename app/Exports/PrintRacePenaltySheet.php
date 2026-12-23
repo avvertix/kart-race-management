@@ -5,11 +5,16 @@ declare(strict_types=1);
 namespace App\Exports;
 
 use App\Models\Category;
+use App\Models\Championship;
+use App\Models\Participant;
 use App\Models\Race;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 
+/**
+ * @phpstan-type PenaltySheetGroup array{title: string, participants: Collection<int, Participant>, showCategory: bool, minRows: int}
+ */
 class PrintRacePenaltySheet
 {
     public const WILDCARD_SUFFIX = ':wildcard';
@@ -37,7 +42,7 @@ class PrintRacePenaltySheet
     }
 
     /**
-     * @return array{race: Race, championship: \App\Models\Championship, groups: Collection, bannerBase64: ?string, markWildcards: bool}
+     * @return array{race: Race, championship: Championship, groups: Collection<int, PenaltySheetGroup>, bannerBase64: ?string, markWildcards: bool}
      */
     private function viewData(): array
     {
@@ -46,7 +51,7 @@ class PrintRacePenaltySheet
             'championship' => $this->race->championship,
             'groups' => $this->buildGroups(),
             'bannerBase64' => $this->bannerBase64(),
-            'markWildcards' => $this->race->championship->wildcard?->enabled ?? false,
+            'markWildcards' => $this->race->championship->wildcard->enabled,
         ];
     }
 
@@ -55,6 +60,8 @@ class PrintRacePenaltySheet
      *
      * Each requested group is a list of keys: a category ulid, or, when wildcards
      * are handled as separate categories, a category ulid suffixed with ":wildcard".
+     *
+     * @return Collection<int, PenaltySheetGroup>
      */
     private function buildGroups(): Collection
     {
@@ -73,9 +80,9 @@ class PrintRacePenaltySheet
             : $this->groups;
 
         return collect($groups)
-            ->map(fn (array $keys) => $this->buildGroupFromKeys($keys, $participants, $separateWildcards))
+            ->map(fn (array $keys): array => $this->buildGroupFromKeys($keys, $participants, $separateWildcards))
             ->filter(fn (array $group) => $group['participants']->isNotEmpty())
-            ->flatMap(fn (array $group) => $this->splitGroup($group))
+            ->flatMap(fn (array $group): array => $this->splitGroup($group))
             ->values();
     }
 
@@ -86,8 +93,8 @@ class PrintRacePenaltySheet
      * Sizes differ by at most one and the earlier sheets are the larger ones,
      * e.g. 38 participants become 19 + 18.
      *
-     * @param  array{title: string, participants: Collection, showCategory: bool, minRows: int}  $group
-     * @return array<int, array{title: string, participants: Collection, showCategory: bool, minRows: int}>
+     * @param  PenaltySheetGroup  $group
+     * @return array<int, PenaltySheetGroup>
      */
     private function splitGroup(array $group): array
     {
@@ -125,7 +132,7 @@ class PrintRacePenaltySheet
 
     private function shouldSeparateWildcards(): bool
     {
-        return $this->separateWildcards && ($this->race->championship->wildcard?->enabled ?? false);
+        return $this->separateWildcards && $this->race->championship->wildcard->enabled;
     }
 
     /**
@@ -136,7 +143,7 @@ class PrintRacePenaltySheet
     private function defaultGroups(bool $separateWildcards): array
     {
         return $this->race->championship->categories
-            ->flatMap(fn (Category $category) => $separateWildcards
+            ->flatMap(fn (Category $category): array => $separateWildcards
                 ? [[$category->ulid], [$category->ulid.self::WILDCARD_SUFFIX]]
                 : [[$category->ulid]])
             ->all();
@@ -144,7 +151,8 @@ class PrintRacePenaltySheet
 
     /**
      * @param  array<int, string>  $keys
-     * @param  Collection<int, \App\Models\Participant>  $participants
+     * @param  Collection<int, Participant>  $participants
+     * @return PenaltySheetGroup
      */
     private function buildGroupFromKeys(array $keys, Collection $participants, bool $separateWildcards): array
     {
@@ -171,7 +179,7 @@ class PrintRacePenaltySheet
             ->flatMap(fn (array $entry) => $participants
                 ->where('category_id', $entry['category']->getKey())
                 ->when(! is_null($entry['wildcard']), fn (Collection $filtered) => $filtered->filter(
-                    fn ($participant) => (bool) $participant->wildcard === $entry['wildcard']
+                    fn ($participant): bool => (bool) $participant->wildcard === $entry['wildcard']
                 )))
             ->values();
 
@@ -179,8 +187,8 @@ class PrintRacePenaltySheet
     }
 
     /**
-     * @param  Collection<int, \App\Models\Participant>  $participants
-     * @return array{title: string, participants: Collection, showCategory: bool, minRows: int}
+     * @param  Collection<int, Participant>  $participants
+     * @return PenaltySheetGroup
      */
     private function buildGroup(string $title, Collection $participants, bool $showCategory): array
     {

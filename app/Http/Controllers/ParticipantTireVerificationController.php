@@ -7,13 +7,14 @@ namespace App\Http\Controllers;
 use App\Exceptions\InvalidParticipantTiresSignatureException;
 use App\Models\Participant;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 
 class ParticipantTireVerificationController extends Controller
 {
     /**
      * Send a new email verification notification.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function show(Request $request)
     {

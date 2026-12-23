@@ -5,12 +5,13 @@ declare(strict_types=1);
 namespace App\Livewire;
 
 use App\Models\Participant;
+use Illuminate\Support\Collection;
 use Livewire\Component;
 
 class DriverSearch extends Component
 {
     /**
-     * @var \Illuminate\Support\Collection
+     * @var Collection
      */
     public $participants;
 
@@ -45,7 +46,7 @@ class DriverSearch extends Component
 
     public function render()
     {
-        $this->participants = ! $this->search ? null : Participant::where(function ($query) {
+        $this->participants = ! $this->search ? null : Participant::where(function ($query): void {
             $query->where('bib', e($this->search))
                 ->orWhere('first_name', 'LIKE', e($this->search).'%')
                 ->orWhere('last_name', 'LIKE', e($this->search).'%')

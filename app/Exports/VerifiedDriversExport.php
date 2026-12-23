@@ -28,7 +28,7 @@ class VerifiedDriversExport implements FromView, WithDrawings
         return $this->race
             ->participants()
             ->has('transponders')
-            ->orderBy('bib', 'ASC')
+            ->orderBy('bib', 'asc')
             ->get();
     }
 

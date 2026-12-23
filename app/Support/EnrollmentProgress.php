@@ -155,7 +155,7 @@ class EnrollmentProgress
 
         return [
             'documents' => EnrollmentReview::summarise($licenceRequest)['documents'],
-            'sections' => array_map(fn ($section) => [
+            'sections' => array_map(fn ($section): array => [
                 'label' => $section->label(),
                 'state' => match (true) {
                     $isChangesRequested && $licenceRequest->isSectionFlagged($section) => 'flagged',

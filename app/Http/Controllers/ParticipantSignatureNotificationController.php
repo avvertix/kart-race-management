@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Models\Participant;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Laravel\Fortify\Fortify;
 
 class ParticipantSignatureNotificationController extends Controller
@@ -14,7 +15,7 @@ class ParticipantSignatureNotificationController extends Controller
     /**
      * Send a new email verification notification.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function store(Request $request)
     {

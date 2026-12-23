@@ -8,6 +8,7 @@ use App\Exports\RaceParticipantsForTimingExport;
 use App\Models\Race;
 use App\Models\Transponder;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -16,7 +17,7 @@ class ExportRaceParticipantsForTimingController extends Controller
     /**
      * Handle the incoming request.
      *
-     * @return \Illuminate\Http\Response
+     * @return Response
      */
     public function __invoke(Request $request, Race $race)
     {
@@ -30,7 +31,7 @@ class ExportRaceParticipantsForTimingController extends Controller
 
         Storage::disk('local')->delete($path);
 
-        return response()->streamDownload(function () use ($content) {
+        return response()->streamDownload(function () use ($content): void {
             echo Str::replace('"', '', $content);
         }, $path);
     }

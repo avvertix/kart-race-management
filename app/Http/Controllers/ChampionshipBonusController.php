@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\CreateBonus;
 use App\Models\Bonus;
+use App\Models\BonusMode;
 use App\Models\BonusType;
 use App\Models\Championship;
 use Illuminate\Http\Request;
@@ -30,13 +31,13 @@ class ChampionshipBonusController extends Controller
             'championship' => $championship,
             'bonuses' => $championship->bonuses()
                 ->withCount('usages')
-                ->withSum(['usages as used_amount' => function ($query) {
+                ->withSum(['usages as used_amount' => function ($query): void {
                     $query->select(DB::raw('sum(amount)'));
                 }], 'used_amount')
-                ->orderBy('driver', 'ASC')
+                ->orderBy('driver', 'asc')
                 ->get(),
             'fixed_bonus_amount' => $championship->bonuses->fixed_bonus_amount ?? config('races.bonus_amount'),
-            'bonus_mode' => $championship->bonuses->bonus_mode ?? \App\Models\BonusMode::CREDIT,
+            'bonus_mode' => $championship->bonuses->bonus_mode ?? BonusMode::CREDIT,
         ]);
     }
 
@@ -48,7 +49,7 @@ class ChampionshipBonusController extends Controller
         return view('bonus.create', [
             'championship' => $championship,
             'fixed_bonus_amount' => $championship->bonuses->fixed_bonus_amount ?? config('races.bonus_amount'),
-            'bonus_mode' => $championship->bonuses->bonus_mode ?? \App\Models\BonusMode::CREDIT,
+            'bonus_mode' => $championship->bonuses->bonus_mode ?? BonusMode::CREDIT,
         ]);
     }
 
@@ -76,7 +77,7 @@ class ChampionshipBonusController extends Controller
         ]);
 
         $bonus->loadCount('usages');
-        $bonus->loadSum(['usages as used_amount' => function ($query) {
+        $bonus->loadSum(['usages as used_amount' => function ($query): void {
             $query->select(DB::raw('sum(amount)'));
         }], 'used_amount');
 
@@ -85,7 +86,7 @@ class ChampionshipBonusController extends Controller
             'championship' => $bonus->championship,
             'bonusUsage' => $bonus->usages,
             'fixed_bonus_amount' => $bonus->championship->bonuses->fixed_bonus_amount ?? config('races.bonus_amount'),
-            'bonus_mode' => $bonus->championship->bonuses->bonus_mode ?? \App\Models\BonusMode::CREDIT,
+            'bonus_mode' => $bonus->championship->bonuses->bonus_mode ?? BonusMode::CREDIT,
         ]);
     }
 
@@ -100,7 +101,7 @@ class ChampionshipBonusController extends Controller
             'bonus' => $bonus,
             'championship' => $bonus->championship,
             'fixed_bonus_amount' => $bonus->championship->bonuses->fixed_bonus_amount ?? config('races.bonus_amount'),
-            'bonus_mode' => $bonus->championship->bonuses->bonus_mode ?? \App\Models\BonusMode::CREDIT,
+            'bonus_mode' => $bonus->championship->bonuses->bonus_mode ?? BonusMode::CREDIT,
         ]);
     }
 

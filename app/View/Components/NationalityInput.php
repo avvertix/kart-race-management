@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\View\Components;
 
+use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 use PrinsFrank\Standards\Country\CountryAlpha2;
 use PrinsFrank\Standards\Language\LanguageAlpha2;
@@ -47,7 +48,7 @@ class NationalityInput extends Component
         $allCountries = GeographicRegion::Europe->getAllSubCountries();
 
         $this->priorityCountries = array_map(
-            fn (CountryAlpha2 $c) => $c->getNameInLanguage($language),
+            fn (CountryAlpha2 $c): ?string => $c->getNameInLanguage($language),
             self::PRIORITY_COUNTRY_CODES
         );
 
@@ -64,7 +65,7 @@ class NationalityInput extends Component
         $this->otherCountries = $otherNames;
     }
 
-    public function render(): \Illuminate\Contracts\View\View
+    public function render(): View
     {
         return view('components.nationality-input');
     }

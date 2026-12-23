@@ -25,7 +25,7 @@ class SubmitPaymentProof
      */
     public function __invoke(Payable $payable, UploadedFile $proof): Payment
     {
-        DB::transaction(fn () => $payable->lockAwaitingPayment('proof'));
+        DB::transaction(fn (): Payable => $payable->lockAwaitingPayment('proof'));
 
         Validator::make(['proof' => $proof], [
             'proof' => [

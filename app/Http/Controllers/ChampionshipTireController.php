@@ -23,7 +23,7 @@ class ChampionshipTireController extends Controller
     {
         return view('championship-tire.index', [
             'championship' => $championship,
-            'tires' => $championship->tires()->orderBy('name', 'ASC')->get(),
+            'tires' => $championship->tires()->orderBy('name', 'asc')->get(),
         ]);
     }
 

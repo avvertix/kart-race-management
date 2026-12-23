@@ -76,7 +76,7 @@ class UpdateParticipantRegistration
                 $validatedBib = Validator::make($validatedInput, [
                     'bib' => $bibRules,
                 ])
-                    ->after(function ($validator) use ($participant, $validatedInput, $licenceHash, $hasSharedBib) {
+                    ->after(function ($validator) use ($participant, $validatedInput, $licenceHash, $hasSharedBib): void {
                         if ($hasSharedBib) {
                             return;
                         }

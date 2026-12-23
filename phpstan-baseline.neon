@@ -2536,7 +2536,7 @@ parameters:
 			message: '#^Cannot call method merge\(\) on Illuminate\\Support\\Collection\<\(int\|string\), mixed\>\|string\.$#'
 			identifier: method.nonObject
 			count: 1
-			path: app/Http/Controllers/RaceController.php
+			path: app/Actions/SaveRace.php
 
 		-
 			message: '#^Method App\\Http\\Controllers\\RaceController\:\:destroy\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\RedirectResponse\.$#'
@@ -2577,18 +2577,6 @@ parameters:
 		-
 			message: '#^Method App\\Http\\Controllers\\RaceImportController\:\:store\(\) should return Illuminate\\Http\\Response but returns Illuminate\\Http\\RedirectResponse\.$#'
 			identifier: return.type
-			count: 1
-			path: app/Http/Controllers/RaceImportController.php
-
-		-
-			message: '#^Unable to resolve the template type TKey in call to function collect$#'
-			identifier: argument.templateType
-			count: 1
-			path: app/Http/Controllers/RaceImportController.php
-
-		-
-			message: '#^Unable to resolve the template type TValue in call to function collect$#'
-			identifier: argument.templateType
 			count: 1
 			path: app/Http/Controllers/RaceImportController.php
 

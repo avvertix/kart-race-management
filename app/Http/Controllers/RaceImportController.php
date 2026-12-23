@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\SaveRace;
 use App\Models\Championship;
 use App\Models\Race;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class RaceImportController extends Controller
@@ -34,7 +33,7 @@ class RaceImportController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request, Championship $championship)
+    public function store(Request $request, Championship $championship, SaveRace $saveRace)
     {
         $this->authorize([Race::class]);
 
@@ -42,80 +41,37 @@ class RaceImportController extends Controller
             'races' => 'required|string',
         ]);
 
-        $data = collect(Str::of($validated['races'])->split('/[\n\r]+/'))->map(function ($line) {
+        $lines = collect(Str::of($validated['races'])->split('/[\n\r]+/'))
+            ->filter(fn (string $line) => filled($line))
+            ->map(function (string $line) {
+                $parsedLine = str_getcsv($line, ';');
 
-            if (empty($line)) {
-                return null;
-            }
-
-            $parsedLine = str_getcsv($line, ';');
-
-            return [
-                'start' => $parsedLine[0] ?? null,
-                'end' => $parsedLine[1] ?? null,
-                'title' => $parsedLine[2] ?? null,
-                'track' => $parsedLine[3] ?? null,
-                'description' => $parsedLine[4] ?? null,
-            ];
-        })->filter();
-
-        $validator = Validator::make(
-            ['races' => $data->toArray()],
-            [
-                'races.*.start' => 'required|date|after:today',
-                'races.*.end' => 'nullable|date|after:start',
-                'races.*.title' => ['required', 'string', 'max:250', 'distinct', Rule::unique(Race::class, 'title')->where('championship_id', $championship->getKey())],
-                'races.*.description' => 'nullable|string|max:1000',
-                'races.*.track' => 'required|string|max:250',
-            ],
-            [],
-            [
-                'races.*.start' => 'start',
-                'races.*.end' => 'end',
-                'races.*.title' => 'title',
-                'races.*.description' => 'description',
-                'races.*.track' => 'track',
-            ]
-        );
-
-        if ($validator->fails()) {
-            $errors = $validator->errors();
-
-            $messages = collect($errors->messages())->groupBy(function ($value, $key) {
-                return Str::between($key, '.', '.');
-            })->sortKeys()->mapWithKeys(function ($values, $line) {
-
-                $msg = __('Line :line contains invalid data', [
-                    'line' => $line,
-                ]);
-
-                return [$msg => $values->flatten()];
+                return [
+                    'start' => $parsedLine[0] ?? null,
+                    'end' => $parsedLine[1] ?? null,
+                    'title' => $parsedLine[2] ?? null,
+                    'track' => $parsedLine[3] ?? null,
+                    'description' => $parsedLine[4] ?? null,
+                ];
             });
 
-            throw ValidationException::withMessages([
-                'races' => $messages,
-            ]);
-        }
+        DB::transaction(function () use ($lines, $championship, $saveRace) {
+            $errors = $lines->map(function (array $input, int $index) use ($championship, $saveRace) {
+                try {
+                    $saveRace->create($championship, $input);
 
-        $toCreate = collect($validator->validated()['races'])->map(function ($d) {
+                    return null;
+                } catch (ValidationException $exception) {
+                    return __('Line :line contains invalid data', ['line' => $index + 1]).': '.implode(' ', $exception->validator->errors()->all());
+                }
+            })->filter();
 
-            $start_date = Str::contains($d['start'], ':') ? Carbon::parse($d['start']) : Carbon::parse("{$d['start']} 09:00");
-
-            return [
-                'event_start_at' => $start_date,
-                'event_end_at' => Str::contains($d['end'], ':') ? Carbon::parse($d['end']) : Carbon::parse("{$d['end']} 18:00"),
-                'title' => $d['title'],
-                'description' => $d['description'],
-                'track' => $d['track'],
-                'registration_opens_at' => $start_date->copy()->subHours(config('races.registration.opens')),
-                'registration_closes_at' => $start_date->copy()->subHours(config('races.registration.closes')),
-            ];
+            if ($errors->isNotEmpty()) {
+                throw ValidationException::withMessages(['races' => $errors->values()->all()]);
+            }
         });
-
-        $championship->races()->createMany($toCreate->toArray());
 
         return to_route('championships.show', $championship)
             ->with('flash.banner', __('Races imported.'));
-
     }
 }

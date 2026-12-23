@@ -138,7 +138,7 @@
 
                 <div class="mt-4">
                     <x-label for="bonus_enabled_championship" value="{{ __('Bonus enabled') }}" />
-                    <p class="text-zinc-600 text-sm">{{ __('Control bonus usage for races in this championship. Individual races can override this setting.') }}</p>
+                    <p class="text-zinc-600 text-sm">{{ __('Control bonus usage for races in this championship. Individual races can turn it off.') }}</p>
                     <flux:select name="bonus_enabled" id="bonus_enabled_championship" class="block mt-1 w-full">
                         <option value="" @selected(blank(old('bonus_enabled', $championship->bonus_enabled)))>{{ __('Use default (enabled)') }}</option>
                         <option value="true" @selected(old('bonus_enabled', $championship->bonus_enabled) === true)>{{ __('Enabled') }}</option>

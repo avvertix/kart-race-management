@@ -24,14 +24,14 @@ class ListRacesWithOpenRegistrationController extends Controller
     {
 
         $races = Race::query()
-            ->withRegistrationOpen()
             ->visible()
-            ->orWhere(function (Builder $query) {
-                $query->active();
-            })
-            ->orWhere(function (Builder $query) {
-                $query->where('event_start_at', '<=', now()->subDays(2))
-                    ->where('event_start_at', '>=', now());
+            ->where(function (Builder $query) {
+                $query->withRegistrationOpen()
+                    ->orWhere(fn (Builder $query) => $query->active())
+                    ->orWhere(function (Builder $query) {
+                        $query->where('event_start_at', '<=', now()->subDays(2))
+                            ->where('event_start_at', '>=', now());
+                    });
             })
             ->orderBy('event_start_at')
             ->with('championship')

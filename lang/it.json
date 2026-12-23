@@ -1908,5 +1908,7 @@
     "To collect": "Da incassare",
     "To refund": "Da rimborsare",
     "Remove confirmation": "Rimuovi conferma",
-    "Remove the payment confirmation?": "Rimuovere la conferma del pagamento?"
+    "Remove the payment confirmation?": "Rimuovere la conferma del pagamento?",
+    "Whether bonuses reduce the race fee of this race.": "Se i bonus riducono la quota di iscrizione di questa gara.",
+    "Control bonus usage for races in this championship. Individual races can turn it off.": "Controlla l'uso dei bonus nelle gare di questo campionato. Le singole gare possono disattivarlo."
 }

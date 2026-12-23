@@ -27,9 +27,16 @@ class ChangeParticipantPaymentChannel extends Component
 
     public function confirmPayment(): void
     {
-        $this->participant->update([
-            'payment_confirmed_at' => $this->participant->payment_confirmed_at ? null : now(),
-        ]);
+        if ($this->participant->payment_confirmed_at !== null) {
+            return;
+        }
+
+        $this->participant->confirmPayment();
+    }
+
+    public function cancelPaymentConfirmation(): void
+    {
+        $this->participant->cancelPaymentConfirmation();
     }
 
     public function updated($name, $value): void
@@ -38,15 +45,15 @@ class ChangeParticipantPaymentChannel extends Component
 
         $channel = blank($value) ? null : PaymentChannelType::from((int) $value);
 
-        $confirmedAt = match ($channel) {
-            PaymentChannelType::CASH, PaymentChannelType::CREDIT_CARD => $this->participant->payment_confirmed_at ?? now(),
-            default => $this->participant->payment_confirmed_at ?? null,
-        };
-
         $this->participant->update([
             'payment_channel' => $channel,
-            'payment_confirmed_at' => $confirmedAt,
         ]);
+
+        // Cash and card are paid on the spot, so choosing them confirms the payment
+        if (in_array($channel, [PaymentChannelType::CASH, PaymentChannelType::CREDIT_CARD], true)
+            && $this->participant->payment_confirmed_at === null) {
+            $this->participant->confirmPayment();
+        }
     }
 
     public function render(): \Illuminate\View\View

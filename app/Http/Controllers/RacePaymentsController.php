@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Models\Participant;
 use App\Models\PaymentChannelType;
 use App\Models\Race;
 use Illuminate\Http\Request;
@@ -38,7 +39,9 @@ class RacePaymentsController extends Controller
             'confirmed_participants' => $confirmedParticipants->count(),
             'total_amount' => $allParticipants->sum(fn ($p) => $p->price()->last()),
             'completed_amount' => $completedParticipants->sum(fn ($p) => $p->price()->last()),
-            'confirmed_amount' => $confirmedParticipants->sum(fn ($p) => $p->price()->last()),
+            'confirmed_amount' => $confirmedParticipants->sum(fn (Participant $p) => $p->paidAmount()),
+            'to_collect_amount' => $confirmedParticipants->sum(fn (Participant $p) => max(0, $p->paymentDifference())),
+            'to_refund_amount' => $confirmedParticipants->sum(fn (Participant $p) => max(0, -$p->paymentDifference())),
         ];
 
         $summary = collect(PaymentChannelType::cases())->map(function (PaymentChannelType $channel) use ($allParticipants) {
@@ -49,7 +52,7 @@ class RacePaymentsController extends Controller
                 'channel' => $channel,
                 'count' => $group->count(),
                 'amount' => $group->sum(fn ($p) => $p->price()->last()),
-                'confirmed_amount' => $confirmedGroup->sum(fn ($p) => $p->price()->last()),
+                'confirmed_amount' => $confirmedGroup->sum(fn (Participant $p) => $p->paidAmount()),
             ];
         })->push([
             'channel' => null,

@@ -415,6 +415,52 @@ class Participant extends Model implements HasLocalePreference
     }
 
     /**
+     * Confirm the payment of what the registration costs now. A cost changed afterwards leaves a difference to collect or
+     * to refund, see paymentDifference().
+     */
+    public function confirmPayment(): void
+    {
+        $this->forceFill([
+            'payment_confirmed_at' => now(),
+            'payment_confirmed_amount' => $this->price()->last(),
+        ])->save();
+    }
+
+    public function cancelPaymentConfirmation(): void
+    {
+        $this->forceFill([
+            'payment_confirmed_at' => null,
+            'payment_confirmed_amount' => null,
+        ])->save();
+    }
+
+    /**
+     * What the confirmed payment covered, in cents, or 0 when no payment is confirmed. A payment confirmed before the
+     * amount was recorded is taken as covering the current cost.
+     */
+    public function paidAmount(): int
+    {
+        if ($this->payment_confirmed_at === null) {
+            return 0;
+        }
+
+        return $this->payment_confirmed_amount ?? $this->price()->last();
+    }
+
+    /**
+     * What is left to settle after the confirmed payment, in cents: positive to collect, negative to refund. It is 0
+     * when the payment covers the cost, or when no payment is confirmed.
+     */
+    public function paymentDifference(): int
+    {
+        if ($this->payment_confirmed_at === null) {
+            return 0;
+        }
+
+        return $this->price()->last() - $this->paidAmount();
+    }
+
+    /**
      * Get the price details for the participant.
      */
     public function price(): Collection
@@ -453,7 +499,7 @@ class Participant extends Model implements HasLocalePreference
 
         $raceFee = $this->race->feeFor($this->racingCategory);
 
-        $tire = $this->racingCategory->tire;
+        $tire = $this->racingCategory?->tire;
 
         return new RegistrationCostData(
             registration_cost: $raceFee,
@@ -622,6 +668,7 @@ class Participant extends Model implements HasLocalePreference
             'confirmed_at' => 'datetime',
             'registration_completed_at' => 'datetime',
             'payment_confirmed_at' => 'datetime',
+            'payment_confirmed_amount' => 'integer',
             'consents' => AsArrayObject::class,
             'use_bonus' => 'boolean',
             'properties' => AsArrayObject::class,

@@ -11,11 +11,18 @@
 
     <div wire:dirty wire:target="paymentChannel">{{ __('Saving...') }}</div>
 
-    <x-secondary-button type="button" icon="check" wire:click="confirmPayment" size="sm" class="{{ $participant->payment_confirmed_at ? 'text-green-700! hover:text-green-900!' : 'text-zinc-500! hover:text-zinc-800!' }}">
-        @if ($participant->payment_confirmed_at)
-            <x-time :value="$participant->payment_confirmed_at" />
-        @else
+    @if ($participant->payment_confirmed_at)
+        <span class="inline-flex items-center gap-1 text-sm text-green-700">
+            <flux:icon.check variant="micro" />
+            {{ __('Payment confirmed') }} <x-time :value="$participant->payment_confirmed_at" />
+        </span>
+
+        <x-secondary-button type="button" icon="x-mark" wire:click="cancelPaymentConfirmation" wire:confirm="{{ __('Remove the payment confirmation?') }}" size="sm" class="text-zinc-500! hover:text-red-700!">
+            {{ __('Remove confirmation') }}
+        </x-secondary-button>
+    @else
+        <x-secondary-button type="button" icon="check" wire:click="confirmPayment" size="sm" class="text-zinc-500! hover:text-zinc-800!">
             {{ __('Confirm payment') }}
-        @endif
-    </x-secondary-button>
+        </x-secondary-button>
+    @endif
 </div>

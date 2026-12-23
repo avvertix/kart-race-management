@@ -13,9 +13,11 @@ class ConfirmParticipantPaymentController extends Controller
     {
         $this->authorize('update', $participant);
 
-        $participant->update([
-            'payment_confirmed_at' => $participant->payment_confirmed_at ? null : now(),
-        ]);
+        if ($participant->payment_confirmed_at) {
+            $participant->cancelPaymentConfirmation();
+        } else {
+            $participant->confirmPayment();
+        }
 
         return back();
     }

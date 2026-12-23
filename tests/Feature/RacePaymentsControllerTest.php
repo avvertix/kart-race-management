@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Data\RegistrationCostData;
 use App\Models\Category;
+use App\Models\Currency;
 use App\Models\Participant;
 use App\Models\PaymentChannelType;
 use App\Models\Race;
@@ -194,6 +196,54 @@ class RacePaymentsControllerTest extends TestCase
 
         $participants = $response->viewData('participants');
         $this->assertCount(1, $participants);
+    }
+
+    public function test_a_cost_changed_after_the_payment_is_left_to_collect_or_refund(): void
+    {
+        $user = User::factory()->organizer()->create();
+        $race = Race::factory()->create();
+
+        $dearer = $this->createParticipant($race, ['payment_confirmed_at' => now(), 'payment_confirmed_amount' => 5000, 'cost' => new RegistrationCostData(registration_cost: 11000)]);
+        $this->createParticipant($race, ['payment_confirmed_at' => now(), 'payment_confirmed_amount' => 11000, 'cost' => new RegistrationCostData(registration_cost: 9000)]);
+
+        $response = $this->actingAs($user)->get(route('races.payments', $race));
+
+        $response->assertSuccessful();
+        $this->assertSame(16000, $response->viewData('totals')['confirmed_amount']);
+        $this->assertSame(6000, $response->viewData('totals')['to_collect_amount']);
+        $this->assertSame(2000, $response->viewData('totals')['to_refund_amount']);
+        $response->assertSee(__(':amount to collect', ['amount' => Currency::EUR->format(6000)]));
+        $response->assertSee(__(':amount to refund', ['amount' => Currency::EUR->format(2000)]));
+        $this->assertSame(6000, $dearer->paymentDifference());
+    }
+
+    public function test_participant_page_shows_what_is_left_to_collect(): void
+    {
+        $user = User::factory()->organizer()->create();
+        $race = Race::factory()->create();
+
+        $participant = $this->createParticipant($race, ['payment_confirmed_at' => now(), 'payment_confirmed_amount' => 5000, 'cost' => new RegistrationCostData(registration_cost: 11000)]);
+
+        $this->actingAs($user)
+            ->get(route('participants.show', $participant))
+            ->assertOk()
+            ->assertSee(__('Paid :amount', ['amount' => Currency::EUR->format(5000)]))
+            ->assertSee(__(':amount to collect', ['amount' => Currency::EUR->format(6000)]));
+    }
+
+    public function test_a_payment_confirmed_without_an_amount_covers_the_current_cost(): void
+    {
+        $user = User::factory()->organizer()->create();
+        $race = Race::factory()->create();
+
+        $this->createParticipant($race, ['payment_confirmed_at' => now(), 'payment_confirmed_amount' => null, 'cost' => new RegistrationCostData(registration_cost: 11000)]);
+
+        $response = $this->actingAs($user)->get(route('races.payments', $race));
+
+        $response->assertSuccessful();
+        $this->assertSame(11000, $response->viewData('totals')['confirmed_amount']);
+        $this->assertSame(0, $response->viewData('totals')['to_collect_amount']);
+        $this->assertSame(0, $response->viewData('totals')['to_refund_amount']);
     }
 
     private function createParticipant(Race $race, array $attributes = []): Participant

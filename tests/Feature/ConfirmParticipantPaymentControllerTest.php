@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Data\RegistrationCostData;
 use App\Models\Participant;
 use App\Models\Race;
 use App\Models\User;
@@ -69,5 +70,23 @@ class ConfirmParticipantPaymentControllerTest extends TestCase
         $response->assertRedirect();
 
         $this->assertNull($participant->fresh()->payment_confirmed_at);
+    }
+
+    public function test_confirming_records_the_amount_paid_and_unconfirming_clears_it(): void
+    {
+        $user = User::factory()->organizer()->create();
+
+        $participant = Participant::factory()->create([
+            'payment_confirmed_at' => null,
+            'cost' => new RegistrationCostData(registration_cost: 12000, tire_cost: 5000),
+        ]);
+
+        $this->actingAs($user)->post(route('participants.confirm-payment', $participant));
+
+        $this->assertSame(17000, $participant->fresh()->payment_confirmed_amount);
+
+        $this->actingAs($user)->post(route('participants.confirm-payment', $participant));
+
+        $this->assertNull($participant->fresh()->payment_confirmed_amount);
     }
 }

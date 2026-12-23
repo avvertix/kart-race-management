@@ -18,6 +18,12 @@
                 <div class="mt-1 space-y-0.5 text-sm">
                     <p class="text-zinc-500">{{ __('Expected') }}: <x-price class="font-medium text-zinc-700">{{ $totals['total_amount'] }}</x-price></p>
                     <p class="text-zinc-500">{{ __('Collected') }}: <x-price class="font-medium text-green-700">{{ $totals['confirmed_amount'] }}</x-price></p>
+                    @if ($totals['to_collect_amount'] > 0)
+                        <p class="text-zinc-500">{{ __('To collect') }}: <x-price class="font-medium text-amber-700">{{ $totals['to_collect_amount'] }}</x-price></p>
+                    @endif
+                    @if ($totals['to_refund_amount'] > 0)
+                        <p class="text-zinc-500">{{ __('To refund') }}: <x-price class="font-medium text-amber-700">{{ $totals['to_refund_amount'] }}</x-price></p>
+                    @endif
                 </div>
             </div>
 
@@ -94,6 +100,7 @@
                     </td>
                     <td class="whitespace-nowrap px-3 py-4 text-zinc-900">
                         <x-price class="font-mono">{{ $item->price()->last() }}</x-price>
+                        <x-payment-difference :participant="$item" class="block" />
                     </td>
                     <td class="whitespace-nowrap px-3 py-4 text-zinc-900">
                         @if ($item->payment_channel)

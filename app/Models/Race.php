@@ -295,9 +295,10 @@ class Race extends Model
     }
 
     /**
-     * The Race Fee, in cents, for who registers now in the category: the category's own, or the championship's.
+     * The Race Fee, in cents, for who registers now in the category: the category's own, or the championship's, or the
+     * platform default, also for a registration without a category.
      */
-    public function feeFor(Category $category): int
+    public function feeFor(?Category $category): int
     {
         return $category->registration_price
             ?? $this->championship->registration_price

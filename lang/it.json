@@ -1902,5 +1902,11 @@
     "Print all matching": "Stampa tutti i risultati",
     "Select all codes on this page": "Seleziona tutti i codici di questa pagina",
     "Select :code": "Seleziona :code",
-    "Scan the QR code or open :link to claim it.": "Inquadra il codice QR o apri :link per riscattarlo."
+    "Scan the QR code or open :link to claim it.": "Inquadra il codice QR o apri :link per riscattarlo.",
+    "Paid :amount": "Pagato :amount",
+    ":amount to collect": ":amount da incassare",
+    "To collect": "Da incassare",
+    "To refund": "Da rimborsare",
+    "Remove confirmation": "Rimuovi conferma",
+    "Remove the payment confirmation?": "Rimuovere la conferma del pagamento?"
 }

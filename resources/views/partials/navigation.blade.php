@@ -54,6 +54,12 @@
     @endif
     @endfeature
 
+    @can('statistics:view')
+        <x-dynamic-component :component="$item" :href="route('statistics.index')" :current="request()->routeIs('statistics.*')">
+            {{ __('Statistics') }}
+        </x-dynamic-component>
+    @endcan
+
     @can('viewAny', \App\Models\CommunicationMessage::class)
         <x-dynamic-component :component="$item" :href="route('communications.index')" :current="request()->routeIs('communications.*')">
             {{ __('Communications') }}

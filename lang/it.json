@@ -1932,5 +1932,17 @@
     "of": "di",
     "results": "risultati",
     "Pagination Navigation": "Navigazione tra le pagine",
-    "Go to page :page": "Vai alla pagina :page"
+    "Go to page :page": "Vai alla pagina :page",
+    "Statistics": "Statistiche",
+    "Participations": "Partecipazioni",
+    "Average per race": "Media per gara",
+    "Average per race day": "Media per giornata di gara",
+    "Participations count the confirmed participants, wildcards included, of races already held and not cancelled. A driver racing in two races counts twice.": "Le partecipazioni contano i partecipanti confermati, wildcard incluse, delle gare già svolte e non annullate. Un pilota che corre in due gare conta due volte.",
+    ":count race day|:count race days": ":count giornata di gara|:count giornate di gara",
+    "Selected races": "Gare selezionate",
+    "Tick races in the table to add them up, or tick a date to select all races of that day.": "Spunta le gare nella tabella per sommarle, oppure spunta una data per selezionare tutte le gare di quel giorno.",
+    "Select all races of :date at :track": "Seleziona tutte le gare del :date a :track",
+    ":count participation|:count participations": ":count partecipazione|:count partecipazioni",
+    "Clear selection": "Annulla selezione",
+    "No races held in :year": "Nessuna gara svolta nel :year"
 }

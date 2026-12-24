@@ -98,7 +98,6 @@ class ChampionshipController extends Controller
      */
     public function show(Championship $championship)
     {
-
         return view('championship.show', [
             'championship' => $championship,
             'races' => $championship->races,

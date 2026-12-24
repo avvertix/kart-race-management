@@ -117,7 +117,7 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Configure the driver gates. Policies are auto-discovered from App\Policies.
+     * Configure the driver and statistics gates. Policies are auto-discovered from App\Policies.
      */
     private function configureAuthorization(): void
     {
@@ -125,6 +125,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('drivers:create', fn (User $user): bool => ! $user->isAdmin() && $user->hasPermission('drivers:create'));
         Gate::define('drivers:update', fn (User $user): bool => ! $user->isAdmin() && $user->hasPermission('drivers:update'));
         Gate::define('drivers:delete', fn (User $user): bool => ! $user->isAdmin() && $user->hasPermission('drivers:delete'));
+        Gate::define('statistics:view', fn (User $user): bool => $user->hasPermission('statistics:view'));
     }
 
     /**

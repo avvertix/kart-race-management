@@ -80,6 +80,7 @@ use App\Http\Controllers\RaceTranspondersController;
 use App\Http\Controllers\RaceTranspondersImportController;
 use App\Http\Controllers\RecalculateRaceWildcardsController;
 use App\Http\Controllers\ResultRaceController;
+use App\Http\Controllers\StatisticsController;
 use App\Http\Controllers\SwitchLanguageController;
 use App\Http\Controllers\UpdateChampionshipBibSettingsController;
 use App\Http\Controllers\UpdateChampionshipBonusSettingsController;
@@ -122,6 +123,8 @@ Route::middleware([
     ->group(function () {
 
         Route::resource('championships', ChampionshipController::class);
+
+        Route::get('statistics', [StatisticsController::class, 'index'])->name('statistics.index');
 
         Route::resource('races', RaceController::class)->only(['show', 'edit', 'update', 'destroy']);
 

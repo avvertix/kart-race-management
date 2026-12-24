@@ -5,53 +5,20 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * What an active Enrollment still needs, as the organizer works through them. An Enrollment is in every step it needs,
- * see Enrollment::steps().
+ * What the organizer can do now on an Enrollment. An Enrollment is in every step it needs, or in none while it waits for
+ * the driver, see Enrollment::steps().
  */
 enum EnrollmentStep: string
 {
-    case Ready = 'ready';
     case PaymentProof = 'payment-proof';
-    case LicenceToVerify = 'licence-to-verify';
-    case LicenceRequest = 'licence-request';
-    case Payment = 'payment';
-    case Competitor = 'competitor';
-    case Overdue = 'overdue';
 
     /**
-     * The Licence can't be enrolled: not a driver licence, or not valid in the championship year.
+     * A declared Licence to verify, or a Licence Request to review or emit.
      */
-    case LicenceNotValid = 'licence-not-valid';
+    case Licence = 'licence';
 
-    /**
-     * The steps the organizer acts on.
-     *
-     * @return array<int, self>
-     */
-    public static function yourTurn(): array
-    {
-        return [self::Ready, self::PaymentProof, self::LicenceToVerify];
-    }
-
-    /**
-     * The steps that wait for the driver, or for the licence to be emitted.
-     *
-     * @return array<int, self>
-     */
-    public static function waiting(): array
-    {
-        return [self::LicenceRequest, self::Payment, self::Competitor];
-    }
-
-    /**
-     * The steps where the organizer decides whether to keep the Enrollment.
-     *
-     * @return array<int, self>
-     */
-    public static function followUp(): array
-    {
-        return [self::Overdue, self::LicenceNotValid];
-    }
+    case RaceNumber = 'race-number';
+    case Ready = 'ready';
 
     /**
      * The human readable name of the step.

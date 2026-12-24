@@ -81,44 +81,55 @@ return [
     ],
 
     'enrollment_step' => [
-        'ready' => [
-            'label' => 'Da confermare',
-            'description' => 'È tutto in ordine. Apri ogni iscrizione per confermarla.',
-        ],
         'payment-proof' => [
-            'label' => 'Ricevute di pagamento',
+            'label' => 'Pagamenti da verificare',
             'description' => 'Confronta la ricevuta caricata con il conto bancario.',
         ],
-        'licence-to-verify' => [
-            'label' => 'Licenze da verificare',
-            'description' => 'Dichiarate dal pilota, non ancora controllate.',
+        'licence' => [
+            'label' => 'Licenze da verificare o emettere',
+            'description' => 'Licenze dichiarate dal pilota e richieste di licenza da esaminare o emettere.',
         ],
-        'licence-request' => [
-            'label' => 'Richieste di licenza',
-            'description' => 'L\'iscrizione prosegue quando la licenza viene emessa.',
+        'race-number' => [
+            'label' => 'Numeri di gara da confermare',
+            'description' => 'Scelti dal pilota. Vengono confermati anche insieme all\'iscrizione.',
         ],
-        'payment' => [
-            'label' => 'Pagamenti dei piloti',
-            'description' => 'Non ancora pagate, o non per intero.',
-        ],
-        'competitor' => [
-            'label' => 'Concorrente mancante',
-            'description' => 'Piloti minorenni senza un concorrente.',
-        ],
-        'overdue' => [
-            'label' => 'Saldi scaduti',
-            'description' => 'Oltre la scadenza. Decidi tu se mantenerle.',
-        ],
-        'licence-not-valid' => [
-            'label' => 'Licenze non valide',
-            'description' => 'Non sono licenze pilota, o non valgono nell\'anno del campionato.',
+        'ready' => [
+            'label' => 'Pronte da confermare',
+            'description' => 'È tutto in ordine. Apri ogni iscrizione per confermarla.',
         ],
     ],
 
+    'enrollment_payment_filter' => [
+        'due' => 'Da pagare',
+        'overdue' => 'Scaduto',
+    ],
+
+    'request_status_with_subject' => [
+        'draft' => 'Richiesta ancora in bozza',
+        'submitted' => 'Richiesta da esaminare',
+        'in_review' => 'Richiesta in verifica',
+        'changes_requested' => 'Modifiche richieste al pilota',
+        'verified' => 'Richiesta verificata, licenza da emettere',
+        'forwarded' => 'Richiesta inviata al fornitore',
+        'emitted' => 'Licenza emessa',
+        'rejected' => 'Richiesta respinta',
+    ],
+
+    'request_status_short' => [
+        'draft' => 'In bozza',
+        'submitted' => 'Da esaminare',
+        'in_review' => 'In verifica',
+        'changes_requested' => 'In attesa del titolare',
+        'verified' => 'Da emettere',
+        'forwarded' => 'In verifica',
+        'emitted' => 'Emessa',
+        'rejected' => 'Respinta',
+    ],
+
     'bib_reservation_status' => [
-        'pending' => 'In attesa',
-        'confirmed' => 'Confermata',
-        'released' => 'Liberata',
+        'pending' => 'Da confermare',
+        'confirmed' => 'Confermato',
+        'released' => 'Liberato',
     ],
 
     'request_section' => [
@@ -148,7 +159,7 @@ return [
         'awaiting_payment' => 'Da pagare',
         'payment_submitted' => 'Ricevuta caricata',
         'deposit_paid' => 'Acconto pagato',
-        'paid' => 'Pagata',
+        'paid' => 'Pagato',
     ],
 
     'request_document_status' => [

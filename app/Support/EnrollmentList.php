@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Enums\EnrollmentPaymentFilter;
 use App\Enums\EnrollmentPaymentStatus;
 use App\Enums\EnrollmentStatus;
 use App\Enums\EnrollmentStep;
@@ -15,16 +16,25 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Validation\Rule;
 
 /**
- * The Enrollments the organizer works through, of one championship or of all of them: those in a step, ready to confirm
- * by default, or in a status.
+ * The Enrollments the organizer works through, of one championship or of all of them: the full list, filtered by status
+ * and payment, with those submitted by default, or only those in a step.
  */
 class EnrollmentList
 {
+    /**
+     * The value of the status filter for the Enrollments in any status.
+     */
+    public const ANY_STATUS = 'all';
+
+    private const PER_PAGE = 50;
+
     private const SESSION_KEY = 'enrollments.list';
 
     /**
      * @param  ?Championship  $championship  The championship whose page shows the list, null on the page of all of them
      * @param  ?Championship  $filter  The championship chosen on the page of all of them
+     * @param  ?EnrollmentStep  $step  The step shown, null for the full list
+     * @param  ?EnrollmentStatus  $status  The status the full list is filtered by, null for any
      * @param  LengthAwarePaginator<int, Enrollment>  $enrollments
      * @param  array<string, array<int, int>>  $idsByStep
      * @param  array<string, int>  $countsByStatus
@@ -32,7 +42,9 @@ class EnrollmentList
     private function __construct(
         public readonly ?Championship $championship,
         public readonly ?Championship $filter,
-        public readonly EnrollmentStep|EnrollmentStatus $current,
+        public readonly ?EnrollmentStep $step,
+        public readonly ?EnrollmentStatus $status,
+        public readonly ?EnrollmentPaymentFilter $payment,
         public readonly LengthAwarePaginator $enrollments,
         private readonly array $idsByStep,
         private readonly array $countsByStatus,
@@ -45,7 +57,8 @@ class EnrollmentList
     {
         $request->validate([
             'step' => ['nullable', Rule::enum(EnrollmentStep::class)],
-            'status' => ['nullable', Rule::enum(EnrollmentStatus::class)],
+            'status' => ['nullable', Rule::in([self::ANY_STATUS, ...array_column(EnrollmentStatus::cases(), 'value')])],
+            'payment' => ['nullable', Rule::enum(EnrollmentPaymentFilter::class)],
             'championship' => ['nullable', 'string', Rule::exists(Championship::class, 'uuid')],
         ]);
 
@@ -56,22 +69,35 @@ class EnrollmentList
         $scope = Enrollment::query()
             ->when($championship ?? $filter, fn (Builder $query, Championship $only) => $query->where('championship_id', $only->getKey()));
 
-        $current = $request->enum('status', EnrollmentStatus::class) ?? $request->enum('step', EnrollmentStep::class) ?? EnrollmentStep::Ready;
+        $step = $request->enum('step', EnrollmentStep::class);
+        $status = $request->query('status') === self::ANY_STATUS
+            ? null
+            : $request->enum('status', EnrollmentStatus::class) ?? EnrollmentStatus::Submitted;
+        $payment = $request->enum('payment', EnrollmentPaymentFilter::class);
         $idsByStep = self::idsByStep($scope->clone());
 
-        $enrollments = $scope->clone()
-            ->when(
-                $current instanceof EnrollmentStatus,
-                fn (Builder $query) => $query->where('status', $current),
-                fn (Builder $query) => $query->whereKey($idsByStep[$current->value] ?? []),
-            )
-            ->with(['championship', 'licence.licenceRequest', 'licenceRequest', 'competitorLicence', 'reservations', 'payments'])
+        $query = $scope->clone()
+            ->with(['championship', 'licence.licenceRequest', 'licenceRequest', 'reservations', 'payments'])
             ->orderByDesc(Championship::query()->select('start_at')->whereColumn('championships.id', 'enrollments.championship_id'))
             ->orderBy('championship_id')
-            ->oldest()
-            ->oldest('id')
-            ->paginate(50)
-            ->withQueryString();
+            ->when(
+                $step,
+                fn (Builder $query, EnrollmentStep $step) => $query->whereKey($idsByStep[$step->value] ?? [])->oldest()->oldest('id'),
+                fn (Builder $query) => $query
+                    ->when($status, fn (Builder $query, EnrollmentStatus $status) => $query->where('status', $status))
+                    ->when($payment === EnrollmentPaymentFilter::Due, fn (Builder $query) => $query->active()->whereIn('payment_status', [EnrollmentPaymentStatus::AwaitingPayment, EnrollmentPaymentStatus::DepositPaid]))
+                    ->when($payment === EnrollmentPaymentFilter::Overdue, fn (Builder $query) => $query->overdue())
+                    ->tap(EnrollmentActivity::latestFirst(...)),
+            );
+
+        $enrollments = $query->paginate(self::PER_PAGE);
+
+        // Working through the last page empties it: going back to it shows the page before, not an empty list.
+        if ($enrollments->isEmpty() && $enrollments->currentPage() > 1) {
+            $enrollments = $query->paginate(self::PER_PAGE, page: $enrollments->lastPage());
+        }
+
+        $enrollments->withQueryString();
 
         $countsByStatus = $scope->clone()
             ->toBase()
@@ -86,7 +112,7 @@ class EnrollmentList
             'url' => $request->fullUrl(),
         ]);
 
-        return new self($championship, $filter, $current, $enrollments, $idsByStep, $countsByStatus);
+        return new self($championship, $filter, $step, $status, $payment, $enrollments, $idsByStep, $countsByStatus);
     }
 
     /**
@@ -100,55 +126,40 @@ class EnrollmentList
             return $last['url'];
         }
 
-        return route('championships.enrollments.index', [$enrollment->championship, ...self::parameters($enrollment->status)]);
+        return route('championships.enrollments.index', [$enrollment->championship, 'status' => $enrollment->status->value]);
     }
 
     /**
-     * The query parameter that selects the step or status.
-     *
-     * @return array<string, string>
+     * The name of the list shown.
      */
-    public static function parameters(EnrollmentStep|EnrollmentStatus $entry): array
+    public function title(): string
     {
-        return [$entry instanceof EnrollmentStatus ? 'status' : 'step' => $entry->value];
+        return $this->step?->label() ?? (string) __('All enrollments');
     }
 
     /**
-     * The entries of the menu by group. Licences that can't be enrolled are rare, so their step shows only when needed.
-     *
-     * @return array<string, array<int, EnrollmentStep|EnrollmentStatus>>
+     * How many Enrollments are in the step.
      */
-    public function menu(): array
+    public function count(EnrollmentStep $step): int
     {
-        return [
-            (string) __('Your turn') => EnrollmentStep::yourTurn(),
-            (string) __('Waiting') => EnrollmentStep::waiting(),
-            (string) __('Follow up') => array_values(array_filter(
-                EnrollmentStep::followUp(),
-                fn (EnrollmentStep $step): bool => $step !== EnrollmentStep::LicenceNotValid || $step === $this->current || $this->count($step) > 0,
-            )),
-            (string) __('By status') => EnrollmentStatus::cases(),
-        ];
+        return count($this->idsByStep[$step->value] ?? []);
     }
 
     /**
-     * How many Enrollments are in the step or status.
+     * How many Enrollments are in the status, or in any.
      */
-    public function count(EnrollmentStep|EnrollmentStatus $entry): int
+    public function countInStatus(?EnrollmentStatus $status): int
     {
-        return $entry instanceof EnrollmentStatus
-            ? $this->countsByStatus[$entry->value] ?? 0
-            : count($this->idsByStep[$entry->value] ?? []);
+        return $status === null ? array_sum($this->countsByStatus) : $this->countsByStatus[$status->value] ?? 0;
     }
 
     /**
-     * The first step of the organizer's turn with Enrollments in it, other than the one shown, to go to from an empty
-     * list.
+     * The first step with Enrollments in it, other than the one shown, to go to from an empty list.
      */
     public function nextWithWork(): ?EnrollmentStep
     {
-        foreach (EnrollmentStep::yourTurn() as $step) {
-            if ($step !== $this->current && $this->count($step) > 0) {
+        foreach (EnrollmentStep::cases() as $step) {
+            if ($step !== $this->step && $this->count($step) > 0) {
                 return $step;
             }
         }
@@ -161,17 +172,30 @@ class EnrollmentList
      */
     public function isEmpty(): bool
     {
-        return array_sum($this->countsByStatus) === 0;
+        return $this->countInStatus(null) === 0;
     }
 
     /**
-     * The address of the step or status, on the same page and for the same championship.
+     * The address of the step, or of the full list, on the same page and for the same championship.
      */
-    public function url(EnrollmentStep|EnrollmentStatus $entry): string
+    public function url(?EnrollmentStep $step = null): string
     {
         return $this->championship === null
-            ? route('enrollments.index', array_filter(['championship' => $this->filter?->uuid, ...self::parameters($entry)]))
-            : route('championships.enrollments.index', [$this->championship, ...self::parameters($entry)]);
+            ? route('enrollments.index', array_filter(['championship' => $this->filter?->uuid, 'step' => $step?->value]))
+            : route('championships.enrollments.index', array_filter([$this->championship, 'step' => $step?->value]));
+    }
+
+    /**
+     * The address of the same step, or of the full list with the same filters, on the page of the championship.
+     */
+    public function urlIn(Championship $championship): string
+    {
+        return route('championships.enrollments.index', array_filter([
+            $championship,
+            ...$this->step !== null
+                ? ['step' => $this->step->value]
+                : ['status' => $this->status->value ?? self::ANY_STATUS, 'payment' => $this->payment?->value],
+        ]));
     }
 
     /**
@@ -188,9 +212,8 @@ class EnrollmentList
         $enrollments = $query->active()
             ->where(fn (Builder $query) => $query
                 ->where('status', EnrollmentStatus::Submitted)
-                ->orWhere('payment_status', EnrollmentPaymentStatus::PaymentSubmitted)
-                ->orWhere(fn (Builder $query) => $query->overdue()))
-            ->with(['championship', 'licence.licenceRequest', 'licenceRequest', 'payments'])
+                ->orWhere('payment_status', EnrollmentPaymentStatus::PaymentSubmitted))
+            ->with(['championship', 'licence.licenceRequest', 'licenceRequest', 'payments', 'reservations'])
             ->get();
 
         foreach ($enrollments as $enrollment) {

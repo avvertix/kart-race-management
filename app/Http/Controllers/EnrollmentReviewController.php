@@ -36,7 +36,7 @@ use Illuminate\View\View;
 class EnrollmentReviewController extends Controller
 {
     /**
-     * The Enrollments of all championships by what they still need, or by status, see EnrollmentList.
+     * The Enrollments of all championships, filtered or by what the organizer can do now, see EnrollmentList.
      */
     public function index(Request $request): View
     {

@@ -9,9 +9,9 @@ use App\Actions\Enrollments\CreateEnrollment;
 use App\Actions\Enrollments\RecordEnrollmentPayment;
 use App\Actions\Enrollments\ReviewEnrollmentPayment;
 use App\Actions\SubmitPaymentProof;
+use App\Enums\EnrollmentPaymentFilter;
 use App\Enums\EnrollmentPaymentStatus;
 use App\Enums\EnrollmentStatus;
-use App\Enums\EnrollmentStep;
 use App\Enums\EntitlementMode;
 use App\Models\Championship;
 use App\Models\Enrollment;
@@ -230,9 +230,10 @@ class EnrollmentDepositTest extends TestCase
         app(RecordEnrollmentPayment::class)($enrollment, User::factory()->organizer()->create(), PaymentChannelType::CASH, 30000);
 
         $this->actingAs(User::factory()->organizer()->create())
-            ->get(route('championships.enrollments.index', [$championship, 'step' => EnrollmentStep::Payment->value]))
-            ->assertSee(EnrollmentPaymentStatus::DepositPaid->label())
-            ->assertSee(__(':paid paid, :balance due', ['paid' => '€300.00', 'balance' => '€650.00']));
+            ->get(route('championships.enrollments.index', [$championship, 'payment' => EnrollmentPaymentFilter::Due->value]))
+            ->assertSee(__(':paid of :total paid', ['paid' => '€300.00', 'total' => '€950.00']))
+            ->assertSee('width: 32%', false)
+            ->assertSee(__(':amount to pay', ['amount' => '€650.00']));
     }
 
     /**

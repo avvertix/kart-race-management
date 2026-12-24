@@ -4,16 +4,23 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Actions\Enrollments\RecordEnrollmentPayment;
 use App\Data\HolderData;
+use App\Enums\BibReservationStatus;
+use App\Enums\EnrollmentPaymentFilter;
 use App\Enums\EnrollmentPaymentStatus;
 use App\Enums\EnrollmentStatus;
 use App\Enums\EnrollmentStep;
+use App\Enums\LicenceRequestStatus;
 use App\Enums\LicenceRole;
+use App\Models\BibReservation;
 use App\Models\Championship;
 use App\Models\Enrollment;
 use App\Models\Licence;
 use App\Models\LicenceRequest;
+use App\Models\PaymentChannelType;
 use App\Models\User;
+use App\Support\EnrollmentList;
 use Database\Factories\LicenceFactory;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -35,16 +42,32 @@ class EnrollmentListTest extends TestCase
 
         return [
             'nothing missing' => [[], $verified, [EnrollmentStep::Ready]],
-            'declared licence' => [[], ['verified_at' => null], [EnrollmentStep::LicenceToVerify]],
+            'declared licence' => [[], ['verified_at' => null], [EnrollmentStep::Licence]],
             'payment proof' => [['amount' => 9000, 'payment_status' => EnrollmentPaymentStatus::PaymentSubmitted], $verified, [EnrollmentStep::PaymentProof]],
-            'not paid' => [['amount' => 9000, 'payment_status' => EnrollmentPaymentStatus::AwaitingPayment], $verified, [EnrollmentStep::Payment]],
-            'not paid with a declared licence' => [['amount' => 9000, 'payment_status' => EnrollmentPaymentStatus::AwaitingPayment], ['verified_at' => null], [EnrollmentStep::LicenceToVerify, EnrollmentStep::Payment]],
-            'balance overdue' => [['amount' => 9000, 'payment_status' => EnrollmentPaymentStatus::DepositPaid, 'balance_due_on' => '2020-01-01'], $verified, [EnrollmentStep::Payment, EnrollmentStep::Overdue]],
-            'confirmed with the balance overdue' => [['status' => EnrollmentStatus::Confirmed, 'amount' => 9000, 'payment_status' => EnrollmentPaymentStatus::DepositPaid, 'balance_due_on' => '2020-01-01'], $verified, [EnrollmentStep::Overdue]],
-            'mechanic licence' => [[], [...$verified, 'role' => LicenceRole::Mechanic], [EnrollmentStep::LicenceNotValid]],
-            'licence of another year' => [[], [...$verified, 'validity_year' => 2001], [EnrollmentStep::LicenceNotValid]],
+            'not paid' => [['amount' => 9000, 'payment_status' => EnrollmentPaymentStatus::AwaitingPayment], $verified, []],
+            'not paid with a declared licence' => [['amount' => 9000, 'payment_status' => EnrollmentPaymentStatus::AwaitingPayment], ['verified_at' => null], [EnrollmentStep::Licence]],
+            'payment proof with a declared licence' => [['amount' => 9000, 'payment_status' => EnrollmentPaymentStatus::PaymentSubmitted], ['verified_at' => null], [EnrollmentStep::PaymentProof, EnrollmentStep::Licence]],
+            'confirmed with a payment proof' => [['status' => EnrollmentStatus::Confirmed, 'amount' => 9000, 'payment_status' => EnrollmentPaymentStatus::PaymentSubmitted], $verified, [EnrollmentStep::PaymentProof]],
+            'mechanic licence' => [[], [...$verified, 'role' => LicenceRole::Mechanic], []],
+            'licence of another year' => [[], [...$verified, 'validity_year' => 2001], []],
             'confirmed' => [['status' => EnrollmentStatus::Confirmed], $verified, []],
             'withdrawn' => [['status' => EnrollmentStatus::Withdrawn], $verified, []],
+        ];
+    }
+
+    /**
+     * @return array<string, array{0: LicenceRequestStatus, 1: array<int, EnrollmentStep>}>
+     */
+    public static function requestStatusesAndSteps(): array
+    {
+        return [
+            'draft' => [LicenceRequestStatus::Draft, []],
+            'submitted' => [LicenceRequestStatus::Submitted, [EnrollmentStep::Licence]],
+            'in review' => [LicenceRequestStatus::InReview, [EnrollmentStep::Licence]],
+            'changes requested' => [LicenceRequestStatus::ChangesRequested, []],
+            'verified' => [LicenceRequestStatus::Verified, [EnrollmentStep::Licence]],
+            'with the provider' => [LicenceRequestStatus::Forwarded, [EnrollmentStep::Licence]],
+            'rejected' => [LicenceRequestStatus::Rejected, []],
         ];
     }
 
@@ -54,7 +77,7 @@ class EnrollmentListTest extends TestCase
      * @param  array<int, EnrollmentStep>  $steps
      */
     #[DataProvider('enrollmentsAndSteps')]
-    public function test_an_enrollment_is_in_every_step_it_needs(array $enrollment, array $licence, array $steps): void
+    public function test_an_enrollment_is_in_every_step_the_organizer_can_act_on(array $enrollment, array $licence, array $steps): void
     {
         $championship = Championship::factory()->openForEnrollment()->create();
         Enrollment::factory()->for($championship)->create([
@@ -71,14 +94,40 @@ class EnrollmentListTest extends TestCase
         $this->assertSame($steps, $listedIn);
     }
 
-    public function test_an_enrollment_waiting_for_its_licence_is_in_the_licence_requests(): void
+    /**
+     * @param  array<int, EnrollmentStep>  $steps
+     */
+    #[DataProvider('requestStatusesAndSteps')]
+    public function test_a_licence_request_is_a_step_only_while_the_organizer_can_act_on_it(LicenceRequestStatus $status, array $steps): void
     {
-        $enrollment = Enrollment::factory()->waitingFor(LicenceRequest::factory()->submitted()->create())->create();
+        $licenceRequest = LicenceRequest::factory()->submitted()->create();
+        $enrollment = Enrollment::factory()->waitingFor($licenceRequest)->create();
+        $licenceRequest->update(['status' => $status]);
 
-        $this->assertSame([EnrollmentStep::LicenceRequest], $enrollment->steps());
+        $this->assertSame($steps, $enrollment->fresh()->steps());
+
+        $this->actingAs(User::factory()->organizer()->create())
+            ->get(route('enrollments.index'))
+            ->assertOk()
+            ->assertSee($status->shortLabel());
     }
 
-    public function test_an_underage_driver_without_a_competitor_is_in_the_missing_competitor_step(): void
+    public function test_only_a_pending_race_number_is_to_confirm(): void
+    {
+        $championship = Championship::factory()->openForEnrollment()->create();
+        $picked = $this->readyEnrollment($championship, 'Anna', 'Picked');
+        $confirmed = $this->readyEnrollment($championship, 'Bruno', 'Settled');
+        BibReservation::factory()->for($championship)->pending()->create(['enrollment_id' => $picked->getKey(), 'bib' => 11]);
+        BibReservation::factory()->for($championship)->create(['enrollment_id' => $confirmed->getKey(), 'bib' => 12, 'status' => BibReservationStatus::Confirmed]);
+
+        $this->actingAs(User::factory()->organizer()->create())
+            ->get(route('enrollments.index', ['step' => EnrollmentStep::RaceNumber->value]))
+            ->assertOk()
+            ->assertSee('Anna Picked')
+            ->assertDontSee('Bruno Settled');
+    }
+
+    public function test_an_underage_driver_without_a_competitor_is_not_ready_and_shows_it(): void
     {
         $holder = LicenceFactory::holder('Luca', 'Rossi');
         $holder->birth_date = now()->subYears(12)->toDateString();
@@ -87,7 +136,11 @@ class EnrollmentListTest extends TestCase
             ->for(Championship::factory()->openForEnrollment(requiresCompetitor: true))
             ->create(['licence_id' => Licence::factory()->verified()->create(['holder' => $holder])]);
 
-        $this->assertSame([EnrollmentStep::Competitor], $enrollment->steps());
+        $this->assertSame([], $enrollment->steps());
+
+        $this->actingAs(User::factory()->organizer()->create())
+            ->get(route('enrollments.index'))
+            ->assertSee(__('Competitor missing'));
     }
 
     public function test_the_organizer_sees_the_enrollments_of_all_championships_and_filters_one(): void
@@ -112,7 +165,7 @@ class EnrollmentListTest extends TestCase
             ->get(route('enrollments.index', ['championship' => (string) $current->uuid]))
             ->assertSee('Anna First')
             ->assertDontSee('Bruno Second')
-            ->assertSee(route('enrollments.index', ['championship' => (string) $current->uuid, 'step' => EnrollmentStep::Payment->value]));
+            ->assertSee(route('enrollments.index', ['championship' => (string) $current->uuid, 'step' => EnrollmentStep::PaymentProof->value]));
     }
 
     public function test_an_empty_step_leads_to_the_next_one_with_enrollments_to_process(): void
@@ -126,8 +179,7 @@ class EnrollmentListTest extends TestCase
             ->assertSee(__('This step is done'))
             ->assertSee('href="'.$readyUrl.'"', false)
             ->assertSee(__('Next: :step (:count)', ['step' => EnrollmentStep::Ready->label(), 'count' => 1]))
-            ->assertSee('<option value="'.route('enrollments.index', ['step' => EnrollmentStep::PaymentProof->value]).'" selected>', false)
-            ->assertSee(EnrollmentStep::Ready->label().' (1)');
+            ->assertSee(EnrollmentStep::Ready->label());
 
         $this->actingAs(User::factory()->organizer()->create())
             ->get($readyUrl)
@@ -179,8 +231,85 @@ class EnrollmentListTest extends TestCase
     public function test_an_unknown_step_or_championship_is_refused(): void
     {
         $this->actingAs(User::factory()->organizer()->create())
-            ->get(route('enrollments.index', ['step' => 'unknown', 'championship' => 'unknown']))
-            ->assertSessionHasErrors(['step', 'championship']);
+            ->get(route('enrollments.index', ['step' => 'unknown', 'status' => 'unknown', 'payment' => 'unknown', 'championship' => 'unknown']))
+            ->assertSessionHasErrors(['step', 'status', 'payment', 'championship']);
+    }
+
+    public function test_the_full_list_shows_those_in_progress_and_filters_by_status_and_payment(): void
+    {
+        $championship = Championship::factory()->openForEnrollment()->create();
+        $this->readyEnrollment($championship, 'Anna', 'Settled');
+        $this->readyEnrollment($championship, 'Bruno', 'Unpaid')->update(['amount' => 9000, 'payment_status' => EnrollmentPaymentStatus::AwaitingPayment]);
+        $this->readyEnrollment($championship, 'Carla', 'Proof')->update(['amount' => 9000, 'payment_status' => EnrollmentPaymentStatus::PaymentSubmitted]);
+        $this->readyEnrollment($championship, 'Dario', 'Overdue')->update(['status' => EnrollmentStatus::Confirmed, 'amount' => 9000, 'payment_status' => EnrollmentPaymentStatus::DepositPaid, 'balance_due_on' => '2020-01-01']);
+        $this->readyEnrollment($championship, 'Elena', 'Gone')->update(['status' => EnrollmentStatus::Withdrawn, 'amount' => 9000, 'payment_status' => EnrollmentPaymentStatus::AwaitingPayment]);
+
+        $this->assertListed(['Anna Settled', 'Bruno Unpaid', 'Carla Proof'], []);
+        $this->assertListed(['Elena Gone'], ['status' => EnrollmentStatus::Withdrawn->value]);
+        $this->assertListed(['Anna Settled', 'Bruno Unpaid', 'Carla Proof', 'Dario Overdue', 'Elena Gone'], ['status' => EnrollmentList::ANY_STATUS]);
+        $this->assertListed(['Bruno Unpaid'], ['payment' => EnrollmentPaymentFilter::Due->value]);
+        $this->assertListed(['Bruno Unpaid', 'Dario Overdue'], ['status' => EnrollmentList::ANY_STATUS, 'payment' => EnrollmentPaymentFilter::Due->value]);
+        $this->assertListed(['Dario Overdue'], ['status' => EnrollmentList::ANY_STATUS, 'payment' => EnrollmentPaymentFilter::Overdue->value]);
+    }
+
+    public function test_the_full_list_starts_with_the_latest_activity_and_says_what_it_was(): void
+    {
+        $championship = Championship::factory()->openForEnrollment()->create();
+
+        $this->travelTo('2026-11-01 10:00');
+        $paid = $this->readyEnrollment($championship, 'Anna', 'Paid');
+        $numbered = $this->readyEnrollment($championship, 'Bruno', 'Numbered');
+        $licenceRequest = LicenceRequest::factory()->submitted()->create(['holder' => $this->adult('Carla', 'Requested')]);
+        Enrollment::factory()->for($championship)->waitingFor($licenceRequest)->create();
+
+        $this->travelTo('2026-11-02 10:00');
+        $this->readyEnrollment($championship, 'Dario', 'Quiet');
+
+        $this->travelTo('2026-11-03 10:00');
+        $licenceRequest->update(['status' => LicenceRequestStatus::InReview]);
+
+        $this->travelTo('2026-11-04 10:00');
+        BibReservation::factory()->for($championship)->pending()->create(['enrollment_id' => $numbered->getKey(), 'bib' => 11]);
+
+        $this->travelTo('2026-11-05 10:00');
+        $paid->update(['amount' => 9000, 'payment_status' => EnrollmentPaymentStatus::AwaitingPayment]);
+        app(RecordEnrollmentPayment::class)($paid, User::factory()->organizer()->create(), PaymentChannelType::CASH, 9000);
+
+        $this->actingAs(User::factory()->organizer()->create())
+            ->get(route('enrollments.index'))
+            ->assertOk()
+            ->assertSeeInOrder([
+                'Anna Paid', __('Payment confirmed'),
+                'Bruno Numbered', __('Race number picked'),
+                'Carla Requested', LicenceRequestStatus::InReview->subjectLabel(),
+                'Dario Quiet', __('Enrollment submitted'),
+            ]);
+    }
+
+    public function test_the_list_has_fifty_enrollments_a_page_and_goes_back_to_the_last_page_with_some(): void
+    {
+        $championship = Championship::factory()->openForEnrollment()->create();
+
+        foreach (range(1, 51) as $position) {
+            $this->readyEnrollment($championship, 'Driver', "Number{$position}End");
+        }
+
+        $step = ['step' => EnrollmentStep::Ready->value];
+        $this->actingAs(User::factory()->organizer()->create());
+
+        $this->get(route('enrollments.index', $step))
+            ->assertOk()
+            ->assertSee(['Number1End', 'Number50End'])
+            ->assertDontSee('Number51End')
+            ->assertSee(route('enrollments.index', [...$step, 'page' => 2]));
+
+        foreach ([2, 3] as $page) {
+            $this->get(route('enrollments.index', [...$step, 'page' => $page]))
+                ->assertOk()
+                ->assertSee('Number51End')
+                ->assertDontSee('Number50End')
+                ->assertDontSee(__('This step is done'));
+        }
     }
 
     public function test_the_number_of_queries_does_not_grow_with_the_enrollments(): void
@@ -197,6 +326,25 @@ class EnrollmentListTest extends TestCase
         $this->readyEnrollment($championship, 'Dario', 'Fourth');
 
         $this->assertSame($withTwo, $this->countQueriesOfTheList());
+    }
+
+    /**
+     * @param  array<int, string>  $names
+     * @param  array<string, string>  $filters
+     */
+    private function assertListed(array $names, array $filters): void
+    {
+        $content = (string) $this->actingAs(User::factory()->organizer()->create())
+            ->get(route('enrollments.index', $filters))
+            ->assertOk()
+            ->getContent();
+
+        $listed = array_values(array_filter(
+            ['Anna Settled', 'Bruno Unpaid', 'Carla Proof', 'Dario Overdue', 'Elena Gone'],
+            fn (string $name): bool => str_contains($content, $name),
+        ));
+
+        $this->assertSame($names, $listed);
     }
 
     private function countQueriesOfTheList(): int

@@ -81,42 +81,53 @@ return [
     ],
 
     'enrollment_step' => [
+        'payment-proof' => [
+            'label' => 'Payments to verify',
+            'description' => 'Compare the uploaded proof with the bank account.',
+        ],
+        'licence' => [
+            'label' => 'Licences to verify or emit',
+            'description' => 'Licences declared by the driver, and licence requests to review or emit.',
+        ],
+        'race-number' => [
+            'label' => 'Race numbers to confirm',
+            'description' => 'Picked by the driver. They are also confirmed with the enrollment.',
+        ],
         'ready' => [
             'label' => 'Ready to confirm',
             'description' => 'Everything is in order. Open each one to confirm it.',
         ],
-        'payment-proof' => [
-            'label' => 'Payment proofs',
-            'description' => 'Compare the uploaded proof with the bank account.',
-        ],
-        'licence-to-verify' => [
-            'label' => 'Licences to verify',
-            'description' => 'Declared by the driver, not checked yet.',
-        ],
-        'licence-request' => [
-            'label' => 'Licence requests',
-            'description' => 'The enrollment moves on when the licence is emitted.',
-        ],
-        'payment' => [
-            'label' => 'Driver payments',
-            'description' => 'Not paid yet, or not in full.',
-        ],
-        'competitor' => [
-            'label' => 'Missing competitor',
-            'description' => 'Underage drivers without a competitor.',
-        ],
-        'overdue' => [
-            'label' => 'Overdue balances',
-            'description' => 'Past the due date. You decide whether to keep them.',
-        ],
-        'licence-not-valid' => [
-            'label' => 'Licences not valid',
-            'description' => 'Not a driver licence, or not valid in the championship year.',
-        ],
+    ],
+
+    'enrollment_payment_filter' => [
+        'due' => 'To pay',
+        'overdue' => 'Overdue',
+    ],
+
+    'request_status_with_subject' => [
+        'draft' => 'Request still a draft',
+        'submitted' => 'Request to review',
+        'in_review' => 'Request in review',
+        'changes_requested' => 'Changes requested to the driver',
+        'verified' => 'Request verified, licence to emit',
+        'forwarded' => 'Request sent to the provider',
+        'emitted' => 'Licence emitted',
+        'rejected' => 'Request rejected',
+    ],
+
+    'request_status_short' => [
+        'draft' => 'In draft',
+        'submitted' => 'Ready to review',
+        'in_review' => 'Under review',
+        'changes_requested' => 'Waiting on holder',
+        'verified' => 'Ready to emit',
+        'forwarded' => 'Under review',
+        'emitted' => 'Emitted',
+        'rejected' => 'Rejected',
     ],
 
     'bib_reservation_status' => [
-        'pending' => 'Pending',
+        'pending' => 'To confirm',
         'confirmed' => 'Confirmed',
         'released' => 'Released',
     ],

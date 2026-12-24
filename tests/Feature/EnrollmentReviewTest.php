@@ -27,7 +27,7 @@ class EnrollmentReviewTest extends TestCase
     use EnablesLicencesAndEnrollments;
     use FastRefreshDatabase;
 
-    public function test_the_organizer_lists_the_submitted_enrollments_oldest_first(): void
+    public function test_the_organizer_lists_the_submitted_enrollments_latest_first(): void
     {
         $championship = $this->championshipWithEnrollment();
         $organizer = User::factory()->organizer()->create();
@@ -45,7 +45,7 @@ class EnrollmentReviewTest extends TestCase
         $this->actingAs($organizer)
             ->get(route('championships.enrollments.index', $championship))
             ->assertSuccessful()
-            ->assertSeeInOrder(['Anna First', 'Bruno Second'])
+            ->assertSeeInOrder(['Bruno Second', 'Anna First'])
             ->assertDontSee('Carla Confirmed');
 
         $this->actingAs($organizer)

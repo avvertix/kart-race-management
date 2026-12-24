@@ -2,13 +2,14 @@
 
 Race numbers are first confirmed, first served. Confirm enrollments in the order they were submitted.
 
-1. **Open *Enrollments*** in the main menu for all championships, or the *Enrollments* tab of one championship. The menu on the side groups them by what they need, oldest first within each championship:
-   - *Your turn*: ready to confirm, payment proofs to check, declared licences to verify;
-   - *Waiting*: for the licence to be emitted, the driver's payment, or a competitor;
-   - *Follow up*: overdue balances and, when there are any, licences that can't be enrolled;
-   - *By status*: every enrollment, also confirmed, rejected and withdrawn.
+1. **Open *Enrollments*** in the main menu for all championships, or the *Enrollments* tab of one championship. Each row shows where the payment, the race number and the licence stand. The menu on the side has:
+   - *All enrollments*: those in progress, latest activity first within each championship. Filter by status for the confirmed, rejected and withdrawn ones, and by payment for those to pay or overdue;
+   - *Payments to verify*: a payment proof is uploaded;
+   - *Licences to verify or emit*: a declared licence to verify, or a licence request to review or emit;
+   - *Race numbers to confirm*: picked by the driver and not confirmed yet;
+   - *Ready to confirm*: nothing is missing.
 
-   An enrollment that needs two things is listed under both. *Back to the enrollments* returns you to the list you came from.
+   The last four are what you can do now, oldest first. An enrollment that needs two things is listed under both; one that only waits for the driver is just in *All enrollments*. *Back to the enrollments* returns you to the list you came from.
 2. **Open an enrollment and check:**
    - the Licence is a driver licence valid for the championship year. If the enrollment still waits for a Licence Request, wait. When the driver filled in more than one request by mistake, *Change licence request* moves the enrollment to the right one, while the enrollment is submitted: a request for another year moves to the championship's year, and the renewal covered by the option moves with the enrollment, so the request left behind goes back to its own payment. The enrollment keeps its payment and race number;
    - a Declared Licence is verified. Verify it from the same screen;

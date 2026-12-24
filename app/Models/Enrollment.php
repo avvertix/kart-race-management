@@ -565,8 +565,8 @@ class Enrollment extends Model implements Payable
     }
 
     /**
-     * The steps the Enrollment is in for the organizer: every one it still needs, or ready to confirm when nothing is
-     * missing, see missingForConfirmation(). A closed one is in none.
+     * The steps the Enrollment is in for the organizer: every one they can act on now, or ready to confirm when nothing is
+     * missing, see missingForConfirmation(). A closed one, or one that only waits for the driver, is in none.
      *
      * @return array<int, EnrollmentStep>
      */
@@ -577,18 +577,23 @@ class Enrollment extends Model implements Payable
         }
 
         $isSubmitted = $this->status === EnrollmentStatus::Submitted;
-        $submittedLicence = $isSubmitted ? $this->licence : null;
 
         return array_values(array_filter([
-            $isSubmitted && $this->missingForConfirmation() === [] ? EnrollmentStep::Ready : null,
             $this->hasPaymentUnderReview() ? EnrollmentStep::PaymentProof : null,
-            $submittedLicence !== null && ! $submittedLicence->isVerifiedOrEmitted() ? EnrollmentStep::LicenceToVerify : null,
-            $isSubmitted && $submittedLicence === null ? EnrollmentStep::LicenceRequest : null,
-            $isSubmitted && ! $this->isPaymentSettled() && ! $this->hasPaymentUnderReview() ? EnrollmentStep::Payment : null,
-            $submittedLicence !== null && $this->isMissingCompetitor() ? EnrollmentStep::Competitor : null,
-            $this->isOverdue() ? EnrollmentStep::Overdue : null,
-            $submittedLicence !== null && ($submittedLicence->role !== LicenceRole::Driver || $submittedLicence->validity_year !== $this->championship->start_at->year) ? EnrollmentStep::LicenceNotValid : null,
+            $isSubmitted && $this->isLicenceAwaitingOrganizer() ? EnrollmentStep::Licence : null,
+            $isSubmitted && $this->reservations->contains('status', BibReservationStatus::Pending) ? EnrollmentStep::RaceNumber : null,
+            $isSubmitted && $this->missingForConfirmation() === [] ? EnrollmentStep::Ready : null,
         ]));
+    }
+
+    /**
+     * Whether the organizer has to verify the declared Licence, or to review or emit the Licence Request.
+     */
+    public function isLicenceAwaitingOrganizer(): bool
+    {
+        return $this->licence !== null
+            ? ! $this->licence->isVerifiedOrEmitted()
+            : $this->licenceRequest?->status->isAwaitingOrganizer() === true;
     }
 
     /**

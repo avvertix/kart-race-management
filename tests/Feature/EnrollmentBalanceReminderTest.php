@@ -10,8 +10,8 @@ use App\Actions\Enrollments\RejectEnrollment;
 use App\Actions\Enrollments\ReviewEnrollmentPayment;
 use App\Actions\Enrollments\WithdrawEnrollment;
 use App\Actions\SubmitPaymentProof;
+use App\Enums\EnrollmentPaymentFilter;
 use App\Enums\EnrollmentStatus;
-use App\Enums\EnrollmentStep;
 use App\Enums\NotificationType;
 use App\Models\Championship;
 use App\Models\Enrollment;
@@ -20,6 +20,7 @@ use App\Models\Licence;
 use App\Models\PaymentChannelType;
 use App\Models\User;
 use App\Notifications\EnrollmentBalanceDue;
+use App\Support\EnrollmentList;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
@@ -140,17 +141,17 @@ class EnrollmentBalanceReminderTest extends TestCase
 
         $this->actingAs($organizer)
             ->get(route('championships.enrollments.index', [$overdue->championship, 'status' => EnrollmentStatus::Confirmed->value]))
-            ->assertSeeInOrder(['O100001', __('Overdue'), 'N100001']);
+            ->assertSeeInOrder(['N100001', __('Overdue'), 'O100001']);
 
         $this->actingAs($organizer)
-            ->get(route('championships.enrollments.index', [$overdue->championship, 'step' => EnrollmentStep::Overdue->value]))
+            ->get(route('championships.enrollments.index', [$overdue->championship, 'status' => EnrollmentList::ANY_STATUS, 'payment' => EnrollmentPaymentFilter::Overdue->value]))
             ->assertSee('O100001')
             ->assertDontSee('N100001');
 
         $this->actingAs($organizer)
             ->get(route('dashboard'))
             ->assertSee(trans_choice(':count overdue balance|:count overdue balances', 1, ['count' => 1]))
-            ->assertSee(route('championships.enrollments.index', [$overdue->championship, 'step' => EnrollmentStep::Overdue->value]), false);
+            ->assertSee(route('championships.enrollments.index', [$overdue->championship, 'status' => EnrollmentList::ANY_STATUS, 'payment' => EnrollmentPaymentFilter::Overdue->value]));
 
         $this->actingAs($overdue->user)
             ->get(route('dashboard'))

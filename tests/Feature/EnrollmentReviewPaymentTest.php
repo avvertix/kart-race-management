@@ -77,7 +77,7 @@ class EnrollmentReviewPaymentTest extends TestCase
         $this->assertSame(EnrollmentPaymentStatus::PaymentSubmitted, $enrollment->fresh()->payment_status);
     }
 
-    public function test_the_enrollments_list_tells_what_each_one_is_missing(): void
+    public function test_the_enrollments_list_tells_where_the_number_and_licence_of_each_one_stand(): void
     {
         $championship = $this->championship();
         $ready = Enrollment::factory()->for($championship)->create([
@@ -91,8 +91,8 @@ class EnrollmentReviewPaymentTest extends TestCase
         $this->actingAs(User::factory()->organizer()->create())
             ->get(route('championships.enrollments.index', [$championship, 'status' => EnrollmentStatus::Submitted->value]))
             ->assertOk()
-            ->assertSeeInOrder(['R100001', '42', __('Ready to confirm')])
-            ->assertSeeInOrder(['U100001', __('The declared licence is not verified yet.')]);
+            ->assertSeeInOrder(['42', 'R100001', __('Verified')])
+            ->assertSeeInOrder([__('To verify'), 'U100001']);
     }
 
     public function test_a_number_confirmed_before_payment_is_released_when_the_enrollment_is_rejected(): void

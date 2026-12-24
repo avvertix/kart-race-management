@@ -75,6 +75,30 @@ enum LicenceRequestStatus: string
     }
 
     /**
+     * The name of the status naming the request too, where the status alone could be read as the Enrollment's.
+     */
+    public function subjectLabel(): string
+    {
+        return trans("licences.request_status_with_subject.{$this->value}");
+    }
+
+    /**
+     * The name of the status where a heading already says it is about the licence.
+     */
+    public function shortLabel(): string
+    {
+        return trans("licences.request_status_short.{$this->value}");
+    }
+
+    /**
+     * Whether the organizer has to review the request or emit the licence.
+     */
+    public function isAwaitingOrganizer(): bool
+    {
+        return in_array($this, [...self::underReview(), ...self::verified()], true);
+    }
+
+    /**
      * Whether the requester can change the request: freely as a draft, only the flagged parts after a change request.
      */
     public function isEditableByRequester(): bool

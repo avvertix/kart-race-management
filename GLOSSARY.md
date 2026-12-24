@@ -58,6 +58,10 @@ A Licence Request for a holder who had a Licence the previous year, identified b
 A single event of one championship that Drivers register for. Everyone in it follows the same fee rules: two groups that pay differently on the same day are two Races. Its results can count towards several rankings.
 _Avoid_: Round, event
 
+**Race Day**:
+The Races of different championships held at the same track on the same day; a Race lasting more than one day belongs to the Race Day of its first day. Statistics can add its Races up as one: a Driver racing in two of its Races counts twice.
+_Avoid_: Race Meeting, Race Weekend, event
+
 **Race Fee**:
 What a Driver pays to take part in a Race, tires excluded. It is the Race's own fee when it has one, otherwise the Category's, otherwise the championship's. A Participant keeps the fee they registered with, unless their Category changes or the organizer recalculates the Race.
 _Avoid_: Registration price, participation cost, enrollment fee

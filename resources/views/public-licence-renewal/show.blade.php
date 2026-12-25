@@ -59,8 +59,8 @@
                     <h3 class="font-semibold text-zinc-800">{{ __('How it works') }}</h3>
                     <ol class="list-decimal pl-5 space-y-1 text-zinc-700">
                         <li>{{ __('Sign in and open My licences. Start from last year\'s licence when it is in your account, or from your race registrations: they fill in the request for you.') }}</li>
-                        <li>{{ __('Choose the licence, fill in the holder\'s details and upload the documents. You can stop at any time: the request stays saved as a draft.') }}</li>
-                        <li>{{ __('Submit the request. The organizer checks it and may ask you to fix something.') }}</li>
+                        <li>{{ __('Choose the licence, fill in the holder\'s details and upload the documents. You can stop at any time and come back later.') }}</li>
+                        <li>{{ __('The organizer checks each part as you add it, and may ask you to fix something.') }}</li>
                         <li>{{ __('Pay the amount the organizer sets. The licence is then requested to the provider and appears in your account.') }}</li>
                     </ol>
                     <p class="text-sm text-zinc-600">{{ __('Enrolling in a championship? Some enrollment options include the licence: choose one of them and you pay nothing more for it.') }}</p>

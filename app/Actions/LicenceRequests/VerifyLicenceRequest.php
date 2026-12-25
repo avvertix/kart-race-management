@@ -16,10 +16,10 @@ use Illuminate\Validation\ValidationException;
 class VerifyLicenceRequest
 {
     /**
-     * Finish the review without changes to ask: every document viewed and no comment left. The amount, in cents, is what the
+     * Verify the request: nothing missing, the details and every document viewed, and no comment left. The amount, in cents, is what the
      * requester pays next; a request covered by an Enrollment needs none.
      *
-     * @throws ValidationException when the request is not being reviewed, a document is not viewed, a comment is left or the amount is missing
+     * @throws ValidationException when the request is not being checked, something is missing, not viewed or commented, or the amount is missing
      */
     public function __invoke(LicenceRequest $licenceRequest, User $organizer, ?int $amount): LicenceRequest
     {
@@ -41,7 +41,13 @@ class VerifyLicenceRequest
             }
 
             if (! $locked->hasResolvedAllChanges()) {
-                throw ValidationException::withMessages(['request' => __('Remove the comments or request changes.')]);
+                throw ValidationException::withMessages(['request' => __('Some comments are not fixed yet: wait for the driver, or remove them.')]);
+            }
+
+            $locked->ensureNothingIsMissing();
+
+            if ($locked->details_viewed_at === null) {
+                throw ValidationException::withMessages(['request' => __('Mark the details as viewed first.')]);
             }
 
             if (! $locked->isEveryDocumentViewed()) {

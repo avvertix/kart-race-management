@@ -13,9 +13,9 @@ use Illuminate\Validation\ValidationException;
 class RemoveLicenceRequestFlag
 {
     /**
-     * Remove a section flag not sent to the requester yet.
+     * Remove a section flag the requester didn't fix yet.
      *
-     * @throws ValidationException when the flag was already sent or fixed
+     * @throws ValidationException when the request is no longer being checked, or the flag was already fixed
      */
     public function __invoke(LicenceRequestChangeRequest $changeRequest, User $organizer): void
     {
@@ -23,7 +23,7 @@ class RemoveLicenceRequestFlag
             $changeRequest->licenceRequest->lockForReview(
                 LicenceRequestStatus::underReview(),
                 $organizer,
-                __('The flag was already sent to the requester.'),
+                __('You can comment only until the request is verified.'),
             );
 
             $changeRequest = $changeRequest->fresh();

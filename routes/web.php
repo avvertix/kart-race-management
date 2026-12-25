@@ -91,7 +91,6 @@ use App\Http\Controllers\UpdateChampionshipPaymentSettingsController;
 use App\Http\Controllers\UpdateChampionshipRegistrationFormController;
 use App\Http\Controllers\UpdateRaceScoringController;
 use App\Http\Controllers\UserController;
-use App\Livewire\LicenceRequestForm;
 use App\Livewire\LicenceRequestReview;
 use App\Livewire\LinkedDrivers;
 use Avvertix\AgentRequest\LaravelAgentRequest\Http\Middleware\DenyAgentMiddleware;
@@ -385,7 +384,7 @@ Route::middleware([
     Route::post('licence-requests/{licenceRequest}/payment', [LicenceRequestController::class, 'pay'])
         ->middleware('throttle:10,10')
         ->name('licence-requests.payment.store');
-    Route::livewire('licence-requests/{licenceRequest}/edit', LicenceRequestForm::class)->name('licence-requests.edit');
+    Route::get('licence-requests/{licenceRequest}/edit', [LicenceRequestController::class, 'edit'])->name('licence-requests.edit');
     Route::delete('licence-requests/{licenceRequest}', [LicenceRequestController::class, 'destroy'])->name('licence-requests.destroy');
     Route::get('licence-requests/{licenceRequest}/documents/{document}', [LicenceRequestController::class, 'document'])->name('licence-requests.documents.show');
     Route::get('licence-requests/{licenceRequest}/forms/{document}', [LicenceRequestController::class, 'form'])->name('licence-requests.forms.show');

@@ -56,10 +56,10 @@ return [
     ],
 
     'request_status' => [
-        'draft' => 'Bozza',
-        'submitted' => 'Inviata',
-        'in_review' => 'In verifica',
-        'changes_requested' => 'Modifiche richieste',
+        'draft' => 'Da completare',
+        'submitted' => 'In corso',
+        'to_check' => 'Da controllare',
+        'waiting_requester' => 'In attesa del pilota',
         'verified' => 'Verificata',
         'forwarded' => 'Presso l\'ente',
         'sent_to_provider' => 'Inviata all\'ente',
@@ -109,10 +109,10 @@ return [
     ],
 
     'request_status_with_subject' => [
-        'draft' => 'Richiesta ancora in bozza',
-        'submitted' => 'Richiesta da esaminare',
-        'in_review' => 'Richiesta in verifica',
-        'changes_requested' => 'Modifiche richieste al pilota',
+        'draft' => 'Richiesta di licenza da completare',
+        'submitted' => 'Richiesta di licenza in corso',
+        'to_check' => 'Richiesta di licenza da controllare',
+        'waiting_requester' => 'Richiesta di licenza in attesa del pilota',
         'verified' => 'Richiesta verificata, licenza da emettere',
         'forwarded' => 'Richiesta inviata al fornitore',
         'emitted' => 'Licenza emessa',
@@ -120,10 +120,10 @@ return [
     ],
 
     'request_status_short' => [
-        'draft' => 'In bozza',
-        'submitted' => 'Da esaminare',
-        'in_review' => 'In verifica',
-        'changes_requested' => 'In attesa del titolare',
+        'draft' => 'Dati mancanti',
+        'submitted' => 'In corso',
+        'to_check' => 'Da controllare',
+        'waiting_requester' => 'In attesa del pilota',
         'verified' => 'Da emettere',
         'forwarded' => 'In verifica',
         'emitted' => 'Emessa',
@@ -142,6 +142,18 @@ return [
         'parents' => 'Genitori o tutori',
         'documents' => 'Documenti',
         'forms' => 'Moduli da firmare',
+    ],
+
+    'checklist_state' => [
+        'to_do' => 'Da fare',
+        'being_checked' => 'In verifica',
+        'to_fix' => 'Da correggere',
+        'done' => 'Fatto',
+    ],
+
+    'request_turn' => [
+        'organizer' => 'Da controllare',
+        'requester' => 'In attesa del pilota',
     ],
 
     'request_payment_status' => [
@@ -167,7 +179,7 @@ return [
     ],
 
     'request_document_status' => [
-        'pending' => 'Da verificare',
+        'pending' => 'Da controllare',
         'accepted' => 'Visto',
         'flagged' => 'Da correggere',
     ],

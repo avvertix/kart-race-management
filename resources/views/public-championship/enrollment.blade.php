@@ -54,7 +54,7 @@
                                         <li class="relative flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-orange-50">
                                             <div class="min-w-0">
                                                 <a href="{{ route('my-enrollments.show', $item) }}" class="font-medium text-zinc-900">
-                                                    <span class="absolute inset-0"></span>{{ $item->holder()?->fullName() ?? __('Holder not filled in yet') }}
+                                                    <span class="absolute inset-0"></span>{{ $item->driverName() }}
                                                 </a>
                                                 <p class="text-sm">@include('partials.enrollment-next-step', ['enrollment' => $item, 'progress' => $progress[$item->getKey()]])</p>
                                             </div>
@@ -72,7 +72,7 @@
                                         @foreach ($closedEnrollments as $item)
                                             <li class="relative flex flex-wrap items-center justify-between gap-3 px-4 py-2 hover:bg-orange-50">
                                                 <a href="{{ route('my-enrollments.show', $item) }}" class="text-sm font-medium text-zinc-900">
-                                                    <span class="absolute inset-0"></span>{{ $item->holder()?->fullName() ?? __('Holder not filled in yet') }}
+                                                    <span class="absolute inset-0"></span>{{ $item->driverName() }}
                                                 </a>
                                                 <span class="text-sm text-zinc-600">{{ $item->status->label() }}</span>
                                             </li>

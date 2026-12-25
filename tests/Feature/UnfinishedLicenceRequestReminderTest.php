@@ -84,17 +84,19 @@ class UnfinishedLicenceRequestReminderTest extends TestCase
         $championship = Championship::factory()->openForEnrollment()->create();
 
         $enrolled = $this->enrolledRequest($championship, EnrollmentStatus::Submitted);
-        $toFix = LicenceRequest::factory()->changesRequested()->create();
+        $toFix = LicenceRequest::factory()->completed()->withAllDocuments()->create();
+        $toFix->changeRequests()->create(['section' => LicenceRequestSection::Holder, 'note' => 'Check the birth place.']);
+        $missingDocuments = LicenceRequest::factory()->submitted()->create();
         $withdrawn = $this->enrolledRequest($championship, EnrollmentStatus::Withdrawn);
         $rejected = $this->enrolledRequest($championship, EnrollmentStatus::Rejected);
-        $withOrganizer = LicenceRequest::factory()->submitted()->create();
+        $withOrganizer = LicenceRequest::factory()->completed()->withAllDocuments()->create();
         $verified = LicenceRequest::factory()->verified()->create();
         $pastYear = LicenceRequest::factory()->create(['validity_year' => 2025]);
 
         $this->travel(4)->days();
         $this->remind();
 
-        foreach ([$enrolled, $toFix] as $licenceRequest) {
+        foreach ([$enrolled, $toFix, $missingDocuments] as $licenceRequest) {
             Notification::assertSentToTimes($licenceRequest->user, LicenceRequestUnfinished::class, 1);
         }
 
@@ -103,11 +105,11 @@ class UnfinishedLicenceRequestReminderTest extends TestCase
         }
     }
 
-    public function test_the_email_lists_what_is_missing_and_opens_the_form(): void
+    public function test_the_email_lists_what_is_missing_and_opens_the_checklist(): void
     {
         $championship = Championship::factory()->openForEnrollment()->create(['title' => 'BKQ 2027']);
-        $licenceRequest = LicenceRequest::factory()->withLicenceAndHolder()->create();
-        Enrollment::factory()->for($championship)->waitingFor($licenceRequest)->create();
+        $licenceRequest = LicenceRequest::factory()->submitted()->create();
+        $enrollment = Enrollment::factory()->for($championship)->waitingFor($licenceRequest)->create();
         LicenceRequestDocument::factory()->for($licenceRequest)->create(['document' => LicenceDocument::IdentityDocument]);
 
         $text = $this->emailText($licenceRequest);
@@ -120,20 +122,18 @@ class UnfinishedLicenceRequestReminderTest extends TestCase
         $licenceRequest->user->notify(new LicenceRequestUnfinished($licenceRequest));
 
         $this->actingAs($licenceRequest->user)
+            ->followingRedirects()
             ->get(route('notifications.open', $licenceRequest->user->notifications()->sole()->getKey()))
-            ->assertRedirect(route('licence-requests.edit', $licenceRequest));
+            ->assertViewIs('my-enrollment.show')
+            ->assertViewHas('enrollment', fn (Enrollment $shown): bool => $shown->is($enrollment));
     }
 
     public function test_the_email_lists_only_what_the_organizer_flagged(): void
     {
-        $licenceRequest = LicenceRequest::factory()->changesRequested()->withAllDocuments()->create();
+        $licenceRequest = LicenceRequest::factory()->submitted()->withAllDocuments()->create();
         $licenceRequest->changeRequests()->create(['section' => LicenceRequestSection::Holder, 'note' => 'Check the birth place.']);
 
-        $this->assertStringContainsString(__('Still to fix: :items.', ['items' => LicenceRequestSection::Holder->label()]), $this->emailText($licenceRequest));
-
-        $licenceRequest->resolveChangeRequests(LicenceRequestSection::Holder);
-
-        $this->assertStringContainsString(__('Everything is there: review the request and send it.'), $this->emailText($licenceRequest));
+        $this->assertStringContainsString(__('Still to fix or add: :items.', ['items' => LicenceRequestSection::Holder->label()]), $this->emailText($licenceRequest));
     }
 
     public function test_the_email_can_be_turned_off_from_the_notification_settings(): void

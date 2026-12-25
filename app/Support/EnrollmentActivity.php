@@ -46,7 +46,7 @@ class EnrollmentActivity
             $licence?->source === LicenceSource::Emitted
                 ? [__('Licence emitted'), $licence->created_at]
                 : [__('Licence verified'), $licence?->verified_at],
-            $licenceRequest === null ? null : [$licenceRequest->status->subjectLabel(), $licenceRequest->updated_at],
+            $licenceRequest === null ? null : [$licenceRequest->subjectLabel(), $licenceRequest->updated_at],
             $payment === null ? null : [
                 match ($payment->status) {
                     PaymentStatus::Submitted => __('Payment proof uploaded'),

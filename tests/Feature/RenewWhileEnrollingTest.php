@@ -66,12 +66,12 @@ class RenewWhileEnrollingTest extends TestCase
         $this->actingAs($user)
             ->withSession(['enrollment.arrival' => 'enrolled'])
             ->get(route('my-enrollments.show', $enrollment))
-            ->assertSeeInOrder(['Enrollment submitted, not complete yet.', 'Complete the licence request', 'A200001', 'Pay'])
-            ->assertSee(route('licence-requests.edit', $licenceRequest));
+            ->assertSeeInOrder(['Enrollment submitted, not complete yet.', 'A200001', 'Holder', 'To do'])
+            ->assertSeeLivewire(LicenceRequestForm::class);
 
         $this->actingAs($user)
             ->get(route('licence-requests.show', $licenceRequest))
-            ->assertSee(route('my-enrollments.show', $enrollment));
+            ->assertRedirect(route('my-enrollments.show', $enrollment));
     }
 
     public function test_a_driver_linked_from_last_years_races_is_renewed_from_the_race_registration(): void
@@ -121,26 +121,44 @@ class RenewWhileEnrollingTest extends TestCase
             ->assertDontSee('value="'.$subject.'"', false);
     }
 
-    public function test_sending_the_request_returns_to_the_enrollment_waiting_for_it_with_the_payment_still_due(): void
+    public function test_the_licence_is_requested_on_the_page_of_the_enrollment_with_the_payment(): void
     {
         $championship = $this->championship();
         $user = User::factory()->create();
         $licenceRequest = LicenceRequest::factory()->withLicenceAndHolder()->withAllDocuments()->for($user)->create(['validity_year' => 2027]);
         $enrollment = Enrollment::factory()->for($championship)->waitingFor($licenceRequest)->create(['amount' => 20000, 'payment_status' => EnrollmentPaymentStatus::AwaitingPayment]);
 
+        $this->actingAs($user)
+            ->get(route('my-enrollments.show', $enrollment))
+            ->assertSee('2 things left for you')
+            ->assertSeeInOrder(['Pay €200.00', 'Licence', 'Holder', 'To do', 'Documents', 'Forms to sign']);
+
         Livewire::actingAs($user)
-            ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest])
-            ->set('declared', true)
-            ->call('submit')
-            ->assertRedirect(route('my-enrollments.show', $enrollment));
+            ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest, 'enrollment' => $enrollment])
+            ->call('open', 'holder')
+            ->call('saveHolder')
+            ->assertHasNoErrors()
+            ->assertNoRedirect()
+            ->assertDispatched('checklist-updated', left: '1 thing left for you');
 
         $this->assertSame(LicenceRequestStatus::Submitted, $licenceRequest->fresh()->status);
 
         $this->actingAs($user)
-            ->withSession(['enrollment.arrival' => 'request-sent'])
             ->get(route('my-enrollments.show', $enrollment))
-            ->assertSeeInOrder(['Licence request sent.', '1 thing left for you', 'With the organizer', 'Pay €200.00'])
-            ->assertDontSee(route('licence-requests.edit', $licenceRequest));
+            ->assertSeeInOrder(['1 thing left for you', 'Pay €200.00', 'Holder', 'Being checked'])
+            ->assertDontSee('Draft');
+    }
+
+    public function test_the_verified_licence_is_paid_on_the_page_of_the_enrollment(): void
+    {
+        $user = User::factory()->create();
+        $licenceRequest = LicenceRequest::factory()->verified()->awaitingPayment(5000)->for($user)->create(['validity_year' => 2027]);
+        $enrollment = Enrollment::factory()->for($this->championship())->waitingFor($licenceRequest)->create();
+
+        $this->actingAs($user)
+            ->get(route('my-enrollments.show', $enrollment))
+            ->assertSee('Pay €50.00 for the licence')
+            ->assertSee(route('licence-requests.payment.store', $licenceRequest));
     }
 
     public function test_after_a_rejected_request_the_driver_picks_another_licence_keeping_the_payment(): void

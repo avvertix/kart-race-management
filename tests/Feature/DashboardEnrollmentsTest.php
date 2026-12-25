@@ -65,7 +65,7 @@ class DashboardEnrollmentsTest extends TestCase
     {
         $user = User::factory()->create();
         $open = $this->championship('Open championship', opensInDays: -1, closesInDays: 10);
-        $draft = LicenceRequest::factory()->for($user)->create(['validity_year' => $open->start_at->year, 'holder' => LicenceFactory::holder('Beatrice', 'Martinho')]);
+        $draft = LicenceRequest::factory()->withLicenceAndHolder(LicenceFactory::holder('Beatrice', 'Martinho'))->for($user)->create(['validity_year' => $open->start_at->year]);
         Enrollment::factory()->for($open)->waitingFor($draft)->create(['amount' => 20000, 'payment_status' => EnrollmentPaymentStatus::AwaitingPayment]);
         Enrollment::factory()->for($open)->for($user)->create(['status' => EnrollmentStatus::Withdrawn, 'licence_id' => null, 'licence_request_id' => null]);
 
@@ -73,12 +73,12 @@ class DashboardEnrollmentsTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertSee('Enroll another driver')
-            ->assertSeeInOrder(['Beatrice Martinho', 'Open championship', 'Complete the licence request', '2 things left for you', 'Withdrawn and rejected (1)', 'Holder not filled in yet']);
+            ->assertSeeInOrder(['Beatrice Martinho', 'Open championship', 'Pay €200.00', '4 things left for you', 'Withdrawn and rejected (1)', 'Holder not filled in yet']);
 
         $this->actingAs($user)
             ->get(route('public.championships.enrollment', $open))
             ->assertOk()
-            ->assertSeeInOrder(['Beatrice Martinho', 'Complete the licence request', 'Withdrawn and rejected (1)', 'Holder not filled in yet', 'Enroll another driver']);
+            ->assertSeeInOrder(['Beatrice Martinho', 'Pay €200.00', 'Withdrawn and rejected (1)', 'Holder not filled in yet', 'Enroll another driver']);
     }
 
     public function test_the_dashboard_lets_drivers_with_early_access_enter_a_promo_code(): void

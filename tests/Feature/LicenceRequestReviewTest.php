@@ -7,8 +7,8 @@ namespace Tests\Feature;
 use App\Actions\LicenceRequests\EmitLicence;
 use App\Actions\LicenceRequests\ForwardLicenceRequest;
 use App\Actions\LicenceRequests\RecordLicenceRequestPaymentAtOffice;
-use App\Actions\LicenceRequests\ResubmitLicenceRequest;
 use App\Actions\LicenceRequests\ReviewLicenceRequestDocument;
+use App\Actions\LicenceRequests\SaveLicenceRequestDetails;
 use App\Actions\LicenceRequests\SetLicenceRequestAmount;
 use App\Actions\LicenceRequests\StoreLicenceRequestUpload;
 use App\Actions\SubmitPaymentProof;
@@ -21,12 +21,14 @@ use App\Enums\LicenceRequestPaymentStatus;
 use App\Enums\LicenceRequestSection;
 use App\Enums\LicenceRequestStatus;
 use App\Enums\LicenceSource;
+use App\Livewire\LicenceRequestForm;
 use App\Livewire\LicenceRequestReview;
 use App\Models\Championship;
 use App\Models\DriverLicence;
 use App\Models\Enrollment;
 use App\Models\Licence;
 use App\Models\LicenceRequest;
+use App\Models\LicenceRequestDocument;
 use App\Models\PaymentChannelType;
 use App\Models\User;
 use Database\Factories\LicenceFactory;
@@ -78,29 +80,40 @@ class LicenceRequestReviewTest extends TestCase
         $this->assertEmpty(array_intersect($reserved, $actions), 'wire:click on these names calls the Livewire client method instead of the action.');
     }
 
-    public function test_queue_lists_requests_to_process_oldest_first_without_drafts(): void
+    public function test_the_queue_separates_what_to_check_from_what_waits_for_the_driver(): void
     {
         $organizer = User::factory()->organizer()->create();
 
         LicenceRequest::factory()->submitted()->create(['submitted_at' => now()->subDay(), 'holder' => LicenceFactory::holder('Newer', 'Request')]);
         LicenceRequest::factory()->submitted()->create(['submitted_at' => now()->subWeek(), 'holder' => LicenceFactory::holder('Older', 'Request')]);
-        LicenceRequest::factory()->verified()->create(['submitted_at' => now(), 'holder' => LicenceFactory::holder('Verified', 'Request')]);
-        LicenceRequest::factory()->withLicenceAndHolder(LicenceFactory::holder('Draft', 'Request'))->create();
+        LicenceRequest::factory()->submitted()->withDetailsViewed()->create(['holder' => LicenceFactory::holder('Missing', 'Documents')]);
+        LicenceRequest::factory()->verified()->awaitingPayment()->create(['holder' => LicenceFactory::holder('Unpaid', 'Request')]);
+        LicenceRequest::factory()->withLicenceAndHolder(LicenceFactory::holder('Started', 'Request'))->create();
         LicenceRequest::factory()->submitted()->create(['status' => LicenceRequestStatus::Rejected, 'holder' => LicenceFactory::holder('Rejected', 'Request')]);
 
         $this->actingAs($organizer)
             ->get(route('licence-request-reviews.index'))
             ->assertSuccessful()
-            ->assertSeeInOrder(['Older Request', 'Newer Request', 'Verified Request'])
-            ->assertSee('Requests to process (3)')
+            ->assertSeeInOrder(['Older Request', 'Newer Request'])
+            ->assertSee('Requests to process (2)')
             ->assertSee(route('licences.index'))
-            ->assertDontSee('Draft Request')
+            ->assertDontSee('Missing Documents')
+            ->assertDontSee('Unpaid Request')
+            ->assertDontSee('Started Request')
             ->assertDontSee('Rejected Request');
+
+        $this->actingAs($organizer)
+            ->get(route('licence-request-reviews.index', ['turn' => 'requester']))
+            ->assertSuccessful()
+            ->assertSee('Missing Documents')
+            ->assertSee('Unpaid Request')
+            ->assertDontSee('Older Request')
+            ->assertDontSee('Started Request');
 
         $this->actingAs($organizer)
             ->get(route('licence-request-reviews.index', ['status' => 'draft']))
             ->assertSuccessful()
-            ->assertSee('Draft Request')
+            ->assertSee('Started Request')
             ->assertDontSee('Older Request');
     }
 
@@ -120,7 +133,7 @@ class LicenceRequestReviewTest extends TestCase
             ->assertSee('Account: '.$licenceRequest->user->name)
             ->assertSee('NAZ E')
             ->assertSee('09/03/2001')
-            ->assertSee('Finish review')
+            ->assertSee('5 things to check.')
             ->assertSee('This number belongs to a licence managed by another user.')
             ->assertSee(route('licences.show', $other));
 
@@ -132,7 +145,7 @@ class LicenceRequestReviewTest extends TestCase
             ->assertSee(route('licence-requests.documents.show', [$licenceRequest, $second]));
     }
 
-    public function test_a_draft_shows_only_what_is_filled_in(): void
+    public function test_before_the_holder_is_saved_the_organizer_sees_only_what_is_there(): void
     {
         $organizer = User::factory()->organizer()->create();
         $licenceRequest = LicenceRequest::factory()->withLicenceAndHolder()->create();
@@ -140,71 +153,78 @@ class LicenceRequestReviewTest extends TestCase
         $this->actingAs($organizer)
             ->get(route('licence-request-reviews.show', $licenceRequest))
             ->assertSuccessful()
-            ->assertSee('The driver is still filling it in.')
+            ->assertSee('The driver has not entered their details yet')
             ->assertSee($licenceRequest->holder->fullName())
-            ->assertDontSee('Finish review')
+            ->assertDontSee('Licence and driver details viewed')
             ->assertDontSee('Comment…')
             ->assertDontSee('Reject request…');
     }
 
-    public function test_documents_show_what_changed_since_changes_were_requested(): void
+    public function test_a_replaced_document_is_marked_as_new_with_the_previous_comment(): void
     {
         $organizer = User::factory()->organizer()->create();
         $licenceRequest = LicenceRequest::factory()->submitted()->withAllDocuments()->create();
         $identity = $licenceRequest->documents()->where('document', LicenceDocument::IdentityDocument)->sole();
-        $licenceRequest->documents()->update(['uploaded_at' => now()->subDays(3)]);
 
-        $this->travel(-2)->days();
         $this->review($licenceRequest, $organizer)
-            ->call('startComment', "document:{$identity->getKey()}")
+            ->call('startComment', "document:{$identity->getKey()}", $identity->hash)
             ->set('comment', 'Not visible.')
             ->call('saveComment')
-            ->call('requestChanges')
             ->assertHasNoErrors();
-        $this->travelBack();
-
-        $this->assertNotNull($licenceRequest->fresh()->changes_requested_at);
 
         app(StoreLicenceRequestUpload::class)($licenceRequest->fresh(), new RequiredDocument(LicenceDocument::IdentityDocument), UploadedFile::fake()->create('identity.pdf', 10, 'application/pdf'));
-        app(ResubmitLicenceRequest::class)($licenceRequest->fresh());
 
         $this->review($licenceRequest, $organizer)
-            ->assertSee('1 document replaced since you asked for changes')
-            ->assertSeeInOrder(['Identity document', 'New file', 'Your previous comment', 'Not visible.', 'Medical certificate', 'To review']);
+            ->assertSeeInOrder(['Identity document', 'New file', 'Your previous comment', 'Not visible.', 'Medical certificate', 'To check']);
     }
 
-    public function test_marking_a_document_as_viewed_moves_the_request_to_review(): void
+    public function test_the_organizer_marks_a_document_as_viewed_while_others_are_missing(): void
     {
         $organizer = User::factory()->organizer()->create();
-        $licenceRequest = LicenceRequest::factory()->submitted()->withAllDocuments()->create();
-        $document = $licenceRequest->documents()->first();
+        $licenceRequest = LicenceRequest::factory()->submitted()->create();
+        $document = LicenceRequestDocument::factory()->for($licenceRequest)->create();
 
-        $component = $this->review($licenceRequest, $organizer)->call('toggleViewed', $document->getKey());
+        $component = $this->review($licenceRequest, $organizer)->call('toggleViewed', $document->getKey(), $document->hash);
 
         $licenceRequest->refresh();
 
-        $this->assertEquals(LicenceRequestStatus::InReview, $licenceRequest->status);
+        $this->assertEquals(LicenceRequestStatus::Submitted, $licenceRequest->status);
         $this->assertEquals($organizer->getKey(), $licenceRequest->reviewed_by);
         $this->assertEquals(LicenceRequestDocumentStatus::Accepted, $document->fresh()->status);
 
-        $component->call('toggleViewed', $document->getKey());
+        $component->call('toggleViewed', $document->getKey(), $document->hash);
 
         $this->assertEquals(LicenceRequestDocumentStatus::Pending, $document->fresh()->status);
     }
 
-    public function test_comments_reach_the_requester_once_changes_are_requested(): void
+    public function test_the_organizer_marks_the_details_as_viewed_and_sees_what_changed_later(): void
+    {
+        $organizer = User::factory()->organizer()->create();
+        $licenceRequest = LicenceRequest::factory()->submitted()->create();
+
+        $this->review($licenceRequest, $organizer)
+            ->assertSee('Licence and driver details viewed')
+            ->call('toggleDetailsViewed', $licenceRequest->fresh()->detailsFingerprint())
+            ->assertHasNoErrors()
+            ->assertSee('Waiting for the driver.')
+            ->assertDontSee('Changed');
+
+        $this->assertNotNull($licenceRequest->fresh()->details_viewed_at);
+
+        app(SaveLicenceRequestDetails::class)($licenceRequest, LicenceRequestSection::Holder, ['holder' => LicenceFactory::holder('Giulia', 'Bianchi')]);
+
+        $this->review($licenceRequest, $organizer)
+            ->assertSee('1 thing to check.')
+            ->assertSeeInOrder([LicenceRequestSection::Holder->label(), 'Changed']);
+    }
+
+    public function test_the_driver_sees_comments_as_soon_as_they_are_written(): void
     {
         $organizer = User::factory()->organizer()->create();
         $licenceRequest = LicenceRequest::factory()->submitted()->withAllDocuments()->create();
         $medicalCertificate = $licenceRequest->documents()->where('document', LicenceDocument::MedicalCertificate)->sole();
 
-        $component = $this->review($licenceRequest, $organizer)
-            ->call('requestChanges')
-            ->assertHasErrors('request');
-
-        $this->assertEquals(LicenceRequestStatus::Submitted, $licenceRequest->fresh()->status);
-
-        $component
+        $this->review($licenceRequest, $organizer)
             ->call('startComment', 'section:holder')
             ->set('comment', '')
             ->call('saveComment')
@@ -216,27 +236,18 @@ class LicenceRequestReviewTest extends TestCase
             ->call('startComment', "document:{$medicalCertificate->getKey()}")
             ->set('comment', 'Blurred photo.')
             ->call('saveComment')
-            ->assertDontSee('Finish review')
-            ->assertSeeInOrder(['Request changes (2 comments)', 'Birth place is wrong.', 'Blurred photo.', 'Request changes (2 comments)']);
-
-        $this->actingAs($licenceRequest->user)
-            ->get(route('licence-requests.show', $licenceRequest))
-            ->assertDontSee('Birth place is wrong.')
-            ->assertDontSee('Needs changes');
-
-        $this->review($licenceRequest, $organizer)->call('requestChanges')->assertHasNoErrors();
+            ->assertHasNoErrors();
 
         $licenceRequest->refresh();
 
-        $this->assertEquals(LicenceRequestStatus::ChangesRequested, $licenceRequest->status);
         $this->assertTrue($licenceRequest->isSectionFlagged(LicenceRequestSection::Holder));
         $this->assertTrue($licenceRequest->isSectionFlagged(LicenceRequestSection::Documents));
 
-        $this->actingAs($licenceRequest->user)
-            ->get(route('licence-requests.show', $licenceRequest))
+        Livewire::actingAs($licenceRequest->user)
+            ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest])
             ->assertSee('Birth place is wrong.')
-            ->assertSee('Blurred photo.')
-            ->assertSeeInOrder(['Medical certificate', 'Needs changes']);
+            ->call('open', LicenceRequestSection::Documents->value)
+            ->assertSeeInOrder(['Medical certificate', 'To fix', 'Blurred photo.']);
     }
 
     public function test_removed_comments_are_not_sent(): void
@@ -263,7 +274,7 @@ class LicenceRequestReviewTest extends TestCase
         $this->assertNull($document->fresh()->note);
     }
 
-    public function test_verifying_needs_every_document_viewed_no_comments_and_the_amount(): void
+    public function test_verifying_needs_the_details_and_every_document_viewed_no_comments_and_the_amount(): void
     {
         $organizer = User::factory()->organizer()->create();
         $licenceRequest = LicenceRequest::factory()->submitted()->withAllDocuments()->create();
@@ -277,6 +288,9 @@ class LicenceRequestReviewTest extends TestCase
         $licenceRequest->documents()->update(['status' => LicenceRequestDocumentStatus::Accepted]);
 
         $component
+            ->call('verify')
+            ->assertHasErrors('request')
+            ->call('toggleDetailsViewed', $licenceRequest->fresh()->detailsFingerprint())
             ->call('startComment', "document:{$first->getKey()}")
             ->set('comment', 'Expired.')
             ->call('saveComment')
@@ -326,7 +340,7 @@ class LicenceRequestReviewTest extends TestCase
     public function test_a_request_covered_by_an_enrollment_is_verified_without_an_amount(): void
     {
         $organizer = User::factory()->organizer()->create();
-        $licenceRequest = LicenceRequest::factory()->submitted()->withAllDocuments()->create();
+        $licenceRequest = LicenceRequest::factory()->submitted()->withDetailsViewed()->withAllDocuments()->create();
         $licenceRequest->coverWith(Enrollment::factory()->for(Championship::factory()->openForEnrollment(coversRenewal: true))->waitingFor($licenceRequest)->create());
         $licenceRequest->documents()->update(['status' => LicenceRequestDocumentStatus::Accepted]);
 

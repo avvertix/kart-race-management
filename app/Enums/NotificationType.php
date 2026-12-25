@@ -52,7 +52,7 @@ enum NotificationType: string
     case EnrollmentBalanceDue = 'enrollment_balance_due';
 
     /**
-     * Sent to the organizers when a request is submitted, also after changes.
+     * Sent to the organizers at most once a day, with the requests that have something new to check.
      */
     case LicenceRequestSubmitted = 'licence_request_submitted';
 

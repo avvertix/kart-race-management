@@ -4,9 +4,8 @@ declare(strict_types=1);
 
 namespace App\Livewire;
 
-use App\Actions\LicenceRequests\ResubmitLicenceRequest;
+use App\Actions\LicenceRequests\SaveLicenceRequestDetails;
 use App\Actions\LicenceRequests\StoreLicenceRequestUpload;
-use App\Actions\LicenceRequests\SubmitLicenceRequest;
 use App\Data\HolderData;
 use App\Data\LicenceTypeData;
 use App\Data\RequiredDocument;
@@ -17,20 +16,20 @@ use App\Enums\LicenceRequestStatus;
 use App\Models\Enrollment;
 use App\Models\LicenceRequest;
 use App\Rules\LicenseNumberValidationRule;
+use App\Support\EnrollmentProgress;
 use App\Support\LicenceCatalogue;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
-use Livewire\Attributes\Layout;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
 /**
- * The Licence Request form: an accordion of sections, each saved on its own.
- * After a change request only the flagged sections and documents can be changed.
+ * The sections of a Licence Request on the driver's checklist, each opened and saved in place: on the page of the request
+ * and on the one of the Enrollment waiting for it. The organizer sees each change once the holder is saved. Read only
+ * once the request is verified, and for who can view the request without being its requester.
  */
-#[Layout('layouts.app')]
 class LicenceRequestForm extends Component
 {
     use WithFileUploads;
@@ -38,7 +37,12 @@ class LicenceRequestForm extends Component
     public LicenceRequest $licenceRequest;
 
     /**
-     * The open section, or "review".
+     * The Enrollment whose page shows the checklist, null on the page of the request.
+     */
+    public ?Enrollment $enrollment = null;
+
+    /**
+     * The open section, empty when none is.
      */
     public string $openSection = '';
 
@@ -71,13 +75,20 @@ class LicenceRequestForm extends Component
      */
     public array $files = [];
 
-    public bool $declared = false;
+    /**
+     * Whether the holder was just saved for the first time, handing the request to the organizer.
+     */
+    public bool $isJustHandedOver = false;
 
-    public function mount(LicenceRequest $licenceRequest): void
+    /**
+     * @param  bool  $opensFirst  whether to start with the first section waiting for the driver open
+     */
+    public function mount(LicenceRequest $licenceRequest, ?Enrollment $enrollment = null, bool $opensFirst = true): void
     {
-        $this->authorize('update', $licenceRequest);
+        $this->authorize('view', $licenceRequest);
 
         $this->licenceRequest = $licenceRequest;
+        $this->enrollment = $enrollment;
 
         $this->hadLicence = match (true) {
             $licenceRequest->isFirstLicence() => 'no',
@@ -93,7 +104,7 @@ class LicenceRequestForm extends Component
 
         $this->suggestLicenceType();
 
-        $this->openSection = $this->nextSection();
+        $this->openSection = $opensFirst ? $this->nextSection() : '';
     }
 
     public function open(string $section): void
@@ -123,7 +134,7 @@ class LicenceRequestForm extends Component
      */
     public function saveLicence(): void
     {
-        $this->ensureCanEdit(LicenceRequestSection::Licence);
+        $this->authorize('update', $this->licenceRequest);
 
         $this->validate([
             'hadLicence' => ['required', Rule::in(['yes', 'no'])],
@@ -149,7 +160,7 @@ class LicenceRequestForm extends Component
 
         abort_if($licenceType === null, 404);
 
-        $this->licenceRequest->update([
+        $this->saveSection(LicenceRequestSection::Licence, [
             'provider' => $provider,
             'licence_type' => $licenceType->code,
             'includes_competitor' => ! $validated['driverOnly'] && $licenceType->allowsCompetitor(),
@@ -158,30 +169,27 @@ class LicenceRequestForm extends Component
         ]);
 
         $this->previousLicenceNumber = $this->licenceRequest->previous_licence_number ?? '';
-
-        $this->licenceRequest->forgetUploadsNoLongerAskedFor();
-
-        $this->completeSection(LicenceRequestSection::Licence);
     }
 
+    /**
+     * Save the holder. The first time it declares that the details and the documents are true, as said next to the
+     * button, and hands the request to the organizer.
+     */
     public function saveHolder(): void
     {
-        $this->ensureCanEdit(LicenceRequestSection::Holder);
+        $this->authorize('update', $this->licenceRequest);
 
         $validated = $this->validate(HolderData::validationRules(['holder' => $this->holder]), attributes: $this->holderAttributes('holder'));
 
-        $this->licenceRequest->update([
-            'holder' => HolderData::fromValidated($validated['holder']),
-        ]);
+        $isFirstTime = $this->licenceRequest->status === LicenceRequestStatus::Draft;
+
+        $this->saveSection(LicenceRequestSection::Holder, ['holder' => HolderData::fromValidated($validated['holder'])]);
+
+        $this->isJustHandedOver = $isFirstTime;
 
         if (! $this->licenceRequest->isUnderage()) {
-            $this->licenceRequest->update(['parents' => []]);
             $this->parents = [];
         }
-
-        $this->licenceRequest->forgetUploadsNoLongerAskedFor();
-
-        $this->completeSection(LicenceRequestSection::Holder);
     }
 
     public function addParent(): void
@@ -205,7 +213,7 @@ class LicenceRequestForm extends Component
 
     public function saveParents(): void
     {
-        $this->ensureCanEdit(LicenceRequestSection::Parents);
+        $this->authorize('update', $this->licenceRequest);
 
         if ($this->parents === []) {
             $this->addError('parents', __('Add at least one parent or guardian.'));
@@ -223,17 +231,13 @@ class LicenceRequestForm extends Component
 
         $validated = $this->validate(['parents' => ['required', 'array', 'min:1', 'max:2'], ...$rules], attributes: $attributes);
 
-        $this->licenceRequest->update([
+        $this->saveSection(LicenceRequestSection::Parents, [
             'parents' => array_map(fn (array $parent): HolderData => HolderData::fromValidated($parent), array_values($validated['parents'])),
         ]);
-
-        $this->licenceRequest->forgetUploadsNoLongerAskedFor();
-
-        $this->completeSection(LicenceRequestSection::Parents);
     }
 
     /**
-     * Store a document or signed form as soon as its file is picked. Uploading after a change request on the section resolves it.
+     * Store a document or signed form as soon as its file is picked. The organizer sees it straight away.
      */
     public function updatedFiles(mixed $file, string $key): void
     {
@@ -242,10 +246,6 @@ class LicenceRequestForm extends Component
         $required = $this->findRequiredDocument($key);
 
         abort_if($required === null, 404);
-
-        $section = LicenceRequestSection::forDocumentKind($required->document->kind());
-
-        $this->ensureCanEdit($section);
 
         if (! $file instanceof UploadedFile) {
             return;
@@ -261,13 +261,12 @@ class LicenceRequestForm extends Component
 
         unset($this->files[$key]);
 
-        $this->licenceRequest->resolveChangeRequests($section);
-
         $this->licenceRequest->refresh();
+        $this->tellWhatIsLeft();
     }
 
     /**
-     * Move on from a section without fields: documents or forms. Change requests are resolved by uploading, not here.
+     * Move on from a section without fields: documents or forms.
      */
     public function continue(string $section): void
     {
@@ -275,44 +274,14 @@ class LicenceRequestForm extends Component
 
         abort_unless(in_array($section, [LicenceRequestSection::Documents, LicenceRequestSection::Forms], true), 404);
 
-        $this->ensureCanEdit($section);
+        $this->authorize('update', $this->licenceRequest);
 
         $this->openSection = $this->nextSection($section);
     }
 
-    public function submit(SubmitLicenceRequest $submit, ResubmitLicenceRequest $resubmit): void
-    {
-        $this->authorize('update', $this->licenceRequest);
-
-        if ($this->licenceRequest->status === LicenceRequestStatus::Draft) {
-            $this->validate(['declared' => ['accepted']], attributes: ['declared' => __('declaration')]);
-
-            $submit($this->licenceRequest);
-        } else {
-            $resubmit($this->licenceRequest);
-        }
-
-        $enrollment = Enrollment::query()
-            ->whereBelongsTo($this->licenceRequest)
-            ->where('user_id', $this->licenceRequest->user_id)
-            ->active()
-            ->oldest()
-            ->first();
-
-        if ($enrollment === null) {
-            $this->redirectRoute('licence-requests.show', $this->licenceRequest, navigate: false);
-
-            return;
-        }
-
-        session()->flash('enrollment.arrival', 'request-sent');
-
-        $this->redirectRoute('my-enrollments.show', $enrollment, navigate: false);
-    }
-
     public function render(): View
     {
-        $licenceRequest = $this->licenceRequest->load(['documents', 'changeRequests', 'latestPayment', 'coveringEnrollment.championship']);
+        $licenceRequest = $this->licenceRequest->load(['documents', 'changeRequests']);
 
         $provider = LicenceProvider::tryFrom($this->provider);
 
@@ -322,6 +291,7 @@ class LicenceRequestForm extends Component
 
         return view('livewire.licence-request-form', [
             'sections' => $licenceRequest->sections(),
+            'canEdit' => auth()->user()?->can('update', $licenceRequest) === true,
             'providers' => LicenceCatalogue::providers(),
             'licenceTypes' => $licenceTypes,
             'suggestedLicenceTypes' => $this->hadLicence === 'no' ? $licenceTypes->filter(fn (LicenceTypeData $type): bool => $type->isNational())->values() : collect(),
@@ -329,25 +299,7 @@ class LicenceRequestForm extends Component
             'documents' => $licenceRequest->requiredDocuments(LicenceDocumentKind::Upload),
             'forms' => $licenceRequest->requiredDocuments(LicenceDocumentKind::SignedForm),
             'renewalPrice' => LicenceCatalogue::renewalPriceLabel(),
-        ])->title(__('Licence request'));
-    }
-
-    /**
-     * The state shown on a section header: done, todo, flagged, fixed or accepted.
-     */
-    public function sectionState(LicenceRequestSection $section): string
-    {
-        $licenceRequest = $this->licenceRequest;
-
-        if ($licenceRequest->status === LicenceRequestStatus::ChangesRequested) {
-            return match (true) {
-                $licenceRequest->isSectionFlagged($section) => 'flagged',
-                $licenceRequest->wasSectionFlagged($section) => 'fixed',
-                default => 'accepted',
-            };
-        }
-
-        return $licenceRequest->isSectionComplete($section) ? 'done' : 'todo';
+        ]);
     }
 
     /**
@@ -361,7 +313,7 @@ class LicenceRequestForm extends Component
             LicenceRequestSection::Licence => collect([
                 $licenceRequest->provider?->label(),
                 $licenceRequest->licenceTypeLabel(),
-                $licenceRequest->isFirstLicence() ? (string) __('First licence') : null,
+                $licenceRequest->isFirstLicence() ? (string) __('First licence') : $licenceRequest->previous_licence_number,
             ])->filter()->join(' · '),
             LicenceRequestSection::Holder => $licenceRequest->holder?->fullName() ?? '',
             LicenceRequestSection::Parents => collect($licenceRequest->parentHolders())->map->fullName()->join(', '),
@@ -422,47 +374,49 @@ class LicenceRequestForm extends Component
             ->first(fn (RequiredDocument $required): bool => $required->key() === $key);
     }
 
-    private function ensureCanEdit(LicenceRequestSection $section): void
-    {
-        $this->authorize('update', $this->licenceRequest);
-
-        abort_unless($this->licenceRequest->canEditSection($section), 403);
-    }
-
     /**
-     * After saving a section: its change requests are resolved and the next section to fill in opens.
+     * Save the section, then open the next one waiting for the driver.
+     *
+     * @param  array<string, mixed>  $attributes
      */
-    private function completeSection(LicenceRequestSection $section): void
+    private function saveSection(LicenceRequestSection $section, array $attributes): void
     {
-        $this->licenceRequest->resolveChangeRequests($section);
+        app(SaveLicenceRequestDetails::class)($this->licenceRequest, $section, $attributes);
 
         $this->licenceRequest->refresh();
 
+        $this->isJustHandedOver = false;
         $this->openSection = $this->nextSection($section);
+        $this->tellWhatIsLeft();
     }
 
     /**
-     * The first section after the given one still to fill in, or flagged after a change request. Review when none.
+     * Update the heading of the page, outside this component: how many things are left, and the driver's name.
+     */
+    private function tellWhatIsLeft(): void
+    {
+        $count = $this->enrollment === null
+            ? $this->licenceRequest->sectionsForDriver()
+            : EnrollmentProgress::of($this->enrollment->fresh() ?? $this->enrollment, $this->enrollment->user)->todoCount();
+
+        $this->dispatch('checklist-updated', left: EnrollmentProgress::leftLabel($count), driver: $this->licenceRequest->displayName());
+    }
+
+    /**
+     * The first section after the given one waiting for the driver, or the first of all: empty when none does.
      */
     private function nextSection(?LicenceRequestSection $after = null): string
     {
         $sections = $this->licenceRequest->sections();
 
-        $start = $after === null ? 0 : array_search($after, $sections, true) + 1;
+        $start = $after === null ? 0 : (int) array_search($after, $sections, true) + 1;
 
-        $isChangesRequested = $this->licenceRequest->status === LicenceRequestStatus::ChangesRequested;
+        $waiting = array_values(array_filter(
+            [...array_slice($sections, $start), ...array_slice($sections, 0, $start)],
+            fn (LicenceRequestSection $section): bool => $section !== $after && $this->licenceRequest->sectionState($section)->isForDriver(),
+        ));
 
-        foreach (array_slice($sections, (int) $start) as $section) {
-            $isIncomplete = ! $this->licenceRequest->isSectionComplete($section);
-
-            $needsWork = $isIncomplete || ($isChangesRequested && $this->licenceRequest->isSectionFlagged($section));
-
-            if ($needsWork) {
-                return $section->value;
-            }
-        }
-
-        return 'review';
+        return ($waiting[0] ?? null)->value ?? '';
     }
 
     /**

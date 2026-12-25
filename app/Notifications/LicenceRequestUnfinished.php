@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Notifications;
 
 use App\Enums\EnrollmentStatus;
-use App\Enums\LicenceRequestStatus;
 use App\Enums\NotificationType;
 use App\Models\Enrollment;
 use App\Models\LicenceRequest;
@@ -26,27 +25,25 @@ class LicenceRequestUnfinished extends AccountNotification
 
     public function toMail(User $notifiable): MailMessage
     {
-        $isDraft = $this->licenceRequest->status === LicenceRequestStatus::Draft;
         $holder = $this->licenceRequest->holder?->fullName();
         $toDo = $this->licenceRequest->toDoLabels();
+        $hasComments = ! $this->licenceRequest->hasResolvedAllChanges();
 
         $mail = $this->mailMessage()
             ->subject(__('Your licence request is not finished'))
             ->line(match (true) {
-                ! $isDraft => __('The organizer asked for changes to the licence request of :holder and waits for you to send it back.', ['holder' => $holder]),
-                $holder !== null => __('You started a licence request for :holder but did not send it yet. The organizer starts checking it once you send it.', ['holder' => $holder]),
-                default => __('You started a licence request but did not send it yet. The organizer starts checking it once you send it.'),
+                $hasComments => __('The organizer commented on the licence request of :holder and waits for your changes.', ['holder' => $holder]),
+                $holder !== null => __('Something is still missing from the licence request of :holder.', ['holder' => $holder]),
+                default => __('You started a licence request, but the driver\'s details are still missing.'),
             });
 
         $this->licenceRequest->enrollments()->where('status', EnrollmentStatus::Submitted)->with('championship')->get()
             ->each(fn (Enrollment $enrollment) => $mail->line(__('This licence is needed for the enrollment in :championship.', ['championship' => $enrollment->championship->title])));
 
         return $mail
-            ->line(match (true) {
-                $toDo === [] => __('Everything is there: review the request and send it.'),
-                $isDraft => __('Still missing: :items.', ['items' => implode(', ', $toDo)]),
-                default => __('Still to fix: :items.', ['items' => implode(', ', $toDo)]),
-            })
+            ->lineIf($toDo !== [], $hasComments
+                ? __('Still to fix or add: :items.', ['items' => implode(', ', $toDo)])
+                : __('Still missing: :items.', ['items' => implode(', ', $toDo)]))
             ->action(__('Continue the request'), $this->openUrl());
     }
 

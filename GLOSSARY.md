@@ -46,8 +46,8 @@ One specific licence in a Licence Provider's fixed list, e.g. ACI "NAZ E", "INT 
 _Avoid_: Licence grade, qualification, category (for this meaning)
 
 **Licence Request**:
-An application submitted through the platform to have a Licence issued by the organizer on behalf of a Licence Provider, a **First Licence** or a Renewal, for one validity year chosen when it is created: the next year can be requested from December, or earlier while a championship of that year is open for enrollment. The organizer reviews it like a pull request: comments on what to fix, then either requests changes or marks it **Verified**, meaning every document was viewed and nothing needs fixing. Verified is the organizer's check, not the licence: the Licence Provider emits it.
-_Avoid_: Licence application, renewal form; Approved, for a verified request
+An application submitted through the platform to have a Licence issued by the organizer on behalf of a Licence Provider, a **First Licence** or a Renewal, for one validity year chosen when it is created: the next year can be requested from December, or earlier while a championship of that year is open for enrollment. It has no send step: once the holder's details are saved, the organizer checks each part as it arrives, marking it as viewed or commenting on what to fix, and marks the request **Verified** when nothing is missing, everything was viewed and nothing needs fixing. Verified is the organizer's check, not the licence: the Licence Provider emits it.
+_Avoid_: Licence application, renewal form; Draft, for one not complete yet; Approved, for a verified request
 
 **First Licence**:
 A Licence Request for a holder who had no Licence the previous year, so it carries no number. The organizer gets in touch, as it may need steps outside the platform. In an Enrollment it is paid after the organizer's go-ahead, unless its price is certain.

@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
-use App\Actions\LicenceRequests\DeleteLicenceRequestDraft;
-use App\Actions\LicenceRequests\ResubmitLicenceRequest;
+use App\Actions\LicenceRequests\DeleteUnfinishedLicenceRequest;
+use App\Actions\LicenceRequests\ReviewLicenceRequestDetails;
+use App\Actions\LicenceRequests\ReviewLicenceRequestDocument;
+use App\Actions\LicenceRequests\SaveLicenceRequestDetails;
 use App\Actions\LicenceRequests\StartLicenceRenewal;
 use App\Actions\LicenceRequests\StoreLicenceRequestUpload;
-use App\Actions\LicenceRequests\SubmitLicenceRequest;
 use App\Actions\SubmitPaymentProof;
 use App\Data\RequiredDocument;
 use App\Enums\LicenceDocument;
@@ -18,10 +19,10 @@ use App\Enums\LicenceRequestDocumentStatus;
 use App\Enums\LicenceRequestPaymentStatus;
 use App\Enums\LicenceRequestSection;
 use App\Enums\LicenceRequestStatus;
+use App\Enums\LicenceRequestTurn;
 use App\Enums\LicenceRole;
 use App\Models\Licence;
 use App\Models\LicenceRequest;
-use App\Models\LicenceRequestChangeRequest;
 use App\Models\LicenceRequestDocument;
 use App\Models\User;
 use Database\Factories\LicenceFactory;
@@ -152,64 +153,115 @@ class LicenceRequestActionsTest extends TestCase
 
     public function test_request_is_complete_once_every_document_is_uploaded(): void
     {
-        $withoutDocuments = LicenceRequest::factory()->underage()->create();
-        $withDocuments = LicenceRequest::factory()->underage()->withAllDocuments()->create();
+        $withoutDocuments = LicenceRequest::factory()->underage()->create(['status' => LicenceRequestStatus::Submitted, 'submitted_at' => now()]);
+        $withDocuments = LicenceRequest::factory()->underage()->withAllDocuments()->create(['status' => LicenceRequestStatus::Submitted, 'submitted_at' => now()]);
 
         $this->assertEquals(['documents', 'forms'], array_map(fn ($section) => $section->value, $withoutDocuments->missingSections()));
         $this->assertEquals([], $withDocuments->missingSections());
     }
 
-    public function test_underage_request_cannot_be_submitted_without_a_parent(): void
+    public function test_an_underage_request_is_not_complete_without_a_parent(): void
     {
         $licenceRequest = LicenceRequest::factory()->underage()->withAllDocuments()->create(['parents' => []]);
 
-        $this->expectException(ValidationException::class);
-
-        try {
-            app(SubmitLicenceRequest::class)($licenceRequest);
-        } finally {
-            $this->assertEquals(LicenceRequestStatus::Draft, $licenceRequest->fresh()->status);
-        }
-    }
-
-    public function test_complete_request_is_submitted_unpaid(): void
-    {
-        $licenceRequest = LicenceRequest::factory()->withLicenceAndHolder()->withAllDocuments()->create();
-
-        app(SubmitLicenceRequest::class)($licenceRequest);
+        app(SaveLicenceRequestDetails::class)($licenceRequest, LicenceRequestSection::Holder, ['holder' => $licenceRequest->holder]);
 
         $licenceRequest->refresh();
 
         $this->assertEquals(LicenceRequestStatus::Submitted, $licenceRequest->status);
-        $this->assertNotNull($licenceRequest->submitted_at);
+        $this->assertNull($licenceRequest->completed_at);
+
+        app(SaveLicenceRequestDetails::class)($licenceRequest, LicenceRequestSection::Parents, ['parents' => [LicenceFactory::holder('Mario', 'Rossi')]]);
+
+        $this->assertNotNull($licenceRequest->fresh()->completed_at);
+    }
+
+    public function test_the_last_upload_completes_the_request(): void
+    {
+        $licenceRequest = LicenceRequest::factory()->submitted()->withAllDocuments()->create();
+        $licenceRequest->documents()->where('document', LicenceDocument::MedicalCertificate)->delete();
+
+        app(StoreLicenceRequestUpload::class)($licenceRequest, new RequiredDocument(LicenceDocument::MedicalCertificate), UploadedFile::fake()->create('new.pdf', 10, 'application/pdf'));
+
+        $licenceRequest->refresh();
+
+        $this->assertNotNull($licenceRequest->completed_at);
         $this->assertEquals(LicenceRequestPaymentStatus::AwaitingPrice, $licenceRequest->payment_status);
     }
 
-    public function test_resubmission_waits_for_every_flagged_part(): void
+    public function test_the_request_waits_for_the_organizer_as_soon_as_there_is_something_to_check(): void
     {
-        $licenceRequest = LicenceRequest::factory()->changesRequested()->withAllDocuments()->create();
-        $changeRequest = LicenceRequestChangeRequest::factory()->for($licenceRequest)->create();
-        $flagged = $licenceRequest->documents()->first();
-        $flagged->update(['status' => LicenceRequestDocumentStatus::Flagged, 'note' => 'Blurred']);
+        $draft = LicenceRequest::factory()->withLicenceAndHolder()->withAllDocuments()->create();
+        $missingDocuments = LicenceRequest::factory()->submitted()->create();
+        $viewed = LicenceRequest::factory()->submitted()->withDetailsViewed()->create();
+        $newUpload = LicenceRequest::factory()->submitted()->withDetailsViewed()->create();
+        LicenceRequestDocument::factory()->for($newUpload)->create();
+        $commented = LicenceRequest::factory()->submitted()->withDetailsViewed()->create();
+        LicenceRequestDocument::factory()->for($commented)->flagged()->create();
+        $allViewed = LicenceRequest::factory()->submitted()->withDetailsViewed()->withAllDocuments()->create();
+        $allViewed->documents()->update(['status' => LicenceRequestDocumentStatus::Accepted]);
+        $toPay = LicenceRequest::factory()->verified()->awaitingPayment()->create();
 
-        try {
-            app(ResubmitLicenceRequest::class)($licenceRequest->refresh());
-            $this->fail('A request with open change requests was resubmitted.');
-        } catch (ValidationException) {
-            $this->assertEquals(LicenceRequestStatus::ChangesRequested, $licenceRequest->fresh()->status);
+        foreach ([$missingDocuments, $newUpload, $allViewed] as $licenceRequest) {
+            $this->assertSame(LicenceRequestTurn::Organizer, $licenceRequest->fresh()->turn());
         }
 
-        $changeRequest->update(['resolved_at' => now()]);
-        $flagged->update(['status' => LicenceRequestDocumentStatus::Pending]);
+        foreach ([$draft, $viewed, $commented, $toPay] as $licenceRequest) {
+            $this->assertSame(LicenceRequestTurn::Requester, $licenceRequest->fresh()->turn());
+        }
+    }
 
-        app(ResubmitLicenceRequest::class)($licenceRequest->fresh());
+    public function test_a_file_replaced_meanwhile_is_not_marked_as_viewed(): void
+    {
+        $licenceRequest = LicenceRequest::factory()->submitted()->create();
+        $document = LicenceRequestDocument::factory()->for($licenceRequest)->create(['hash' => 'new-file']);
 
-        $this->assertEquals(LicenceRequestStatus::Submitted, $licenceRequest->fresh()->status);
+        try {
+            app(ReviewLicenceRequestDocument::class)($document, User::factory()->organizer()->create(), LicenceRequestDocumentStatus::Accepted, hash: 'file-on-the-page');
+            $this->fail('A file the organizer never saw was marked as viewed.');
+        } catch (ValidationException) {
+            $this->assertEquals(LicenceRequestDocumentStatus::Pending, $document->fresh()->status);
+        }
+    }
+
+    public function test_details_changed_meanwhile_are_not_marked_as_viewed(): void
+    {
+        $organizer = User::factory()->organizer()->create();
+        $licenceRequest = LicenceRequest::factory()->submitted()->create();
+        $onThePage = $licenceRequest->fresh()->detailsFingerprint();
+        app(SaveLicenceRequestDetails::class)($licenceRequest, LicenceRequestSection::Holder, ['holder' => LicenceFactory::holder('Giulia', 'Changed')]);
+
+        try {
+            app(ReviewLicenceRequestDetails::class)($licenceRequest, $organizer, true, $onThePage);
+            $this->fail('Details the organizer never saw were marked as viewed.');
+        } catch (ValidationException) {
+            $this->assertNull($licenceRequest->fresh()->details_viewed_at);
+        }
+
+        app(ReviewLicenceRequestDetails::class)($licenceRequest, $organizer, true, $licenceRequest->fresh()->detailsFingerprint());
+
+        $this->assertNotNull($licenceRequest->fresh()->details_viewed_at);
+    }
+
+    public function test_a_failed_upload_keeps_the_previous_file(): void
+    {
+        $licenceRequest = LicenceRequest::factory()->submitted()->create();
+        $upload = app(StoreLicenceRequestUpload::class)($licenceRequest, new RequiredDocument(LicenceDocument::MedicalCertificate), UploadedFile::fake()->create('first.pdf', 10, 'application/pdf'));
+        $stale = $licenceRequest->fresh();
+        $licenceRequest->update(['status' => LicenceRequestStatus::Verified]);
+
+        try {
+            app(StoreLicenceRequestUpload::class)($stale, new RequiredDocument(LicenceDocument::MedicalCertificate), UploadedFile::fake()->create('second.pdf', 10, 'application/pdf'));
+            $this->fail('A file was replaced after the request was verified.');
+        } catch (ValidationException) {
+            $this->assertSame('first.pdf', $upload->fresh()->original_name);
+            $this->assertCount(1, Storage::disk('licence-documents')->allFiles());
+        }
     }
 
     public function test_replacing_a_flagged_document_waits_for_a_new_review(): void
     {
-        $licenceRequest = LicenceRequest::factory()->changesRequested()->create();
+        $licenceRequest = LicenceRequest::factory()->submitted()->create();
         $flagged = LicenceRequestDocument::factory()->for($licenceRequest)->flagged()->create(['document' => LicenceDocument::MedicalCertificate]);
 
         app(StoreLicenceRequestUpload::class)($licenceRequest, new RequiredDocument(LicenceDocument::MedicalCertificate), UploadedFile::fake()->create('new.pdf', 10, 'application/pdf'));
@@ -221,9 +273,9 @@ class LicenceRequestActionsTest extends TestCase
         $this->assertTrue($licenceRequest->fresh()->hasResolvedAllChanges());
     }
 
-    public function test_accepted_documents_cannot_be_replaced_after_a_change_request(): void
+    public function test_viewed_documents_cannot_be_replaced(): void
     {
-        $licenceRequest = LicenceRequest::factory()->changesRequested()->create();
+        $licenceRequest = LicenceRequest::factory()->submitted()->create();
         LicenceRequestDocument::factory()->for($licenceRequest)->create(['document' => LicenceDocument::MedicalCertificate, 'status' => LicenceRequestDocumentStatus::Accepted]);
 
         $this->expectException(ValidationException::class);
@@ -240,12 +292,12 @@ class LicenceRequestActionsTest extends TestCase
         app(StoreLicenceRequestUpload::class)($licenceRequest, new RequiredDocument(LicenceDocument::ParentalAuthorisation), UploadedFile::fake()->create('form.pdf', 10, 'application/pdf'));
     }
 
-    public function test_deleting_a_draft_removes_its_files(): void
+    public function test_deleting_an_unfinished_request_removes_its_files(): void
     {
         $licenceRequest = LicenceRequest::factory()->withLicenceAndHolder()->create();
         $upload = app(StoreLicenceRequestUpload::class)($licenceRequest, new RequiredDocument(LicenceDocument::IdentityDocument), UploadedFile::fake()->create('id.pdf', 10, 'application/pdf'));
 
-        app(DeleteLicenceRequestDraft::class)($licenceRequest);
+        app(DeleteUnfinishedLicenceRequest::class)($licenceRequest);
 
         $this->assertModelMissing($licenceRequest);
         $this->assertModelMissing($upload);

@@ -10,7 +10,7 @@ use App\Actions\LicenceRequests\ForwardLicenceRequest;
 use App\Actions\LicenceRequests\RecordLicenceRequestPaymentAtOffice;
 use App\Actions\LicenceRequests\RejectLicenceRequest;
 use App\Actions\LicenceRequests\RemoveLicenceRequestFlag;
-use App\Actions\LicenceRequests\RequestLicenceRequestChanges;
+use App\Actions\LicenceRequests\ReviewLicenceRequestDetails;
 use App\Actions\LicenceRequests\ReviewLicenceRequestDocument;
 use App\Actions\LicenceRequests\ReviewLicenceRequestPayment;
 use App\Actions\LicenceRequests\SetLicenceRequestAmount;
@@ -38,8 +38,8 @@ use Livewire\Component;
 use Livewire\WithFileUploads;
 
 /**
- * The organizer's review of a Licence Request, like a pull request review: mark each document as viewed, comment on
- * documents and sections, then finish the review by requesting changes or verifying the request with the amount to pay.
+ * The organizer's check of a Licence Request, part by part as the driver adds them: mark the details and each document as
+ * viewed or comment on them, then verify the request with the amount to pay once everything is there and viewed.
  * Once verified and paid, the organizer emits the licence.
  */
 #[Layout('layouts.app')]
@@ -56,6 +56,11 @@ class LicenceRequestReview extends Component
      * What the comment being written is about: "document:<id>" or "section:<section>".
      */
     public ?string $commentingOn = null;
+
+    /**
+     * The hash of the file being commented, null for a section.
+     */
+    public ?string $commentedHash = null;
 
     public string $comment = '';
 
@@ -96,9 +101,11 @@ class LicenceRequestReview extends Component
     }
 
     /**
-     * Mark the document as viewed, or back to review.
+     * Mark the document as viewed, or back to check.
+     *
+     * @param  ?string  $hash  the file on the page, which the driver may have replaced meanwhile
      */
-    public function toggleViewed(int $documentId, ReviewLicenceRequestDocument $reviewDocument): void
+    public function toggleViewed(ReviewLicenceRequestDocument $reviewDocument, int $documentId, ?string $hash = null): void
     {
         $this->authorize('review', $this->licenceRequest);
 
@@ -108,12 +115,27 @@ class LicenceRequestReview extends Component
             $document,
             $this->user(),
             $document->status === LicenceRequestDocumentStatus::Accepted ? LicenceRequestDocumentStatus::Pending : LicenceRequestDocumentStatus::Accepted,
+            hash: $hash,
         );
     }
 
-    public function startComment(string $target): void
+    /**
+     * Mark the licence, holder and parents as viewed, or back to check.
+     *
+     * @param  ?string  $fingerprint  the details on the page, which the driver may have changed meanwhile
+     */
+    public function toggleDetailsViewed(ReviewLicenceRequestDetails $reviewDetails, ?string $fingerprint = null): void
     {
         $this->authorize('review', $this->licenceRequest);
+
+        $reviewDetails($this->licenceRequest, $this->user(), $this->licenceRequest->fresh()?->details_viewed_at === null, $fingerprint);
+    }
+
+    public function startComment(string $target, ?string $hash = null): void
+    {
+        $this->authorize('review', $this->licenceRequest);
+
+        $this->commentedHash = $hash;
 
         $this->commentingOn = $target;
         $this->comment = '';
@@ -123,11 +145,12 @@ class LicenceRequestReview extends Component
     public function cancelComment(): void
     {
         $this->commentingOn = null;
+        $this->commentedHash = null;
         $this->comment = '';
     }
 
     /**
-     * Save the comment on a document or section. It stays pending until the organizer requests changes.
+     * Save the comment on a document or section. The driver sees it straight away.
      */
     public function saveComment(ReviewLicenceRequestDocument $reviewDocument, FlagLicenceRequestSection $flagSection): void
     {
@@ -136,7 +159,7 @@ class LicenceRequestReview extends Component
         [$kind, $key] = explode(':', (string) $this->commentingOn, 2) + [1 => ''];
 
         match ($kind) {
-            'document' => $reviewDocument($this->findDocument((int) $key), $this->user(), LicenceRequestDocumentStatus::Flagged, $this->comment),
+            'document' => $reviewDocument($this->findDocument((int) $key), $this->user(), LicenceRequestDocumentStatus::Flagged, $this->comment, $this->commentedHash),
             'section' => $flagSection($this->licenceRequest, $this->user(), LicenceRequestSection::from($key), $this->comment),
             default => abort(404),
         };
@@ -159,19 +182,7 @@ class LicenceRequestReview extends Component
     }
 
     /**
-     * Finish the review sending the comments to the requester.
-     */
-    public function requestChanges(RequestLicenceRequestChanges $requestChanges): void
-    {
-        $this->authorize('review', $this->licenceRequest);
-
-        $requestChanges($this->licenceRequest, $this->user());
-
-        Flux::modal('finish-review')->close();
-    }
-
-    /**
-     * Finish the review without changes to ask, setting the amount to pay.
+     * Verify the request, setting the amount to pay.
      */
     public function verify(VerifyLicenceRequest $verifyRequest): void
     {
@@ -181,7 +192,7 @@ class LicenceRequestReview extends Component
 
         $verifyRequest($this->licenceRequest, $this->user(), $amount);
 
-        Flux::modal('finish-review')->close();
+        Flux::modal('verify-request')->close();
     }
 
     public function changeAmount(SetLicenceRequestAmount $setAmount): void
@@ -270,19 +281,13 @@ class LicenceRequestReview extends Component
     {
         $licenceRequest = $this->licenceRequest->refresh()->load(['user', 'documents', 'changeRequests', 'latestPayment', 'licence']);
 
-        $changesRequestedAt = $licenceRequest->changes_requested_at;
-        $isNew = fn (RequiredDocument $required): bool => $licenceRequest->uploadFor($required)?->isUploadedAfter($changesRequestedAt) === true;
-
-        $requiredDocuments = $licenceRequest->allRequiredDocuments()
-            ->sortBy(fn (RequiredDocument $required): int => $isNew($required) ? 0 : 1)
-            ->values();
+        $requiredDocuments = $licenceRequest->allRequiredDocuments();
 
         $uploads = $requiredDocuments->map(fn (RequiredDocument $required) => $licenceRequest->uploadFor($required))->filter();
 
         return view('livewire.licence-request-review', [
             'requiredDocuments' => $requiredDocuments,
-            'newUploadCount' => $requiredDocuments->filter($isNew)->count(),
-            'selectedDocument' => $uploads->firstWhere('id', $this->selectedDocumentId) ?? $uploads->first(),
+            'selectedDocument' => $uploads->firstWhere('id', $this->selectedDocumentId) ?? $uploads->firstWhere('status', LicenceRequestDocumentStatus::Pending) ?? $uploads->first(),
             'previousLicenceOfAnotherUser' => $licenceRequest->previousLicenceOfAnotherUser(),
             'renewalPrice' => LicenceCatalogue::renewalPriceLabel(),
             'enrollments' => $this->enrollments($licenceRequest),

@@ -25,7 +25,7 @@
     <div class="space-y-3">
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
             <span class="font-medium text-zinc-900">{{ __('Waiting for the licence request') }}</span>
-            <span class="rounded-full bg-zinc-100 px-2 text-xs font-medium text-zinc-700">{{ $licenceRequest->status->label() }}</span>
+            <span class="rounded-full bg-zinc-100 px-2 text-xs font-medium text-zinc-700">{{ $licenceRequest->organizerLabel() }}</span>
             @include('partials.first-licence-badge')
             <span class="text-zinc-600">
                 {{ collect([$licenceRequest->provider?->label(), $licenceRequest->licenceTypeLabel()])->filter()->join(' · ') ?: __('Licence not chosen yet') }}
@@ -37,7 +37,7 @@
         </div>
 
         @if ($isDraft)
-            <p class="text-sm text-zinc-600">{{ __('The driver is still filling it in.') }}</p>
+            <p class="text-sm text-zinc-600">{{ __('The driver has not entered their details yet.') }}</p>
         @else
             <ol class="flex flex-wrap gap-x-4 gap-y-1 text-sm">
                 @foreach ($summary['steps'] as $index => [$label, $isDone, $isCurrent])
@@ -92,8 +92,8 @@
                 <select name="licence_request" aria-label="{{ __('Licence request') }}" class="rounded-md border-zinc-300 shadow-xs focus:border-orange-300 focus:ring-3 focus:ring-orange-200/50">
                     @foreach ($licenceRequestCandidates as $candidate)
                         <option value="{{ $candidate->ulid }}">
-                            {{ $candidate->holder?->fullName() ?? __('Holder not filled in yet') }}
-                            &middot; {{ $candidate->status->label() }}
+                            {{ $candidate->displayName() }}
+                            &middot; {{ $candidate->organizerLabel() }}
                             &middot; {{ collect([$candidate->provider?->label(), $candidate->licenceTypeLabel()])->filter()->join(' · ') ?: __('Licence not chosen yet') }}
                             &middot; {{ __('For :year', ['year' => $candidate->validity_year]) }}{{ $candidate->validity_year !== $championshipYear ? ' → '.$championshipYear : '' }}
                             &middot; {{ $candidate->created_at->setTimezone(config('races.timezone'))->isoFormat('L') }}

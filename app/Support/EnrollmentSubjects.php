@@ -60,15 +60,16 @@ class EnrollmentSubjects
             ->requestedBy($user)
             ->enrollableIn($championship)
             ->whereNotIn('id', $active->pluck('licence_request_id')->filter()->all())
+            ->with(['documents', 'changeRequests'])
             ->latest()
             ->get()
             ->map(fn (LicenceRequest $licenceRequest): array => [
                 'value' => 'licence_request:'.$licenceRequest->ulid,
-                'label' => collect([$licenceRequest->holder?->fullName(), $licenceRequest->licenceTypeLabel(), (string) __('Licence request: the enrollment waits for the licence')])->filter()->join(' · '),
+                'label' => collect([$licenceRequest->displayName(), $licenceRequest->licenceTypeLabel(), (string) __('Licence request: the enrollment waits for the licence')])->filter()->join(' · '),
                 'kind' => 'licence',
                 'group' => 'waiting',
-                'name' => $licenceRequest->holder?->fullName() ?? (string) __('Holder not filled in yet'),
-                'detail' => collect([$licenceRequest->licenceTypeLabel(), $licenceRequest->status->requesterLabel()])->filter()->join(' · '),
+                'name' => $licenceRequest->displayName(),
+                'detail' => collect([$licenceRequest->licenceTypeLabel(), $licenceRequest->requesterLabel()])->filter()->join(' · '),
                 'category' => $licenceRequest->licenceTypeData()?->raceLicenceCategory?->value,
                 'underage' => $licenceRequest->holder !== null && $championship->requiresCompetitorFor($licenceRequest->holder),
                 'parentCompetitor' => true,

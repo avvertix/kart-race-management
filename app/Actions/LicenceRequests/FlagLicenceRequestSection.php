@@ -17,8 +17,9 @@ use Illuminate\Validation\ValidationException;
 class FlagLicenceRequestSection
 {
     /**
-     * Flag a section with a note for the requester, e.g. a wrong birth place. The flag reaches the requester once the
-     * organizer asks for changes.
+     * Flag a section with a note for the requester, e.g. a wrong birth place. The requester sees it
+     * straight away, and gets it by email with the other comments, see SendLicenceRequestComments. The details are to
+     * check again once fixed.
      *
      * @throws ValidationException when the request is not being reviewed, the section is not part of it or the note is missing
      */
@@ -33,8 +34,12 @@ class FlagLicenceRequestSection
             $locked = $licenceRequest->lockForReview(
                 LicenceRequestStatus::underReview(),
                 $organizer,
-                __('Sections can be flagged only while the request waits for the organizer.'),
+                __('You can comment only until the request is verified.'),
             );
+
+            if ($section->documentKind() === null) {
+                $locked->update(['details_viewed_at' => null, 'changed_sections' => $locked->changed_sections ?? []]);
+            }
 
             return $locked->changeRequests()->create([
                 'section' => $section,

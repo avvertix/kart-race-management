@@ -25,11 +25,18 @@
 
             window.addEventListener('passkeys:ready', () => this.updateSupport(), { once: true });
         },
+        {{-- The "Remember me" of the sign-in form next to the button. --}}
+        remember() {
+            const form = this.$root.parentElement?.querySelector('form');
+
+            return form ? new FormData(form).has('remember') : false;
+        },
         async verify() {
             this.loading = true;
             this.error = null;
             try {
                 const response = await window.Passkeys.verify({
+                    remember: this.remember(),
                     routes: {
                         options: '{{ route($optionsRoute) }}',
                         submit: '{{ route($submitRoute) }}',

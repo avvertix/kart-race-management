@@ -58,7 +58,7 @@ class PublicLicencesAndEnrollmentsTest extends TestCase
 
         $this->get(route('public.championships.enrollment', $championship))
             ->assertOk()
-            ->assertSee('Sign in to enroll');
+            ->assertSee('Do you already have an account?');
 
         $this->assertTrue(Feature::for(User::factory()->create())->active(LicencesAndEnrollments::class));
         $this->assertFalse($closed->enrollment->isOpen());
@@ -76,7 +76,7 @@ class PublicLicencesAndEnrollmentsTest extends TestCase
             ->assertSee('Medical certificate')
             ->assertSee('Parental authorisation')
             ->assertDontSee('Delegation')
-            ->assertSee(route('login'));
+            ->assertSee('Do you already have an account?');
 
         $this->actingAs(User::factory()->create())
             ->get(route('public.licence-renewal'))

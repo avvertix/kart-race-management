@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Features\LicencesAndEnrollments;
+use App\Livewire\AccountStep;
 use App\Models\Championship;
+use App\Models\User;
 use Carbon\CarbonImmutable;
 use Laravel\Pennant\Feature;
 use Plannr\Laravel\FastRefreshDatabase\Traits\FastRefreshDatabase;
@@ -73,6 +75,42 @@ class PublicChampionshipEnrollmentTest extends TestCase
         $this->get(route('public.championships.enrollment', $championship))
             ->assertSuccessful()
             ->assertSee('€180.00');
+    }
+
+    public function test_guests_and_unconfirmed_users_get_the_account_step_before_the_form(): void
+    {
+        $championship = $this->championship();
+        $form = 'action="'.route('public.championships.enrollment.store', $championship).'"';
+
+        $this->travelTo(CarbonImmutable::parse('2027-01-20 12:00', 'Europe/Rome'));
+
+        $this->get(route('public.championships.enrollment', $championship))
+            ->assertSeeLivewire(AccountStep::class)
+            ->assertDontSee($form, false);
+
+        $this->actingAs(User::factory()->unverified()->create())
+            ->get(route('public.championships.enrollment', $championship))
+            ->assertSeeLivewire(AccountStep::class)
+            ->assertDontSee($form, false);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('public.championships.enrollment', $championship))
+            ->assertDontSeeLivewire(AccountStep::class)
+            ->assertSee($form, false);
+    }
+
+    public function test_a_wrong_password_comes_back_to_the_step_with_the_error(): void
+    {
+        $championship = $this->championship();
+        $page = route('public.championships.enrollment', $championship);
+
+        $this->travelTo(CarbonImmutable::parse('2027-01-20 12:00', 'Europe/Rome'));
+
+        $this->from($page)
+            ->followingRedirects()
+            ->post(route('login.store'), ['email' => 'driver@example.com', 'password' => 'wrong'])
+            ->assertSee('Sign in to continue')
+            ->assertSee(__('auth.failed'));
     }
 
     private function championship(int $amount = 0): Championship

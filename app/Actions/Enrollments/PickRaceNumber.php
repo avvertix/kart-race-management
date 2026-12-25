@@ -22,6 +22,8 @@ use Illuminate\Validation\ValidationException;
 
 class PickRaceNumber
 {
+    public function __construct(private readonly KeepReservedRaceNumber $keepReservedRaceNumber) {}
+
     /**
      * Pick, or change, the race number of a submitted Enrollment: a Pending reservation held until the organizer
      * confirms the Enrollment. First come, first served: the number is locked while it is checked and reserved. Once
@@ -92,8 +94,8 @@ class PickRaceNumber
     }
 
     /**
-     * Reserve the number for the Enrollment, or move its pending reservation to it. Call it inside whileHolding() and a
-     * transaction.
+     * Reserve the number for the Enrollment, or move its pending reservation to it. A Driver who renews keeps the number
+     * reserved for them, see KeepReservedRaceNumber. Call it inside whileHolding() and a transaction.
      *
      * @throws ValidationException
      */
@@ -117,6 +119,16 @@ class PickRaceNumber
 
         if ($heldByLicence !== null) {
             throw ValidationException::withMessages(['bib' => __('The licence already has race number :bib reserved.', ['bib' => $heldByLicence->bib])]);
+        }
+
+        $reserved = KeepReservedRaceNumber::forEnrollment($locked, $byOrganizer);
+
+        if ($reserved !== null && (int) $reserved->bib === $bib) {
+            return ($this->keepReservedRaceNumber)($locked, $reserved, $user);
+        }
+
+        if ($reserved !== null && ! $byOrganizer) {
+            throw ValidationException::withMessages(['bib' => __('The licence already has race number :bib reserved.', ['bib' => $reserved->bib])]);
         }
 
         $availability = RaceNumberAvailability::in($championship, array_filter([$licence?->number_hash]), $locked);

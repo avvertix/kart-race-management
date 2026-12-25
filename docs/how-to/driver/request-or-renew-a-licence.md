@@ -8,20 +8,20 @@ The platform handles renewals of ACI and ASI licences. For a first licence, writ
    - Next to the latest licence of each holder you see **Renew for** the coming year: it starts a request already filled in with that licence, its holder and its number.
    - Under **From your races** you see the licences you raced with, in races whose registrations you linked to your account on **Drivers and competitors** and the organizer confirmed, unless that licence is already in your account for that year or a later one. **Add to my licences** adds the latest one of each driver, already verified, so you can renew it from here. When more than one licence type fits, e.g. NAZ E or NAZ F, choose it and check the holder's details first.
    - Use **Renew licence** when last year's licence isn't in your account. You type its number yourself.
-   - When a championship whose enrollment covers the renewal is open, **Renew while enrolling** suggests enrolling the driver instead: the renewal starts with the enrollment, already filled in for drivers from your races. See [Enroll in a championship](enroll-in-a-championship.md).
+   - When a championship whose enrollment covers the licence is open, **Renew while enrolling** suggests enrolling the driver instead: the renewal starts with the enrollment, already filled in for drivers from your races. See [Enroll in a championship](enroll-in-a-championship.md).
 2. **Choose the licence.** Pick the provider, if the organizer works with more than one, and the licence you need this year from the list. It can differ from last year's, e.g. moving from a national to an international licence. An ACI driver licence also covers the competitor: tick *The licence is for the driver only* when you need just the driver licence. Check last year's licence number.
 3. **Fill in the holder's details.** If the holder is underage, also fill in at least one parent or guardian; a second one is optional.
-4. **Upload the documents:** the holder's identity document and medical certificate, plus each parent's identity document when the holder is underage.
-5. **Download the pre-filled forms** (privacy, delegation for ACI, and parental authorisation for an underage holder), sign them and upload them. A form marked *Download from <provider>* opens the provider's website: fill it in by hand.
+4. **Upload the documents:** the holder's identity document and medical certificate, plus each parent's identity document when the holder is underage. The medical certificate should be valid for the whole licence year if possible, and must at least cover the start of the races.
+5. **Download the forms** (privacy, delegation for ACI, and parental authorisation for an underage holder), sign them and upload them. *Download pre-filled* gives you a form with the details already in it. *Download from <provider>* opens the provider's website: fill that form in by hand.
 6. **Review and submit.**
 
-You can stop at any step: the request stays saved as a draft for as long as you need.
+You can stop at any step: the request stays saved as a draft for as long as you need. After 3 and 7 days without changes an email reminds you of what is missing; turn it off from **Settings → Notifications**.
 
 ## Paying
 
 The organizer sets the amount when your request is verified, since it depends on the licence. The request then shows the bank details: pay by bank transfer and upload the payment proof from the request, or pay by cash or credit card at the organizer's office. The organizer requests your licence from the provider only once the payment is confirmed.
 
-If you are enrolling with an option that covers the renewal, the request shows it is paid with the enrollment: you pay the enrollment instead. A request an enrollment waits for links back to it, and reminds you when the enrollment still needs paying.
+If you are enrolling with an option that covers the licence, the request shows it is paid with the enrollment: you pay the enrollment instead. A request an enrollment waits for links back to it, and reminds you when the enrollment still needs paying.
 
 ## After submitting
 

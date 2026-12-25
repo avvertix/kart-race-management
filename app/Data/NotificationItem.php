@@ -79,6 +79,9 @@ final readonly class NotificationItem
         $url = match ($type) {
             NotificationType::LicenceRequestSubmitted => route('licence-request-reviews.show', $licenceRequest),
             NotificationType::LicenceRequestChangesRequested => route('licence-requests.edit', $licenceRequest),
+            NotificationType::LicenceRequestUnfinished => $licenceRequest->status->isEditableByRequester()
+                ? route('licence-requests.edit', $licenceRequest)
+                : route('licence-requests.show', $licenceRequest),
             default => route('licence-requests.show', $licenceRequest),
         };
 

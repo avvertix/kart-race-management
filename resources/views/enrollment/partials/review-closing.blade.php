@@ -59,9 +59,9 @@
             @if ($coveredRenewal !== null)
                 @php($renewalPrice = \App\Support\LicenceCatalogue::lowestRenewalPrice())
                 <div>
-                    <x-label for="renewal_deduction" :value="__('Licence renewal to take off (€)')" />
+                    <x-label for="renewal_deduction" :value="__('Licence price to take off (€)')" />
                     <x-input id="renewal_deduction" name="renewal_deduction" type="text" inputmode="decimal" class="mt-1 block w-32" :value="old('renewal_deduction', $renewalPrice === null ? '' : number_format($renewalPrice / 100, 2, '.', ''))" required />
-                    <p class="mt-1 text-sm text-zinc-600">{{ __('The enrollment paid the licence renewal, which was emitted.') }}</p>
+                    <p class="mt-1 text-sm text-zinc-600">{{ __('The enrollment paid the licence, which was emitted.') }}</p>
                     <x-input-error for="renewal_deduction" class="mt-1" />
                 </div>
             @endif

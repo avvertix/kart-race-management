@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\View\Components;
 
+use App\Actions\Enrollments\KeepReservedRaceNumber;
 use App\Actions\Enrollments\PickRaceNumber;
 use App\Enums\RaceNumberState;
 use App\Models\BibReservation;
@@ -81,7 +82,9 @@ class RaceNumberPicker extends Component
 
         $this->enrollment?->loadMissing('licence');
 
-        $availability = RaceNumberAvailability::in($championship, $this->ownLicenceHashes($user, $showHolders), $this->enrollment);
+        $kept = $this->enrollment === null ? null : KeepReservedRaceNumber::forEnrollment($this->enrollment, byOrganizer: $showHolders);
+
+        $availability = RaceNumberAvailability::in($championship, $this->ownLicenceHashes($user, $showHolders), $this->enrollment, $kept);
 
         $this->states = '-'.collect(range(BibReservation::MIN_BIB, BibReservation::MAX_BIB))
             ->map(fn (int $bib): string => match ($availability->state($bib)) {
@@ -115,7 +118,7 @@ class RaceNumberPicker extends Component
         }
 
         $this->previousNumbers = $this->previousNumbers($user, $showHolders, $availability);
-        $this->heldNumbers = $showHeld ? $this->heldNumbers($user, $showHolders) : collect();
+        $this->heldNumbers = $showHeld ? $this->heldNumbers($user, $showHolders, $kept) : collect();
     }
 
     public function render(): View|Closure|string
@@ -155,12 +158,16 @@ class RaceNumberPicker extends Component
 
     /**
      * The numbers already reserved for the licences in play, e.g. copied from last season: the Enrollment's Licence when
-     * changing a pick, otherwise the driver licences the User manages that can enroll.
+     * changing a pick, or the one its renewal can keep, otherwise the driver licences the User manages that can enroll.
      *
      * @return Collection<int, string>
      */
-    private function heldNumbers(?User $user, bool $showHolders): Collection
+    private function heldNumbers(?User $user, bool $showHolders, ?BibReservation $kept): Collection
     {
+        if ($kept !== null) {
+            return collect([(string) __('Number :bib is reserved for :driver.', ['bib' => $kept->bib, 'driver' => $kept->driver])]);
+        }
+
         $licences = match (true) {
             $this->enrollment !== null => collect([$this->enrollment->licence])->filter(),
             $user !== null && ! $showHolders => Licence::query()->managedBy($user)->enrollableIn($this->championship)->get(),

@@ -62,7 +62,7 @@
                     <ol class="list-decimal space-y-1 px-4 pb-4 ps-9 text-sm text-zinc-600">
                         <li>{{ $enrollment->licence === null && $enrollment->licenceRequest !== null ? __('The organizer checks the licence request and the payment.') : __('The organizer checks the licence and the payment.') }}</li>
                         @if ($enrollment->licence === null && $enrollment->option?->covers_licence_renewal)
-                            <li>{{ __('The licence is issued, the renewal paid by your option.') }}</li>
+                            <li>{{ __('The licence is issued, paid by your option.') }}</li>
                         @endif
                         <li>{{ __('The organizer confirms the enrollment: you get an email.') }}</li>
                     </ol>

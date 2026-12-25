@@ -23,7 +23,7 @@ A Licence Request is a renewal and is paid on its own, unless the Enrollment wai
 | To pay | The amount is set; no payment proof yet. The organizer can still change it | Proof uploaded, Paid |
 | Proof uploaded | A payment proof is uploaded | Paid, To pay |
 | Paid | The organizer confirmed the bank transfer proof, or recorded a cash or credit card payment at the office | — |
-| Covered | The Enrollment the request waits for pays the renewal, as its option covers it. It counts as paid once that Enrollment's deposit, or its full amount without a deposit, is paid; if the request is rejected, it covers a new one. Withdrawing or rejecting the Enrollment, or moving it to an option that doesn't cover the renewal, returns the request to its own payment | — |
+| Covered | The Enrollment the request waits for pays the licence, as its option covers it. It counts as paid once that Enrollment's deposit, or its full amount without a deposit, is paid; if the request is rejected, it covers a new one. Withdrawing or rejecting the Enrollment, or moving it to an option that doesn't cover the licence, returns the request to its own payment | — |
 
 ## Licence
 
@@ -58,7 +58,7 @@ The status follows the Enrollment's Payment Records. The driver uploads one bank
 
 A submitted Enrollment can move to another option until it is paid in full: by the driver while enrollment is open, by the organizer also afterwards. What was paid counts towards the new amount; paying more than it leaves the difference to refund outside the platform. A race fee discount already granted follows the new option: of the same kind its amount changes, keeping what was used; otherwise its unused part is cancelled and the new one is granted. After the enrollment period closes nobody enrolls a new Licence, the organizer included.
 
-When a withdrawn or rejected Enrollment paid something, the organizer can instead turn it into a race fee balance promo code to hand to the driver: at most the Enrollment's amount, less the price of a licence renewal it paid and that was emitted, less the race fees its option's discounts already covered, whose unused part is cancelled. The Enrollment can't come back afterwards.
+When a withdrawn or rejected Enrollment paid something, the organizer can instead turn it into a race fee balance promo code to hand to the driver: at most the Enrollment's amount, less the price of a licence it paid and that was emitted, less the race fees its option's discounts already covered, whose unused part is cancelled. The Enrollment can't come back afterwards.
 
 ## BIB Reservation
 
@@ -66,9 +66,9 @@ When a withdrawn or rejected Enrollment paid something, the organizer can instea
 |---|---|---|
 | Pending | Picked by a driver during enrollment; blocks the number for others. The driver can change their pick | Confirmed, Released |
 | Confirmed | Confirmed with the Enrollment, or created by the organizer. Only the organizer can change it | Released |
-| Released | Freed by the organizer | — |
+| Released | Freed by the organizer, with a withdrawn or rejected Enrollment, or replaced by the reservation of the Enrollment that renews its licence | Confirmed, when the Enrollment that replaced it is withdrawn or rejected |
 
-Pending reservations don't expire. Reservations created by the organizer may have an expiry date. Reservations created before statuses existed are confirmed. A released reservation can't be changed.
+Pending reservations don't expire. Reservations created by the organizer may have an expiry date. Reservations created before statuses existed are confirmed. The organizer can't change a released reservation.
 
 ## Promo Code
 

@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * What a driver enrolls in a championship with: free or a fixed amount, possibly with a deposit first and the balance
- * due by a date, optionally covering the licence renewal, reserving a race number and granting race fee discounts, and
+ * due by a date, optionally covering the licence, reserving a race number and granting race fee discounts, and
  * possibly only for some licence categories.
  *
  * @property string $ulid
@@ -167,7 +167,7 @@ class EnrollmentOption extends Model
 
         return array_values(array_filter([
             $this->paymentTermsLabel(),
-            $this->covers_licence_renewal ? (string) __('Covers the licence renewal') : null,
+            $this->covers_licence_renewal ? (string) __('Covers the licence') : null,
             $this->reserves_race_number ? (string) __('Reserves a race number') : null,
             match ($this->entitlement_mode) {
                 EntitlementMode::Credit => trans_choice('Includes :count race entry|Includes :count race entries', $amount, ['count' => $amount]),

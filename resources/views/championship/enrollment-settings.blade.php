@@ -91,7 +91,7 @@
         <x-section-title>
             <x-slot name="title">{{ __('Enrollment options') }}</x-slot>
             <x-slot name="description">
-                {{ __('What drivers enroll with: free or a fixed amount, covering the licence renewal, reserving a race number or giving race fee discounts, possibly only for some licence categories.') }}
+                {{ __('What drivers enroll with: free or a fixed amount, covering the licence, reserving a race number or giving race fee discounts, possibly only for some licence categories.') }}
             </x-slot>
         </x-section-title>
 
@@ -108,7 +108,7 @@
                         <p class="text-sm text-zinc-500">
                             {{ collect([
                                 $option->paymentTermsLabel(),
-                                $option->covers_licence_renewal ? __('Covers the licence renewal') : null,
+                                $option->covers_licence_renewal ? __('Covers the licence') : null,
                                 $option->reserves_race_number ? __('Reserves a race number') : null,
                                 $option->entitlement_mode?->describe((int) $option->entitlement_amount),
                                 $option->licenceCategories() === [] ? null : collect($option->licenceCategories())->map->localizedName()->join(', '),

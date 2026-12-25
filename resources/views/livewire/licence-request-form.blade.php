@@ -27,7 +27,7 @@
         'holder' => __('The person the licence is for, as on their identity card.'),
         'parents' => __('The holder is underage: at least one parent or guardian is required.'),
         'documents' => __('Photos or PDFs. Files are only seen by the organizer.'),
-        'forms' => __('Download each form, already filled in with the details, sign it and upload it.'),
+        'forms' => __('Download each form, sign it and upload it. The provider\'s own forms are to be filled in by hand.'),
     ];
 @endphp
 

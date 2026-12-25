@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Actions\Enrollments\KeepReservedRaceNumber;
 use App\Actions\Enrollments\PickRaceNumber;
 use App\Actions\Enrollments\SubmitEnrollment;
 use App\Actions\TransferParticipationLicence;
@@ -20,10 +21,12 @@ use Illuminate\Support\Collection;
 class EnrollmentSubjects
 {
     /**
-     * What the User can enroll: their driver Licences and open Licence Requests for the championship that are not enrolled
-     * yet, then the renewal of their earlier Licences of the Drivers not among those, of the Drivers they linked from
-     * earlier races (see TransferParticipationLicence::candidates()), and of a licence not on the platform. Each with whether the Driver is underage and the race number the Licence already holds, and how the forms
-     * show it: its group (`ready`, `waiting`, `renewal` or `other`), the Driver's name and a detail line.
+     * What the User can enroll: their driver Licences and open Licence Requests for the championship that are not
+     * enrolled yet, then the renewal of their earlier Licences of the Drivers not among those, of the Drivers they
+     * linked from earlier races (see TransferParticipationLicence::candidates()), and of a licence not on the platform.
+     * Each with whether the Driver is underage and the race number the Licence already holds, or that a renewal keeps,
+     * and how the forms show it: its group (`ready`, `waiting`, `renewal` or `other`), the Driver's name and a detail
+     * line.
      *
      * @return Collection<int, array{value: string, label: string, kind: string, group: string, name: string, detail: string, category: ?int, underage: bool, parentCompetitor: bool, heldBib: ?int}>
      */
@@ -67,7 +70,7 @@ class EnrollmentSubjects
                 'category' => $licenceRequest->licenceTypeData()?->raceLicenceCategory?->value,
                 'underage' => $licenceRequest->holder !== null && $championship->requiresCompetitorFor($licenceRequest->holder),
                 'parentCompetitor' => true,
-                'heldBib' => null,
+                'heldBib' => KeepReservedRaceNumber::find($championship, KeepReservedRaceNumber::provenLicenceHash($licenceRequest))?->bib,
             ]);
 
         $subjects = $licences->toBase()->concat($licenceRequests->toBase());
@@ -97,7 +100,7 @@ class EnrollmentSubjects
             'category' => $licence->race_licence_category?->value,
             'underage' => $championship->requiresCompetitorFor($licence->holder),
             'parentCompetitor' => true,
-            'heldBib' => null,
+            'heldBib' => KeepReservedRaceNumber::find($championship, KeepReservedRaceNumber::provenLicenceHash($licence))?->bib,
         ]);
 
         $renewedHolders = [...$coveredHolders, ...$renewable->map(fn (Licence $licence) => $licence->holder->identityKey())->all()];
@@ -121,7 +124,7 @@ class EnrollmentSubjects
                 'category' => $item['participation']->licence_type?->value,
                 'underage' => $item['holder'] !== null && $championship->requiresCompetitorFor($item['holder']),
                 'parentCompetitor' => true,
-                'heldBib' => null,
+                'heldBib' => KeepReservedRaceNumber::find($championship, KeepReservedRaceNumber::provenLicenceHash($item['participation']))?->bib,
             ]);
 
         return $subjects
@@ -129,10 +132,10 @@ class EnrollmentSubjects
             ->concat($raceRenewals->values())
             ->push([
                 'value' => 'renew:'.SubmitEnrollment::RENEW_NEW,
-                'label' => __('Renew for :year', ['year' => $year]).' · '.__('Another driver'),
+                'label' => __('Renew for :year', ['year' => $year]).' · '.__('A driver not listed here (you or someone else)'),
                 'kind' => 'renewal',
                 'group' => 'other',
-                'name' => (string) __('Another driver'),
+                'name' => (string) __('A driver not listed here (you or someone else)'),
                 'detail' => (string) __('You enter their details and :year licence number after enrolling.', ['year' => $year - 1]),
                 'category' => null,
                 'underage' => false,

@@ -28,7 +28,7 @@ Each championship lists the options drivers enroll with, in the order set by the
 |---|---|
 | Title, description | Shown to drivers when choosing |
 | Amount | Fixed, in euro; 0 is free. The same whatever the licence |
-| Covers the licence renewal | The amount also pays the Licence Request the Enrollment waits for |
+| Covers the licence | The amount also pays the Licence Request the Enrollment waits for |
 | Reserves a race number | The Driver picks a Championship BIB while enrolling |
 | Race fee discount | Race fees or a balance granted with the Enrollment; only when the championship uses Entitlements instead of bonuses |
 | Licence categories | Offered only to licences of these categories; none means any |

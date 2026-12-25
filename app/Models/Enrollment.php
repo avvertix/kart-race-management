@@ -615,16 +615,42 @@ class Enrollment extends Model implements Payable
     }
 
     /**
+     * Release the race numbers of the Enrollment. A reservation it replaced, see KeepReservedRaceNumber, comes back as it
+     * was, unless its number or licence got another one meanwhile.
+     */
+    public function releaseNumbers(): void
+    {
+        $this->reservations()->notReleased()->update([
+            'status' => BibReservationStatus::Released,
+            'released_at' => now(),
+        ]);
+
+        BibReservation::query()
+            ->where('replaced_by_enrollment_id', $this->getKey())
+            ->get()
+            ->each(function (BibReservation $replaced): void {
+                $isTaken = BibReservation::query()
+                    ->inChamphionship($this->championship_id)
+                    ->notReleased()
+                    ->notExpired()
+                    ->where(fn (Builder $query) => $query->where('bib', $replaced->bib)->orWhere('driver_licence_hash', $replaced->driver_licence_hash))
+                    ->exists();
+
+                $replaced->update([
+                    'replaced_by_enrollment_id' => null,
+                    ...$isTaken ? [] : ['status' => BibReservationStatus::Confirmed, 'released_at' => null],
+                ]);
+            });
+    }
+
+    /**
      * Free what a rejected or withdrawn Enrollment held: release its race numbers and return the open Licence Requests
      * it covered to their own payment. Paid enrollments are refunded outside the platform, and a request they covered
      * then asks for its own payment. A race fee discount already granted stays with the Licence.
      */
     public function releaseNumbersAndCoverage(): void
     {
-        $this->reservations()->notReleased()->update([
-            'status' => BibReservationStatus::Released,
-            'released_at' => now(),
-        ]);
+        $this->releaseNumbers();
 
         LicenceRequest::query()
             ->where('covering_enrollment_id', $this->getKey())

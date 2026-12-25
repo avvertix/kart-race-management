@@ -7,6 +7,7 @@ return [
     'label' => [
         'licence_request_received' => 'Licence request received',
         'licence_request_changes_requested' => 'Changes requested',
+        'licence_request_unfinished' => 'Licence request not finished',
         'licence_request_verified' => 'Licence request verified',
         'licence_request_rejected' => 'Licence request rejected',
         'licence_emitted' => 'Licence emitted',
@@ -22,6 +23,7 @@ return [
     'description' => [
         'licence_request_received' => 'When you submit a licence request.',
         'licence_request_changes_requested' => 'When the organizer asks you to fix documents or details.',
+        'licence_request_unfinished' => 'When a licence request you did not send, or have to fix, is left alone for 3 and 7 days.',
         'licence_request_verified' => 'When the organizer verifies your request and sets the amount to pay.',
         'licence_request_rejected' => 'When the organizer rejects your request.',
         'licence_emitted' => 'When your licence is ready to download.',

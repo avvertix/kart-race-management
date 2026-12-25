@@ -133,7 +133,7 @@ class EnrollmentProgress
     private static function paymentTask(Enrollment $enrollment, int $dueNow): array
     {
         $format = fn (int $amount) => $enrollment->currency->format($amount);
-        $renewal = $enrollment->option?->covers_licence_renewal ? ' '.__('It also pays the licence renewal.') : '';
+        $renewal = $enrollment->option?->covers_licence_renewal ? ' '.__('It also pays the licence.') : '';
 
         return match (true) {
             $enrollment->isPaymentSettled() => self::task('payment', __('Paid'), $format($enrollment->amount), 'done'),

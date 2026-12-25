@@ -35,7 +35,7 @@
                 <section class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-orange-300 bg-orange-50 p-4">
                     <div class="max-w-prose space-y-1">
                         <p class="font-medium text-zinc-900">{{ __('Racing :championship? Renew while enrolling', ['championship' => $championship->title]) }}</p>
-                        <p class="text-sm text-zinc-700">{{ __('Its enrollment can include the :year licence renewal: enroll the driver and the renewal starts with the enrollment.', ['year' => $championship->start_at->year]) }}</p>
+                        <p class="text-sm text-zinc-700">{{ __('Its enrollment can include the :year licence: enroll the driver and the renewal starts with the enrollment.', ['year' => $championship->start_at->year]) }}</p>
                     </div>
                     <x-button-link href="{{ route('public.championships.enrollment', $championship) }}">{{ __('Enroll') }}</x-button-link>
                 </section>

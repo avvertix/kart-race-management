@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Concerns\HasLicenceType;
 use App\Data\HolderData;
 use App\Data\RequiredDocument;
+use App\Enums\EnrollmentStatus;
 use App\Enums\LicenceDocument;
 use App\Enums\LicenceDocumentKind;
 use App\Enums\LicenceProvider;
@@ -64,7 +65,10 @@ use Spatie\LaravelData\DataCollection;
  * @property ?CarbonImmutable $documents_pruned_at
  * @property ?string $rejection_reason
  * @property ?int $reviewed_by
+ * @property int $reminders_sent
+ * @property ?CarbonImmutable $reminded_at
  * @property CarbonImmutable $created_at
+ * @property CarbonImmutable $updated_at
  * @property-read User $user
  * @property-read ?Payment $latestPayment
  * @property-read ?Licence $licence
@@ -84,7 +88,13 @@ class LicenceRequest extends Model implements Payable
      */
     public const ADULT_AGE = 18;
 
+    /**
+     * The days without activity after which the requester gets each reminder of an unfinished request.
+     */
+    public const REMINDER_DAYS = [3, 7];
+
     protected $attributes = [
+        'reminders_sent' => 0,
         'includes_competitor' => false,
         'payment_status' => 'awaiting_price',
         'currency' => 'EUR',
@@ -578,6 +588,85 @@ class LicenceRequest extends Model implements Payable
     }
 
     /**
+     * What the requester still has to fill in, upload or fix before sending the request, by name.
+     *
+     * @return array<int, string>
+     */
+    public function toDoLabels(): array
+    {
+        $isChangesRequested = $this->status === LicenceRequestStatus::ChangesRequested;
+
+        $labels = collect($this->sections())
+            ->filter(fn (LicenceRequestSection $section): bool => ! $this->isSectionComplete($section) || ($isChangesRequested && $this->isSectionFlagged($section)))
+            ->flatMap(function (LicenceRequestSection $section): array {
+                $kind = $section->documentKind();
+
+                $documents = $kind === null ? [] : $this->requiredDocuments($kind)
+                    ->filter(fn (RequiredDocument $required): bool => in_array($this->uploadFor($required)?->status, [null, LicenceRequestDocumentStatus::Flagged], true))
+                    ->map(fn (RequiredDocument $required): string => $required->document->label())
+                    ->all();
+
+                return $documents === [] ? [$section->label()] : $documents;
+            });
+
+        return $labels->unique()->values()->all();
+    }
+
+    /**
+     * When the request, its uploads or the changes asked for were last touched.
+     */
+    public function lastActivityAt(): CarbonImmutable
+    {
+        return collect([
+            $this->updated_at,
+            $this->documents->max('updated_at'),
+            $this->changeRequests->max('updated_at'),
+        ])->filter()->max();
+    }
+
+    /**
+     * Which reminder is due, 1 for the first: null when none is, or it was already sent since the last activity. A
+     * request left alone for longer gets only the last one.
+     */
+    public function dueReminder(): ?int
+    {
+        $lastActivityAt = $this->lastActivityAt();
+
+        $due = collect(self::REMINDER_DAYS)->filter(fn (int $days): bool => $lastActivityAt->lessThanOrEqualTo(now()->subDays($days)))->count();
+
+        $sent = $this->reminded_at?->greaterThan($lastActivityAt) === true ? $this->reminders_sent : 0;
+
+        return $due > $sent ? $due : null;
+    }
+
+    /**
+     * Record the reminder without counting it as activity.
+     */
+    public function markReminded(int $reminder): void
+    {
+        self::withoutTimestamps(fn () => $this->forceFill(['reminders_sent' => $reminder, 'reminded_at' => now()])->save());
+    }
+
+    /**
+     * The requests waiting for their requester: never sent, or with changes to make. Not the ones for a past year, nor
+     * those whose Enrollments were all withdrawn or rejected.
+     *
+     * @param  Builder<LicenceRequest>  $query
+     */
+    public function scopeWaitingForRequester(Builder $query): void
+    {
+        $query
+            ->whereIn('status', [LicenceRequestStatus::Draft, LicenceRequestStatus::ChangesRequested])
+            ->whereHas('user')
+            ->where(fn (Builder $query) => $query
+                ->whereNull('validity_year')
+                ->orWhere('validity_year', '>=', now()->setTimezone(config('races.timezone'))->year))
+            ->where(fn (Builder $query) => $query
+                ->whereDoesntHave('enrollments')
+                ->orWhereHas('enrollments', fn (Builder $query) => $query->where('status', EnrollmentStatus::Submitted)));
+    }
+
+    /**
      * Whether the requester still has to pay: the amount is not set yet, or no proof was uploaded for it.
      */
     public function needsPayment(): bool
@@ -739,6 +828,8 @@ class LicenceRequest extends Model implements Payable
     protected function casts(): array
     {
         return [
+            'reminders_sent' => 'integer',
+            'reminded_at' => 'datetime',
             'provider' => LicenceProvider::class,
             'validity_year' => 'integer',
             'includes_competitor' => 'boolean',

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Actions\Enrollments;
 
-use App\Enums\BibReservationStatus;
 use App\Enums\EnrollmentPaymentStatus;
 use App\Enums\EnrollmentStatus;
 use App\Enums\LicenceRequestStatus;
@@ -84,10 +83,7 @@ class ChangeEnrollmentOption
                 ->when(! $option->covers_licence_renewal, fn ($requests) => $requests->each(fn (LicenceRequest $licenceRequest) => $licenceRequest->uncover()));
 
             if (! $option->reserves_race_number) {
-                $locked->reservations()->notReleased()->update([
-                    'status' => BibReservationStatus::Released,
-                    'released_at' => now(),
-                ]);
+                $locked->releaseNumbers();
             }
 
             return $locked;

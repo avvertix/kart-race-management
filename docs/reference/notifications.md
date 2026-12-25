@@ -11,6 +11,7 @@ In the app, the bell next to the account menu shows how many notifications are u
 | A Licence Request is submitted | The applicant (request received) and the organizers |
 | An applicant submits again after a change request | The organizers |
 | The organizer asks for new documents or changes | The applicant, with a link to the comments |
+| A Licence Request not sent yet, or with changes to make, has no activity for 3 days, and again after 7 (`licence-requests:remind-unfinished`, every morning). Any activity starts the count again; a request left alone for longer gets only one. Not sent when its enrollment was withdrawn or rejected, or its year is over | The applicant, with what is missing and a link to continue |
 | The organizer verifies the request | The applicant, with the amount and how to pay, or that the enrollment covers it |
 | The organizer rejects the request | The applicant, with the reason |
 | The Licence is emitted | The applicant, with a link to the Licence |

@@ -36,6 +36,7 @@ class SubmitEnrollment
     public function __construct(
         private CreateEnrollment $createEnrollment,
         private PickRaceNumber $pickRaceNumber,
+        private KeepReservedRaceNumber $keepReservedRaceNumber,
         private StartLicenceRenewal $startLicenceRenewal,
         private GrantEnrollmentEntitlements $grantEnrollmentEntitlements,
     ) {}
@@ -45,7 +46,8 @@ class SubmitEnrollment
      * year, while enrollment is open, with an Enrollment Option offered for the licence category: its amount becomes the
      * Enrollment's payment, and an option covering the renewal pays the request started. A free option's race fee
      * discount is granted at once when the Licence is verified. Reserves the picked race number when the option includes one,
-     * unless the Licence already holds a reservation in the championship: it keeps that number.
+     * unless the Licence already holds a reservation in the championship, or a renewal finds the one of last year's
+     * licence: the Driver keeps that number.
      *
      * @param  array{licence?: ?string, licence_request?: ?string, renew?: ?string, competitor_licence?: ?string, option?: ?string, bib?: mixed}  $input  ULIDs, `new` to renew a licence not on the platform, and the race number
      *
@@ -89,7 +91,19 @@ class SubmitEnrollment
             return ($this->createEnrollment)($user, $championship, $licence, $waitedFor, $competitorLicence, $option);
         });
 
-        if (! $option->reserves_race_number
+        $reserved = $option->reserves_race_number
+            ? KeepReservedRaceNumber::find($championship, KeepReservedRaceNumber::provenLicenceHash($licenceRequest ?? $previous))
+            : null;
+
+        if ($reserved !== null) {
+            $enrollment = $this->pickRaceNumber->whileHolding((int) $reserved->bib, fn () => DB::transaction(function () use ($createEnrollment, $reserved, $user) {
+                $enrollment = $createEnrollment();
+
+                ($this->keepReservedRaceNumber)($enrollment, $reserved, $user);
+
+                return $enrollment;
+            }));
+        } elseif (! $option->reserves_race_number
             || blank($input['bib'] ?? null)
             || PickRaceNumber::reservationHeldBy($championship, $licence) !== null) {
             $enrollment = $createEnrollment();

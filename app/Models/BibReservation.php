@@ -21,6 +21,8 @@ use Illuminate\Validation\Rules\Unique;
  * @property ?string $contact_email
  * @property ?DriverLicence $licence_type
  * @property ?CarbonImmutable $reservation_expires_at
+ * @property ?int $enrollment_id
+ * @property ?int $replaced_by_enrollment_id
  * @property ?int $created_by_user_id
  * @property BibReservationStatus $status
  * @property ?CarbonImmutable $released_at
@@ -55,6 +57,7 @@ class BibReservation extends Model
         'status',
         'created_by_user_id',
         'enrollment_id',
+        'replaced_by_enrollment_id',
         'licence_id',
         'released_at',
     ];

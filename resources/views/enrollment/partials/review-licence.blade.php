@@ -86,7 +86,7 @@
         <form method="POST" action="{{ route('enrollments.licence-request.update', $enrollment) }}" class="mt-2 space-y-2">
             @csrf
             @method('PUT')
-            <p class="max-w-prose text-sm text-zinc-600">{{ __('The driver filled in more than one licence request: move the enrollment to the right one. A request for another year moves to :year, and the renewal covered by the option moves with the enrollment.', ['year' => $championshipYear]) }}</p>
+            <p class="max-w-prose text-sm text-zinc-600">{{ __('The driver filled in more than one licence request: move the enrollment to the right one. A request for another year moves to :year, and the licence covered by the option moves with the enrollment.', ['year' => $championshipYear]) }}</p>
             <div class="flex flex-wrap items-center gap-2">
                 <select name="licence_request" aria-label="{{ __('Licence request') }}" class="rounded-md border-zinc-300 shadow-xs focus:border-orange-300 focus:ring-3 focus:ring-orange-200/50">
                     @foreach ($licenceRequestCandidates as $candidate)

@@ -191,7 +191,7 @@
                             @endif
 
                             <p class="max-w-prose text-sm text-zinc-700" x-show="chosen?.kind === 'renewal' && payment !== null" x-cloak
-                                x-text="payment?.coversRenewal ? {{ Js::from(__('The licence renewal is included in the option: nothing more to pay for it.')) }} : {{ Js::from($renewalPrice ? __('The licence renewal is not included: it is paid separately, :price.', ['price' => $renewalPrice]) : __('The licence renewal is not included: it is paid separately.')) }}"></p>
+                                x-text="payment?.coversRenewal ? {{ Js::from(__('The licence is included in the option: nothing more to pay for it.')) }} : {{ Js::from($renewalPrice ? __('The licence is not included: it is paid separately, :price.', ['price' => $renewalPrice]) : __('The licence is not included: it is paid separately.')) }}"></p>
 
                             @if ($paymentOptions->contains('grantsNumber', true))
                                 <div x-show="showsNumber" x-cloak class="space-y-2">

@@ -100,6 +100,8 @@ use Laravel\Pennant\Middleware\EnsureFeaturesAreActive;
 
 Route::get('/', ListRacesWithOpenRegistrationController::class)->name('welcome');
 
+Route::view('login/code', 'livewire.auth.login-code')->middleware('guest')->name('login.code');
+
 Route::middleware([
     'auth',
     'auth.session',

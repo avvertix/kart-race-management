@@ -1,6 +1,6 @@
 # Renew a licence
 
-You need an account with a confirmed email address: notifications about your request are sent to it. One account can hold requests for several people, e.g. you and your child, or the drivers of your team. Each licence is a separate request.
+You need an account with a confirmed email address: notifications about your request are sent to it. You can create it, or sign in, on **Renew your licence** with a code sent by email; no password is needed. One account can hold requests for several people, e.g. you and your child, or the drivers of your team. Each licence is a separate request.
 
 The platform handles renewals of ACI and ASI licences. For a first licence, write to the organizer: the address is on **My licences**.
 

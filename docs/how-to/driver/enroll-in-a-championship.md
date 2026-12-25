@@ -2,7 +2,7 @@
 
 Enrollment is optional: you can always register for single races. Depending on the championship, enrolling lets you reserve your race number, receive promotional discounts, or score championship points.
 
-1. **Sign in** and open the championship, e.g. from "Open for enrollment" on the dashboard. The form asks one thing at a time, and skips what doesn't apply.
+1. **Open the championship's enrollment page**, e.g. from "Open for enrollment" on the dashboard, or from a link the organizer gave you. If you aren't signed in, do it there with a code sent by email, your password or a passkey. If you have no account, give your name and email: the code creates it, and you can set a password later. The form asks one thing at a time, and skips what doesn't apply.
 2. **Choose the driver.** The cards list, for drivers not enrolled yet:
    - the licences in your account valid for the championship's year;
    - your open licence requests for that year: the enrollment waits for the licence;

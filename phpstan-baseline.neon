@@ -2803,12 +2803,6 @@ parameters:
 			path: app/Livewire/RaceParticipantSearch.php
 
 		-
-			message: '#^Method App\\Livewire\\Settings\\Profile\:\:emailRules\(\) should return array\<int, array\<mixed\>\|Illuminate\\Contracts\\Validation\\ValidationRule\|string\> but returns array\<int, Illuminate\\Validation\\Rules\\Unique\|string\>\.$#'
-			identifier: return.type
-			count: 1
-			path: app/Livewire/Settings/Profile.php
-
-		-
 			message: '#^Access to an undefined property App\\Livewire\\WildcardSettings\:\:\$championship\.$#'
 			identifier: property.notFound
 			count: 5

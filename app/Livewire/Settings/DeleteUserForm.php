@@ -17,16 +17,29 @@ class DeleteUserForm extends Component
     public string $password = '';
 
     /**
-     * Delete the currently authenticated user.
+     * Delete the currently authenticated user. Without a password, they confirm with a one-time code first.
      */
     public function deleteUser(Logout $logout, DeleteUser $deleteUser): void
     {
-        $this->validate([
-            'password' => $this->currentPasswordRules(),
-        ]);
+        if (Auth::user()->hasPassword()) {
+            $this->validate([
+                'password' => $this->currentPasswordRules(),
+            ]);
+        } elseif (! $this->recentlyConfirmed()) {
+            session()->put('url.intended', route('profile.edit'));
+
+            $this->redirectRoute('password.confirm');
+
+            return;
+        }
 
         $deleteUser(tap(Auth::user(), $logout(...)));
 
         $this->redirect('/', navigate: true);
+    }
+
+    private function recentlyConfirmed(): bool
+    {
+        return now()->unix() - (int) session('auth.password_confirmed_at', 0) < (int) config('auth.password_timeout', 10800);
     }
 }

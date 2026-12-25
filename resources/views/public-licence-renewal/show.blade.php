@@ -10,6 +10,8 @@
     <div class="pt-3 pb-12 px-4 sm:px-6 lg:px-8">
         <div class="grid gap-8 lg:grid-cols-3">
             <div class="lg:col-span-2 space-y-6 max-w-prose">
+                @include('partials.signed-in-with-code')
+
                 <p class="text-zinc-700">{{ __('Renew your sporting licence with the organizer without going to an office: fill in the request, upload the documents and pay once the organizer checked them. One account can renew the licences of several people, e.g. you and your child, or the drivers of your team.') }}</p>
 
                 <section class="space-y-2">
@@ -73,16 +75,11 @@
                         <p class="text-zinc-700">{{ __('Price') }}: <span class="font-mono tabular-nums">{{ $renewalPrice }}</span></p>
                     @endif
 
-                    @auth
+                    @if (auth()->user()?->hasVerifiedEmail())
                         <x-button-link href="{{ route('my-licences.index') }}">{{ __('Go to my licences') }}</x-button-link>
                     @else
-                        <div class="flex flex-wrap gap-2">
-                            <x-button-link href="{{ route('login') }}">{{ __('Sign in to renew') }}</x-button-link>
-                            @if (Route::has('register'))
-                                <x-secondary-button-link href="{{ route('register') }}">{{ __('Create an account') }}</x-secondary-button-link>
-                            @endif
-                        </div>
-                    @endauth
+                        <livewire:account-step :return-to="route('public.licence-renewal')" />
+                    @endif
                 </section>
             </aside>
         </div>

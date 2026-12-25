@@ -51,6 +51,8 @@
             </div>
         </form>
 
+        <flux:button variant="outline" class="w-full" :href="route('login.code')" wire:navigate>{{ __('Email me a code instead') }}</flux:button>
+
         @if (Route::has('register'))
             <div class="space-x-1 text-sm text-center rtl:space-x-reverse text-zinc-600 dark:text-zinc-400">
                 <span>{{ __('Don\'t have an account?') }}</span>

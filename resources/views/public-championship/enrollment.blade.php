@@ -5,7 +5,8 @@
         $formatDate = fn (\Carbon\CarbonInterface $value) => $value->setTimezone($timezone)->isoFormat('D MMMM YYYY, HH:mm');
         $closesSoon = $isOpen && $settings->closes_at !== null && now()->addDays(7)->greaterThan($settings->closes_at);
         $year = $championship->start_at->year;
-        $showsForm = auth()->check() && $isOpen;
+        $showsForm = (auth()->user()?->hasVerifiedEmail() ?? false) && $isOpen;
+        $pageUrl = route('public.championships.enrollment', $championship);
     @endphp
 
     <x-slot name="title">
@@ -21,6 +22,8 @@
     <div class="pt-3 pb-12 px-4 sm:px-6 lg:px-8">
         <div class="grid gap-8 lg:grid-cols-3">
             <div class="lg:col-span-2 space-y-6">
+                @include('partials.signed-in-with-code')
+
                 @if ($championship->description)
                     <p class="max-w-prose text-zinc-700 whitespace-pre-line">{{ $championship->description }}</p>
                 @endif
@@ -80,7 +83,7 @@
                         </section>
                     @endif
 
-                    @if ($isOpen)
+                    @if ($showsForm)
                         @php
                             $collapsesForm = $activeEnrollments->isNotEmpty() && ! $errors->any() && old('subject') === null;
                         @endphp
@@ -219,16 +222,17 @@
                             </div>
                         </form>
                         </details>
+                    @elseif ($isOpen)
+                        <section class="max-w-md rounded-md border border-zinc-200 bg-white p-4">
+                            <livewire:account-step :return-to="$pageUrl" />
+                        </section>
                     @endif
                 @else
                     @if ($isOpen)
                         <section class="space-y-3">
                             <p class="max-w-prose text-zinc-700">{{ __('You need the driver\'s :year licence, or their :previous licence number to renew it while enrolling.', ['year' => $year, 'previous' => $year - 1]) }}</p>
-                            <div class="flex flex-wrap items-center gap-4">
-                                <flux:button variant="primary" :href="route('login')">{{ __('Sign in to enroll') }}</flux:button>
-                                @if (Route::has('register'))
-                                    <p class="text-sm text-zinc-600">{{ __('No account?') }} <a href="{{ route('register') }}" class="text-orange-600 hover:text-orange-900">{{ __('Register') }}</a></p>
-                                @endif
+                            <div class="max-w-md rounded-md border border-zinc-200 bg-white p-4">
+                                <livewire:account-step :return-to="$pageUrl" />
                             </div>
                         </section>
                     @endif

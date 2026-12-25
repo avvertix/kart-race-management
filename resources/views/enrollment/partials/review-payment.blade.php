@@ -63,6 +63,16 @@
         </ul>
     @endif
 
+    @if ($enrollment->status === EnrollmentStatus::Submitted && $enrollment->waitsForPaymentGoAhead())
+        <div class="space-y-2 rounded-md border border-sky-200 bg-sky-50 p-3">
+            <p class="max-w-prose text-sm text-sky-900">{{ __('It is a first licence: the driver can\'t pay until you give the go-ahead. Get in touch with them and check which steps they need first.') }}</p>
+            <form method="POST" action="{{ route('enrollments.payment.allow', $enrollment) }}">
+                @csrf
+                <x-button type="submit">{{ __('Go ahead with the payment') }}</x-button>
+            </form>
+        </div>
+    @endif
+
     @if ($proof !== null && $enrollment->status->isActive())
         <form method="POST" action="{{ route('enrollments.payment.confirm', $enrollment) }}" class="flex flex-wrap items-end gap-2">
             @csrf

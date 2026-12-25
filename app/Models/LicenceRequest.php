@@ -33,7 +33,7 @@ use Illuminate\Validation\ValidationException;
 use Spatie\LaravelData\DataCollection;
 
 /**
- * A request to renew a licence, made by a User for themselves or someone they act for. It is paid on its own, or by the Enrollment that covers it.
+ * A request for a first licence or a renewal, made by a User for themselves or someone they act for. It is paid on its own, or by the Enrollment that covers it.
  *
  * @property string $ulid
  * @property int $user_id
@@ -41,6 +41,7 @@ use Spatie\LaravelData\DataCollection;
  * @property ?int $validity_year
  * @property ?string $licence_type
  * @property bool $includes_competitor
+ * @property ?bool $is_first_licence
  * @property ?string $previous_licence_number
  * @property ?string $previous_licence_number_hash
  * @property LicenceRequestStatus $status
@@ -114,6 +115,7 @@ class LicenceRequest extends Model implements Payable
         'validity_year',
         'licence_type',
         'includes_competitor',
+        'is_first_licence',
         'previous_licence_number',
         'status',
         'holder',
@@ -396,12 +398,28 @@ class LicenceRequest extends Model implements Payable
     public function isSectionComplete(LicenceRequestSection $section): bool
     {
         return match ($section) {
-            LicenceRequestSection::Licence => $this->isOfEnabledType() && filled($this->previous_licence_number),
+            LicenceRequestSection::Licence => $this->isOfEnabledType() && ($this->isFirstLicence() || filled($this->previous_licence_number)),
             LicenceRequestSection::Holder => $this->holder !== null,
             LicenceRequestSection::Parents => ! $this->isUnderage() || count($this->parentHolders()) > 0,
             LicenceRequestSection::Documents => $this->hasRequiredUploads(LicenceDocumentKind::Upload),
             LicenceRequestSection::Forms => $this->hasRequiredUploads(LicenceDocumentKind::SignedForm),
         };
+    }
+
+    /**
+     * Whether the holder had no licence last year. False also until the requester answers, see needsFirstLicenceAnswer().
+     */
+    public function isFirstLicence(): bool
+    {
+        return $this->is_first_licence === true;
+    }
+
+    /**
+     * Whether the requester still has to say if the holder had a licence last year.
+     */
+    public function needsFirstLicenceAnswer(): bool
+    {
+        return $this->status === LicenceRequestStatus::Draft && $this->is_first_licence === null && blank($this->previous_licence_number);
     }
 
     /**
@@ -704,6 +722,11 @@ class LicenceRequest extends Model implements Payable
         return $this->amount === null ? null : $this->currency->format($this->amount);
     }
 
+    public function lockAwaitingProof(string $errorKey): self
+    {
+        return $this->lockAwaitingPayment($errorKey);
+    }
+
     public function lockAwaitingPayment(string $errorKey): self
     {
         $locked = self::query()->whereKey($this->getKey())->lockForUpdate()->firstOrFail();
@@ -736,6 +759,20 @@ class LicenceRequest extends Model implements Payable
     public function scopeRequestedBy(Builder $query, User $user): void
     {
         $query->where('user_id', $user->getKey());
+    }
+
+    /**
+     * Only the drafts without any detail or document yet, whoever they turn out to be for.
+     *
+     * @param  Builder<self>  $query
+     */
+    public function scopeNotStarted(Builder $query): void
+    {
+        $query->where('status', LicenceRequestStatus::Draft)
+            ->whereNull('licence_type')
+            ->whereNull('holder')
+            ->whereNull('previous_licence_number_hash')
+            ->whereDoesntHave('documents');
     }
 
     /**
@@ -833,6 +870,7 @@ class LicenceRequest extends Model implements Payable
             'provider' => LicenceProvider::class,
             'validity_year' => 'integer',
             'includes_competitor' => 'boolean',
+            'is_first_licence' => 'boolean',
             'previous_licence_number' => 'encrypted',
             'status' => LicenceRequestStatus::class,
             'holder' => HolderData::class.':encrypted',

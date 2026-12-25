@@ -30,7 +30,7 @@ class ChangeEnrollmentLicence
      * option covers the renewal, the new or chosen request is covered too, unless
      * another request already uses that cover. A Licence already holding a race number in the championship can't take one more.
      *
-     * @param  array{licence?: ?string, licence_request?: ?string, renew?: ?string}  $input  ULIDs, or `new` to renew a licence not on the platform
+     * @param  array{licence?: ?string, licence_request?: ?string, renew?: ?string, had_licence?: ?string}  $input  ULIDs, or `new` for a driver not on the platform, and whether they had a licence last year, see SubmitEnrollment::firstLicenceAnswer()
      *
      * @throws ValidationException
      */
@@ -40,7 +40,9 @@ class ChangeEnrollmentLicence
 
         $validated = Validator::make($input, SubmitEnrollment::subjectRules($user, $championship))->validate();
 
-        $changed = DB::transaction(function () use ($enrollment, $user, $championship, $validated) {
+        $isFirstLicence = SubmitEnrollment::firstLicenceAnswer($input, isset($validated['licence_request']) ? LicenceRequest::query()->where('ulid', $validated['licence_request'])->first() : null);
+
+        $changed = DB::transaction(function () use ($enrollment, $user, $championship, $validated, $isFirstLicence) {
             Championship::query()->whereKey($championship->getKey())->lockForUpdate()->firstOrFail();
 
             $locked = $enrollment->lockInStatus([EnrollmentStatus::Submitted], 'enrollment', __('Only a submitted enrollment can change licence.'));
@@ -61,6 +63,10 @@ class ChangeEnrollmentLicence
                 if ($licenceRequest === null) {
                     throw ValidationException::withMessages(['licence_request' => __('The licence request is no longer open: enroll the licence instead.')]);
                 }
+
+                if ($isFirstLicence !== null) {
+                    $licenceRequest->update(['is_first_licence' => $isFirstLicence]);
+                }
             }
 
             if (filled($validated['renew'] ?? null)) {
@@ -68,6 +74,8 @@ class ChangeEnrollmentLicence
                     $user,
                     SubmitEnrollment::renewalSource($validated['renew']),
                     $championship->start_at->year,
+                    $isFirstLicence,
+                    forEnrollment: true,
                 );
             }
 
@@ -86,6 +94,8 @@ class ChangeEnrollmentLicence
             $locked->update([
                 'licence_id' => $licence?->getKey(),
                 'licence_request_id' => $licence === null ? $licenceRequest?->getKey() : null,
+                'payment_allowed_at' => null,
+                'payment_allowed_by' => null,
             ]);
 
             if ($licence !== null) {

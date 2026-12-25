@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\Enrollments\AllowEnrollmentPayment;
 use App\Actions\Enrollments\BringBackEnrollment;
 use App\Actions\Enrollments\ChangeEnrollmentLicenceRequest;
 use App\Actions\Enrollments\ChangeEnrollmentOption;
@@ -99,6 +100,19 @@ class EnrollmentReviewController extends Controller
 
         return to_route('enrollments.show', $enrollment)
             ->with('flash.banner', __('Payment rejected.'));
+    }
+
+    /**
+     * Give the go-ahead to pay the Enrollment for a first licence, see AllowEnrollmentPayment.
+     */
+    public function allowPayment(Request $request, Enrollment $enrollment, AllowEnrollmentPayment $allowEnrollmentPayment): RedirectResponse
+    {
+        $this->authorize('review', Enrollment::class);
+
+        $allowEnrollmentPayment($enrollment, $request->user());
+
+        return to_route('enrollments.show', $enrollment)
+            ->with('flash.banner', __('Payment open: the driver gets an email.'));
     }
 
     /**

@@ -22,7 +22,7 @@ For organizers:
 
 For drivers, parents and team managers:
 
-- [Renew a licence](how-to/driver/request-or-renew-a-licence.md)
+- [Request or renew a licence](how-to/driver/request-or-renew-a-licence.md)
 - [Enroll in a championship and reserve a race number](how-to/driver/enroll-in-a-championship.md)
 - [Use a promo code](how-to/driver/use-a-promo-code.md)
 - [Register for a race](how-to/driver/register-for-a-race.md)

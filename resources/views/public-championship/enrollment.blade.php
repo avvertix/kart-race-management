@@ -94,8 +94,11 @@
                                 subjects: {{ Js::from($subjects) }},
                                 paymentOptions: {{ Js::from($paymentOptions) }},
                                 subject: {{ Js::from(old('subject', '')) }},
+                                hadLicence: {{ Js::from(old('had_licence', '')) }},
                                 option: {{ Js::from(old('option', $paymentOptions->count() === 1 ? $paymentOptions->first()['value'] : '')) }},
                                 get chosen() { return this.subjects.find((item) => item.value === this.subject) ?? null },
+                                get isAnswered() { return this.chosen !== null && (! this.chosen.asksFirstLicence || this.hadLicence !== '') },
+                                get isFirstLicence() { return this.chosen !== null && (this.chosen.asksFirstLicence ? this.hadLicence === 'no' : this.chosen.isFirstLicence) },
                                 offered(item) { return item.categories.length === 0 || this.chosen?.category == null || item.categories.includes(this.chosen.category) },
                                 get offeredOptions() { return this.paymentOptions.filter((item) => this.offered(item)) },
                                 get payment() { return this.paymentOptions.find((item) => item.value === this.option && this.offered(item)) ?? (this.offeredOptions.length === 1 ? this.offeredOptions[0] : null) },
@@ -122,7 +125,7 @@
 
                             <fieldset class="space-y-3">
                                 <legend class="font-semibold text-zinc-900">{{ __('Driver') }}</legend>
-                                <p class="max-w-prose text-sm text-zinc-600">{{ __('Enrolling needs the driver\'s :year licence. If they don\'t have it yet, the renewal starts with the enrollment and the organizer confirms it once the licence is issued.', ['year' => $year]) }}</p>
+                                <p class="max-w-prose text-sm text-zinc-600">{{ __('Enrolling needs the driver\'s :year licence. If they don\'t have it yet, you request or renew it with the enrollment, and the organizer confirms it once the licence is issued.', ['year' => $year]) }}</p>
 
                                 @foreach ($sections as $section)
                                     <div class="space-y-2">
@@ -150,6 +153,10 @@
                                     </p>
                                 @endif
                             </fieldset>
+
+                            <div x-show="chosen?.asksFirstLicence" x-cloak>
+                                <x-had-licence-question :year="$year" x-model="hadLicence" x-bind:disabled="! chosen?.asksFirstLicence" />
+                            </div>
 
                             @if ($competitorLicences->isNotEmpty())
                                 <div>
@@ -193,6 +200,8 @@
                             <p class="max-w-prose text-sm text-zinc-700" x-show="chosen?.kind === 'renewal' && payment !== null" x-cloak
                                 x-text="payment?.coversRenewal ? {{ Js::from(__('The licence is included in the option: nothing more to pay for it.')) }} : {{ Js::from($renewalPrice ? __('The licence is not included: it is paid separately, :price.', ['price' => $renewalPrice]) : __('The licence is not included: it is paid separately.')) }}"></p>
 
+                            <p class="max-w-prose text-sm text-zinc-700" x-show="isFirstLicence && payment?.firstLicenceWaits" x-cloak>{{ __('You don\'t pay now: for a first licence the organizer gets in touch with you first, then opens the payment.') }}</p>
+
                             @if ($paymentOptions->contains('grantsNumber', true))
                                 <div x-show="showsNumber" x-cloak class="space-y-2">
                                     <template x-if="chosen && chosen.heldBib">
@@ -211,12 +220,12 @@
                             </div>
 
                             <div class="flex flex-wrap items-center gap-3">
-                                <p class="order-last text-sm text-zinc-600" x-show="!chosen || payment === null" x-text="!chosen ? {{ Js::from(__('Choose the driver to enroll.')) }} : {{ Js::from(__('Choose what you are buying.')) }}">{{ __('Choose the driver to enroll.') }}</p>
+                                <p class="order-last text-sm text-zinc-600" x-show="!isAnswered || payment === null" x-text="!chosen ? {{ Js::from(__('Choose the driver to enroll.')) }} : !isAnswered ? {{ Js::from(__('Say whether the driver had a licence last year.')) }} : {{ Js::from(__('Choose what you are buying.')) }}">{{ __('Choose the driver to enroll.') }}</p>
 
                                 <input type="hidden" name="option" x-bind:value="payment ? payment.value : ''" x-bind:disabled="{{ $paymentOptions->count() > 1 ? 'true' : 'false' }}">
 
                                 {{-- Disabled until complete: without loading="false", Flux shows its spinner on a disabled submit button. --}}
-                                <x-button type="submit" :loading="false" x-bind:disabled="!chosen || payment === null">
+                                <x-button type="submit" :loading="false" x-bind:disabled="!isAnswered || payment === null">
                                     {{ __('Enroll') }}
                                 </x-button>
                             </div>
@@ -230,7 +239,7 @@
                 @else
                     @if ($isOpen)
                         <section class="space-y-3">
-                            <p class="max-w-prose text-zinc-700">{{ __('You need the driver\'s :year licence, or their :previous licence number to renew it while enrolling.', ['year' => $year, 'previous' => $year - 1]) }}</p>
+                            <p class="max-w-prose text-zinc-700">{{ __('You need the driver\'s :year licence, or you request it while enrolling: have their :previous licence number ready, if they had one.', ['year' => $year, 'previous' => $year - 1]) }}</p>
                             <div class="max-w-md rounded-md border border-zinc-200 bg-white p-4">
                                 <livewire:account-step :return-to="$pageUrl" />
                             </div>

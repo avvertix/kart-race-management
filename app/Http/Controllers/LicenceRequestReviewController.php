@@ -13,7 +13,7 @@ use Illuminate\View\View;
 class LicenceRequestReviewController extends Controller
 {
     /**
-     * The requests, oldest submitted first, of one status or of those still open. The review itself is App\Livewire\LicenceRequestReview.
+     * The requests, oldest submitted first, of one status or of those still open, all or only first licences. The review itself is App\Livewire\LicenceRequestReview.
      */
     public function index(Request $request): View
     {
@@ -21,12 +21,14 @@ class LicenceRequestReviewController extends Controller
 
         $request->validate([
             'status' => ['nullable', Rule::enum(LicenceRequestStatus::class)],
+            'first_licence' => ['nullable', 'boolean'],
         ]);
 
         $status = $request->enum('status', LicenceRequestStatus::class);
 
         return view('licence-request-review.index', [
             'status' => $status,
+            'onlyFirstLicences' => $request->boolean('first_licence'),
             'requestsToProcess' => LicenceRequest::query()->toProcess()->count(),
             'licenceRequests' => LicenceRequest::query()
                 ->with('documents')
@@ -35,6 +37,7 @@ class LicenceRequestReviewController extends Controller
                     fn ($query) => $query->where('status', $status),
                     fn ($query) => $query->toProcess(),
                 )
+                ->when($request->boolean('first_licence'), fn ($query) => $query->where('is_first_licence', true))
                 ->orderBy('submitted_at')
                 ->orderBy('created_at')
                 ->paginate(50)

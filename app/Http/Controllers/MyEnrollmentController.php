@@ -91,6 +91,7 @@ class MyEnrollmentController extends Controller
             'licence' => $kind === 'licence' ? $ulid : null,
             'licence_request' => $kind === 'licence_request' ? $ulid : null,
             'renew' => $kind === 'renew' ? $ulid : null,
+            'had_licence' => $request->input('had_licence'),
         ]);
 
         return to_route('my-enrollments.show', $enrollment)

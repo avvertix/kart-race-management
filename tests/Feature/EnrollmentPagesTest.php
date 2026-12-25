@@ -146,7 +146,7 @@ class EnrollmentPagesTest extends TestCase
         $this->actingAs($user)
             ->get(route('public.championships.enrollment', $championship))
             ->assertOk()
-            ->assertSee(__('Enrolling needs the driver\'s :year licence. If they don\'t have it yet, the renewal starts with the enrollment and the organizer confirms it once the licence is issued.', ['year' => $year]))
+            ->assertSee(__('Enrolling needs the driver\'s :year licence. If they don\'t have it yet, you request or renew it with the enrollment, and the organizer confirms it once the licence is issued.', ['year' => $year]))
             ->assertSeeInOrder(['Beatrice Martinho', __('renews for :year', ['year' => $year]), 'A driver not listed here (you or someone else)'])
             ->assertDontSee('Renew and enroll')
             ->assertSee('Covers the licence');

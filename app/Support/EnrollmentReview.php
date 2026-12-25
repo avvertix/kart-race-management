@@ -134,6 +134,7 @@ class EnrollmentReview
         return match (true) {
             $enrollment->isPaymentSettled() => ['done', $paid],
             $enrollment->hasPaymentUnderReview() => ['current', __('Payment proof to verify')],
+            $enrollment->waitsForPaymentGoAhead() => ['current', __('First licence: waiting for your go-ahead')],
             default => ['waiting', $paid],
         };
     }

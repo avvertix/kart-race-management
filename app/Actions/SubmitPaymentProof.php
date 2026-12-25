@@ -21,11 +21,11 @@ class SubmitPaymentProof
      * Store the payment proof of an Enrollment or a Licence Request: a bank transfer waiting for the organizer, who
      * confirms the amount received. Rejected proofs are kept.
      *
-     * @throws ValidationException when no payment is expected or the proof is not valid
+     * @throws ValidationException when no payment is expected, it waits for the organizer's go-ahead, or the proof is not valid
      */
     public function __invoke(Payable $payable, UploadedFile $proof): Payment
     {
-        DB::transaction(fn (): Payable => $payable->lockAwaitingPayment('proof'));
+        DB::transaction(fn (): Payable => $payable->lockAwaitingProof('proof'));
 
         Validator::make(['proof' => $proof], [
             'proof' => [
@@ -46,7 +46,7 @@ class SubmitPaymentProof
 
         try {
             return DB::transaction(function () use ($payable, $path) {
-                $locked = $payable->lockAwaitingPayment('proof');
+                $locked = $payable->lockAwaitingProof('proof');
 
                 $payment = $locked->payments()->create([
                     'path' => $path,

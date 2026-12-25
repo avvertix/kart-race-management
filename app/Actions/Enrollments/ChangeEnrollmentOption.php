@@ -27,6 +27,7 @@ class ChangeEnrollmentOption
      * the difference to refund outside the platform. The Licence Request the Enrollment waits for is covered or uncovered
      * as the new option covers the renewal or not, and race numbers are released when the new option reserves none. The
      * race fee discount follows the new option, held until its deposit is paid. A payment proof waiting for review must be reviewed first.
+     * A go-ahead to pay was for the previous option: a first licence may need it again, see Enrollment::waitsForPaymentGoAhead().
      *
      * @throws ValidationException when the Enrollment is not submitted, paid in full, has a proof to review, or the option is not offered
      */
@@ -59,6 +60,8 @@ class ChangeEnrollmentOption
                 'deposit_amount' => $option->deposit_amount,
                 'balance_due_on' => $option->balance_due_on,
                 'balance_reminded_at' => null,
+                'payment_allowed_at' => null,
+                'payment_allowed_by' => null,
             ]);
 
             $locked->refreshPaymentStatus();

@@ -25,7 +25,8 @@ class RecordEnrollmentPayment
     /**
      * Record a payment the organizer received for an Enrollment by cash, credit card or bank transfer, with its amount
      * in cents and no proof: it is confirmed at once, and unlocks the Enrollment like a confirmed proof. A proof waiting
-     * for review must be reviewed first. A withdrawn Enrollment comes back to submitted first, see BringBackEnrollment.
+     * for review must be reviewed first. On a first licence waiting for the go-ahead to pay it counts as
+     * the go-ahead. A withdrawn Enrollment comes back to submitted first, see BringBackEnrollment.
      *
      * @throws ValidationException when the amount is missing, or the Enrollment can't take a payment
      */
@@ -39,6 +40,10 @@ class RecordEnrollmentPayment
             $this->bringBackEnrollment->bringBackIfWithdrawn($championship, $enrollment);
 
             $locked = $enrollment->lockAwaitingPayment('payment');
+
+            if ($locked->waitsForPaymentGoAhead()) {
+                $locked->update(['payment_allowed_at' => now(), 'payment_allowed_by' => $organizer->getKey()]);
+            }
 
             $locked->payments()->create([
                 'amount' => $amount,

@@ -319,7 +319,7 @@ class MyLicenceControllerTest extends TestCase
             ->assertOk()
             ->assertSee('Racing BKQ 2027? Renew while enrolling')
             ->assertSee(route('public.championships.enrollment', $championship))
-            ->assertSee('Renew licence for');
+            ->assertSee('Request or renew a licence for');
     }
 
     /**

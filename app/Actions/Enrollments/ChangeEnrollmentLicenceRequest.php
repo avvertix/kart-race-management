@@ -68,7 +68,11 @@ class ChangeEnrollmentLicenceRequest
 
             Enrollment::ensureNotEnrolled($championship, null, $target, except: $locked);
 
-            $locked->update(['licence_request_id' => $target->getKey()]);
+            $locked->update([
+                'licence_request_id' => $target->getKey(),
+                'payment_allowed_at' => null,
+                'payment_allowed_by' => null,
+            ]);
 
             if ($locked->option?->covers_licence_renewal === true) {
                 if ($previous?->covering_enrollment_id === $locked->getKey()) {

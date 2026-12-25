@@ -25,13 +25,19 @@ class LicenceRequestSubmitted extends AccountNotification
     {
         $replacements = $this->describe($this->licenceRequest);
 
+        $isFirstLicence = $this->licenceRequest->isFirstLicence();
+
         return $this->mailMessage()
-            ->subject($this->isResubmission
-                ? __('Licence request of :holder fixed, to review', $replacements)
-                : __('New licence request of :holder to review', $replacements))
+            ->subject(match (true) {
+                $this->isResubmission && $isFirstLicence => __('First licence request of :holder fixed, to review', $replacements),
+                $this->isResubmission => __('Licence request of :holder fixed, to review', $replacements),
+                $isFirstLicence => __('New first licence request of :holder to review', $replacements),
+                default => __('New licence request of :holder to review', $replacements),
+            })
             ->line($this->isResubmission
                 ? __('The licence request of :holder (:type) was changed and sent again.', $replacements)
                 : __('A licence request of :holder (:type) was submitted.', $replacements))
+            ->lineIf($isFirstLicence, __('It is a first licence: the driver had none last year. Get in touch with them, as extra steps may be needed.'))
             ->action(__('Review the request'), $this->openUrl());
     }
 

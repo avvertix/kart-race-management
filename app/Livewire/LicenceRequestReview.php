@@ -84,7 +84,7 @@ class LicenceRequestReview extends Component
         $this->licenceRequest = $licenceRequest;
         $amount = $licenceRequest->amount ?? ($licenceRequest->covering_enrollment_id === null ? LicenceCatalogue::fixedRenewalPrice() : null);
         $this->amount = $amount === null ? '' : number_format($amount / 100, 2, '.', '');
-        $this->number = $licenceRequest->provider === LicenceProvider::Aci ? ($licenceRequest->previous_licence_number ?? '') : '';
+        $this->number = $licenceRequest->provider === LicenceProvider::Aci && ! $licenceRequest->isFirstLicence() ? ($licenceRequest->previous_licence_number ?? '') : '';
         $this->validityYear = (string) $licenceRequest->validity_year;
     }
 

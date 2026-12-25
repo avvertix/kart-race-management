@@ -8,6 +8,7 @@ use App\Actions\LicenceRequests\ResubmitLicenceRequest;
 use App\Actions\LicenceRequests\StoreLicenceRequestUpload;
 use App\Actions\LicenceRequests\SubmitLicenceRequest;
 use App\Data\HolderData;
+use App\Data\LicenceTypeData;
 use App\Data\RequiredDocument;
 use App\Enums\LicenceDocumentKind;
 use App\Enums\LicenceProvider;
@@ -41,6 +42,11 @@ class LicenceRequestForm extends Component
      */
     public string $openSection = '';
 
+    /**
+     * Whether the holder had a licence last year: "yes", "no", or empty until answered.
+     */
+    public string $hadLicence = '';
+
     public string $provider = '';
 
     public string $licenceType = '';
@@ -73,12 +79,19 @@ class LicenceRequestForm extends Component
 
         $this->licenceRequest = $licenceRequest;
 
+        $this->hadLicence = match (true) {
+            $licenceRequest->isFirstLicence() => 'no',
+            $licenceRequest->is_first_licence === false || filled($licenceRequest->previous_licence_number) => 'yes',
+            default => '',
+        };
         $this->provider = $licenceRequest->provider->value ?? '';
         $this->licenceType = $licenceRequest->licence_type ?? '';
         $this->driverOnly = $licenceRequest->licence_type !== null && ! $licenceRequest->includes_competitor;
         $this->previousLicenceNumber = $licenceRequest->previous_licence_number ?? '';
         $this->holder = $licenceRequest->holder?->toArray() ?? $this->blankPerson();
         $this->parents = array_map(fn (HolderData $parent): array => $parent->toArray(), $licenceRequest->parentHolders());
+
+        $this->suggestLicenceType();
 
         $this->openSection = $this->nextSection();
     }
@@ -95,18 +108,29 @@ class LicenceRequestForm extends Component
     {
         $this->licenceType = '';
         $this->driverOnly = false;
+
+        $this->suggestLicenceType();
+    }
+
+    public function updatedHadLicence(): void
+    {
+        $this->suggestLicenceType();
     }
 
     /**
-     * Save the licence being renewed: provider, Licence Type, competitor licence and last year's number.
+     * Save the licence requested: whether it is the first, provider, Licence Type, competitor licence and, for a renewal,
+     * last year's number.
      */
     public function saveLicence(): void
     {
         $this->ensureCanEdit(LicenceRequestSection::Licence);
 
         $this->validate([
+            'hadLicence' => ['required', Rule::in(['yes', 'no'])],
             'provider' => ['required', Rule::enum(LicenceProvider::class)->only(LicenceCatalogue::providers())],
-        ], attributes: ['provider' => __('Provider')]);
+        ], messages: ['hadLicence' => __('Say whether the driver had a licence last year.')], attributes: ['provider' => __('Provider')]);
+
+        $isFirstLicence = $this->hadLicence === 'no';
 
         $provider = LicenceProvider::from($this->provider);
 
@@ -115,7 +139,7 @@ class LicenceRequestForm extends Component
         $validated = $this->validate([
             'licenceType' => ['required', 'string', Rule::in(LicenceCatalogue::selectableCodes($provider, $currentLicenceType))],
             'driverOnly' => ['boolean'],
-            'previousLicenceNumber' => ['required', 'string', 'max:250', new LicenseNumberValidationRule],
+            ...$isFirstLicence ? [] : ['previousLicenceNumber' => ['required', 'string', 'max:250', new LicenseNumberValidationRule]],
         ], attributes: [
             'licenceType' => __('Licence type'),
             'previousLicenceNumber' => __('Last year\'s licence number'),
@@ -129,8 +153,11 @@ class LicenceRequestForm extends Component
             'provider' => $provider,
             'licence_type' => $licenceType->code,
             'includes_competitor' => ! $validated['driverOnly'] && $licenceType->allowsCompetitor(),
-            'previous_licence_number' => $validated['previousLicenceNumber'],
+            'is_first_licence' => $isFirstLicence,
+            'previous_licence_number' => $isFirstLicence ? null : $validated['previousLicenceNumber'],
         ]);
+
+        $this->previousLicenceNumber = $this->licenceRequest->previous_licence_number ?? '';
 
         $this->licenceRequest->forgetUploadsNoLongerAskedFor();
 
@@ -297,6 +324,7 @@ class LicenceRequestForm extends Component
             'sections' => $licenceRequest->sections(),
             'providers' => LicenceCatalogue::providers(),
             'licenceTypes' => $licenceTypes,
+            'suggestedLicenceTypes' => $this->hadLicence === 'no' ? $licenceTypes->filter(fn (LicenceTypeData $type): bool => $type->isNational())->values() : collect(),
             'selectedLicenceType' => $licenceTypes->firstWhere('code', $this->licenceType),
             'documents' => $licenceRequest->requiredDocuments(LicenceDocumentKind::Upload),
             'forms' => $licenceRequest->requiredDocuments(LicenceDocumentKind::SignedForm),
@@ -333,6 +361,7 @@ class LicenceRequestForm extends Component
             LicenceRequestSection::Licence => collect([
                 $licenceRequest->provider?->label(),
                 $licenceRequest->licenceTypeLabel(),
+                $licenceRequest->isFirstLicence() ? (string) __('First licence') : null,
             ])->filter()->join(' · '),
             LicenceRequestSection::Holder => $licenceRequest->holder?->fullName() ?? '',
             LicenceRequestSection::Parents => collect($licenceRequest->parentHolders())->map->fullName()->join(', '),
@@ -357,6 +386,24 @@ class LicenceRequestForm extends Component
                 'postal_code' => '',
             ],
         ];
+    }
+
+    /**
+     * Pick the national Licence Type for a first licence when the provider has only one.
+     */
+    private function suggestLicenceType(): void
+    {
+        $provider = LicenceProvider::tryFrom($this->provider);
+
+        if ($this->hadLicence !== 'no' || $this->licenceType !== '' || $provider === null) {
+            return;
+        }
+
+        $national = LicenceCatalogue::types($provider)->filter(fn (LicenceTypeData $type): bool => $type->isNational());
+
+        if ($national->count() === 1) {
+            $this->licenceType = $national->sole()->code;
+        }
     }
 
     private function uploadedCount(LicenceDocumentKind $kind): string

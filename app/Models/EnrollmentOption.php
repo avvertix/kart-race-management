@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Data\LicenceTypeData;
 use App\Enums\EntitlementMode;
+use App\Enums\LicenceProvider;
+use App\Enums\LicenceRole;
+use App\Support\LicenceCatalogue;
 use Carbon\CarbonImmutable;
 use Database\Factories\EnrollmentOptionFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -12,6 +16,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUlids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Collection;
 
 /**
  * What a driver enrolls in a championship with: free or a fixed amount, possibly with a deposit first and the balance
@@ -127,6 +132,25 @@ class EnrollmentOption extends Model
         $categories = $this->licence_categories ?? [];
 
         return $category === null || $categories === [] || in_array($category->value, $categories, true);
+    }
+
+    /**
+     * Whether a first licence costs the same as any other with this option, so it can be paid straight away: only one
+     * driver Licence Type is possible, among those the instance handles and the championship and the option accept, and
+     * its price is a single amount, as the option covers the licence or the instance has one renewal price.
+     */
+    public function hasCertainLicencePrice(): bool
+    {
+        $accepted = $this->championship->licences->accepted_driver_licences;
+
+        $possibleTypes = collect(LicenceCatalogue::providers())
+            ->flatMap(fn (LicenceProvider $provider): Collection => LicenceCatalogue::types($provider))
+            ->filter(fn (LicenceTypeData $type): bool => $type->role === LicenceRole::Driver
+                && $this->isFor($type->raceLicenceCategory)
+                && ($accepted === [] || in_array($type->raceLicenceCategory?->value, $accepted, true)));
+
+        return $possibleTypes->count() === 1
+            && ($this->covers_licence_renewal || LicenceCatalogue::fixedRenewalPrice() !== null);
     }
 
     /**

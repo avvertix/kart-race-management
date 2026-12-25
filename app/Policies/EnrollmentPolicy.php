@@ -103,11 +103,14 @@ class EnrollmentPolicy
     }
 
     /**
-     * Determine whether the user can upload the payment proof of their own enrollment.
+     * Determine whether the user can upload the payment proof of their own enrollment, unless it waits for the
+     * organizer's go-ahead.
      */
     public function pay(User $user, Enrollment $enrollment): bool
     {
-        return $user->hasPermission('enrollment:view') && $enrollment->user_id === $user->getKey();
+        return $user->hasPermission('enrollment:view')
+            && $enrollment->user_id === $user->getKey()
+            && ! $enrollment->waitsForPaymentGoAhead();
     }
 
     /**

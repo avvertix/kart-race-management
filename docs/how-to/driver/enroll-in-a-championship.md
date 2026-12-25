@@ -7,13 +7,15 @@ Enrollment is optional: you can always register for single races. Depending on t
    - the licences in your account valid for the championship's year;
    - your open licence requests for that year: the enrollment waits for the licence;
    - the drivers to renew, each showing last year's licence number and *renews for* the year: your licences of a past year, and the drivers you raced with whose registrations you linked to your account on **Drivers and competitors** and the organizer confirmed. A driver from your races starts a request already filled in from the registration: holder details, last year's number and, when it matches, provider and licence type;
-   - **A driver not listed here (you or someone else)**, to renew a licence that is in none of these: you type the driver's details and last year's number in the request.
+   - **A driver not listed here (you or someone else)**, for a first licence, or to renew one that is in none of these. Say whether the driver had a licence last year; you type their details, and last year's number if there is one, in the request.
 
    Renewing submits the enrollment together with a new licence request, which you complete next. An option covering the licence pays the request too. Each driver can be enrolled once per championship. If you renewed elsewhere, declare the new licence first.
 3. **Name the Competitor**, if the driver is underage: an adult's competitor licence other than the driver's, usually the parent's, from the same account. When you renew the licence while enrolling, or the licence came from a licence request, you can skip it: the parent or guardian entered in the licence request acts as Competitor, even without a licence of their own. You, or the organizer, can also name a competitor licence later from the enrollment's page, until the enrollment is confirmed.
 4. **Choose the enrollment option**, if more than one is offered for your licence: e.g. free, or a promo that covers the licence, reserves your race number and gives a race fee discount. Each option lists what it includes and how it is paid. Some options are offered only to some licence categories.
 5. **Pick your race number** (1–999), if the option reserves one. The picker shows which numbers are free, reserved or already used. A licence that already holds a number keeps it, also when you renew it from a verified licence in your account or from a race linked to it. Your number is held for you until the organizer confirms it.
 6. **Review and choose *Enroll*.** You land on the enrollment's page, which lists what is left for you: completing the licence request, paying, naming a competitor. If it is paid, it shows how to pay and where to upload the payment proof. Sending the licence request brings you back to this page.
+
+   A licence or a renewal is paid straight away. For a first licence the payment may open later: the organizer gets in touch with you first, as extra steps may be needed, and you get an email when you can pay. Meanwhile your race number is held, and you can fill in the licence request and upload the documents.
 
 ## After submitting
 

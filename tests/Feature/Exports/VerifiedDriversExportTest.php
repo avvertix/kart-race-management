@@ -61,7 +61,7 @@ class VerifiedDriversExportTest extends TestCase
                 'race_id' => $race->getKey(),
             ]), 'transponders')
             ->category()
-            ->create();
+            ->create(['first_name' => 'Sinead', 'last_name' => "O'Connell"]);
 
         Excel::fake();
 
@@ -79,7 +79,7 @@ class VerifiedDriversExportTest extends TestCase
 
             $html = $view->render();
 
-            return $data['race']->is($race) && $data['participants']->isNotEmpty() && Str::contains($html, $participant->full_name)
+            return $data['race']->is($race) && $data['participants']->isNotEmpty() && Str::contains($html, e($participant->full_name))
                 && Str::contains($html, $race->title);
         });
 

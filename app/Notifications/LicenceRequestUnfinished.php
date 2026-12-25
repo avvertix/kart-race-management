@@ -39,7 +39,7 @@ class LicenceRequestUnfinished extends AccountNotification
             });
 
         $this->licenceRequest->enrollments()->where('status', EnrollmentStatus::Submitted)->with('championship')->get()
-            ->each(fn (Enrollment $enrollment) => $mail->line(__('The enrollment in :championship waits for this licence.', ['championship' => $enrollment->championship->title])));
+            ->each(fn (Enrollment $enrollment) => $mail->line(__('This licence is needed for the enrollment in :championship.', ['championship' => $enrollment->championship->title])));
 
         return $mail
             ->line(match (true) {

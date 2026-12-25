@@ -1986,7 +1986,7 @@
     "The organizer asked for changes to the licence request of :holder and waits for you to send it back.": "L'organizzatore ha chiesto modifiche alla richiesta di licenza di :holder e aspetta che tu la rimandi.",
     "You started a licence request for :holder but did not send it yet. The organizer starts checking it once you send it.": "Hai iniziato una richiesta di licenza per :holder ma non l'hai ancora inviata. L'organizzatore la verifica solo dopo l'invio.",
     "You started a licence request but did not send it yet. The organizer starts checking it once you send it.": "Hai iniziato una richiesta di licenza ma non l'hai ancora inviata. L'organizzatore la verifica solo dopo l'invio.",
-    "The enrollment in :championship waits for this licence.": "L'iscrizione a :championship attende questa licenza.",
+    "This licence is needed for the enrollment in :championship.": "Questa licenza serve per l'iscrizione a :championship.",
     "Everything is there: review the request and send it.": "C'è tutto: controlla la richiesta e inviala.",
     "Still missing: :items.": "Manca ancora: :items.",
     "Still to fix: :items.": "Ancora da correggere: :items.",

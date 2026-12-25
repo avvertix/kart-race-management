@@ -123,6 +123,7 @@ enum Role: string
                 'promo-code:update',
                 'promo-code:delete',
                 'promo-code:claim',
+                'statistics:view',
             ],
             self::RaceManager => [
                 'championship:list',

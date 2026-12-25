@@ -36,11 +36,7 @@ class EnrollmentProgress
     {
         $licenceRequest = $enrollment->licence === null ? $enrollment->licenceRequest : null;
         $reservation = $enrollment->reservations->first(fn (BibReservation $reservation) => $reservation->status->holdsTheNumber());
-        $dueNow = match (true) {
-            $enrollment->isPaymentSettled() => 0,
-            $enrollment->deposit_amount !== null && ! $enrollment->isDepositPaid() => $enrollment->deposit_amount - $enrollment->paidAmount(),
-            default => $enrollment->balance(),
-        };
+        $dueNow = $enrollment->dueNow();
 
         if (! $enrollment->status->isActive()) {
             return new self([], null, $reservation, $dueNow);
@@ -138,6 +134,7 @@ class EnrollmentProgress
         return match (true) {
             $enrollment->isPaymentSettled() => self::task('payment', __('Paid'), $format($enrollment->amount), 'done'),
             $enrollment->hasPaymentUnderReview() => self::task('payment', __('Payment proof uploaded'), __('It may take up to five business days for the organizer to confirm the payment.'), 'waiting'),
+            $enrollment->waitsForPaymentGoAhead() => self::task('payment', __('Payment not open yet'), __('It is a first licence: the organizer gets in touch with you, as extra steps may be needed, then opens the payment. You get an email.'), 'waiting'),
             $enrollment->deposit_amount !== null && ! $enrollment->isDepositPaid() => self::task('payment', __('Pay the :amount deposit', ['amount' => $format($dueNow)]), __('By bank transfer, then upload the receipt.').$renewal, 'todo'),
             $enrollment->balance_due_on !== null => self::task('payment', __('Pay the balance of :amount', ['amount' => $format($dueNow)]), __('By :date, by bank transfer.', ['date' => $enrollment->balance_due_on->isoFormat('D MMMM YYYY')]), 'todo'),
             default => self::task('payment', __('Pay :amount', ['amount' => $format($dueNow)]), __('By bank transfer, then upload the receipt.').$renewal, 'todo'),

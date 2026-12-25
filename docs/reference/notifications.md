@@ -15,6 +15,7 @@ In the app, the bell next to the account menu shows how many notifications are u
 | The organizer verifies the request | The applicant, with the amount and how to pay, or that the enrollment covers it |
 | The organizer rejects the request | The applicant, with the reason |
 | The Licence is emitted | The applicant, with a link to the Licence |
+| The organizer gives the go-ahead to pay the enrollment of a first licence | The User who enrolled, with the amount, how to pay and a link to the Enrollment |
 | The organizer confirms the payment of an enrollment | The User who enrolled, with a link to the Enrollment |
 | The organizer can't accept the payment proof of an enrollment | The User who enrolled, with a link to upload a new one |
 | The balance of an enrollment is due within a week and not paid yet (`enrollments:remind-balance`, every morning, once per enrollment) | The User who enrolled, with the balance, the due date and how to pay |

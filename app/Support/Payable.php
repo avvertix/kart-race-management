@@ -30,6 +30,13 @@ interface Payable
     public function lockAwaitingPayment(string $errorKey): self;
 
     /**
+     * Lock the record like lockAwaitingPayment(), ensuring the driver can also upload a payment proof now.
+     *
+     * @throws ValidationException under the given key, saying why no proof is accepted
+     */
+    public function lockAwaitingProof(string $errorKey): self;
+
+    /**
      * Update the payment status once a proof is uploaded and waits for the organizer.
      */
     public function markPaymentSubmitted(): void;

@@ -184,7 +184,7 @@
                 <dt class="text-zinc-500">{{ __('Licence') }}</dt>
                 <dd class="col-span-2">{{ collect([$licenceRequest->provider?->label(), $licenceRequest->licenceTypeLabel()])->filter()->join(' · ') ?: '—' }}</dd>
                 <dt class="text-zinc-500">{{ __('Last year\'s licence number') }}</dt>
-                <dd class="col-span-2 font-mono break-all">{{ $licenceRequest->previous_licence_number ?? '—' }}</dd>
+                <dd class="col-span-2 font-mono break-all">{{ $licenceRequest->isFirstLicence() ? __('None, first licence') : $licenceRequest->previous_licence_number ?? '—' }}</dd>
                 <dt class="text-zinc-500">{{ __('Holder') }}</dt>
                 <dd class="col-span-2">{{ $licenceRequest->holder?->fullName() ?? '—' }}</dd>
                 @if ($parents !== [])

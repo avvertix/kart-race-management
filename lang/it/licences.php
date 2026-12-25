@@ -85,6 +85,10 @@ return [
             'label' => 'Pagamenti da verificare',
             'description' => 'Confronta la ricevuta caricata con il conto bancario.',
         ],
+        'payment-go-ahead' => [
+            'label' => 'Pagamenti in attesa del tuo via libera',
+            'description' => 'Prime licenze: contatta il pilota, poi apri il pagamento.',
+        ],
         'licence' => [
             'label' => 'Licenze da verificare o emettere',
             'description' => 'Licenze dichiarate dal pilota e richieste di licenza da esaminare o emettere.',

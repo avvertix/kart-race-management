@@ -65,6 +65,7 @@ class LicenceRequestFormTest extends TestCase
         Livewire::actingAs($user)
             ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest])
             ->assertSet('openSection', 'licence')
+            ->set('hadLicence', 'yes')
             ->set('provider', 'aci')
             ->set('licenceType', 'int-e')
             ->set('previousLicenceNumber', 'A123456')
@@ -99,6 +100,7 @@ class LicenceRequestFormTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest])
+            ->set('hadLicence', 'yes')
             ->set('provider', 'asi')
             ->set('licenceType', 'naz-e')
             ->set('previousLicenceNumber', '')
@@ -115,6 +117,7 @@ class LicenceRequestFormTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest])
+            ->set('hadLicence', 'yes')
             ->set('provider', 'asi')
             ->set('licenceType', 'ma')
             ->set('previousLicenceNumber', 'ASI-1')
@@ -131,6 +134,7 @@ class LicenceRequestFormTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest])
+            ->set('hadLicence', 'yes')
             ->set('provider', 'aci')
             ->set('licenceType', 'naz-e')
             ->set('driverOnly', true)

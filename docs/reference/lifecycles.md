@@ -15,7 +15,7 @@
 
 A Licence Request is for one validity year, chosen when it is started: the year renewals are open for (the next one from December), or the next year while a championship of that year is open for enrollment. The emitted Licence is for that year when Enrollments wait for the request.
 
-A Licence Request is a renewal and is paid on its own, unless the Enrollment waiting for it covers it:
+A Licence Request is a renewal, with last year's licence number, or a first licence, for a holder who had none; the requester says which before choosing the Licence Type. It is paid on its own, unless the Enrollment waiting for it covers it:
 
 | Payment status | Meaning | Next |
 |---|---|---|
@@ -53,6 +53,17 @@ The organizer always confirms an Enrollment by hand. Free enrollments only skip 
 | Proof uploaded | Waiting for the organizer to confirm it with the amount received, or reject it |
 | Deposit paid | The option asks for a deposit and the confirmed Payment Records reach it: the covered Licence Request counts as paid and the option's race fee discount is granted; confirming waits for the balance, due by the option's date |
 | Paid | The confirmed Payment Records reach the amount: the Enrollment can be confirmed. Without a deposit, only now a Licence Request the option covers counts as paid and the option's race fee discount is granted once the Licence exists |
+
+When the driver can pay depends on the licence:
+
+| Enrolling with | Payment |
+|---|---|
+| A Licence | Straight away |
+| A renewal, or a request that doesn't say yet whether it is a first licence | Straight away |
+| A first licence, price certain | Straight away |
+| A first licence, otherwise | After the organizer's go-ahead |
+
+The price is certain when only one driver Licence Type is possible, among those the instance handles (`LICENCE_TYPES`) and the championship and the option accept, and it is a single amount: the option covers the licence, or `LICENCE_RENEWAL_PRICE` is set and not a range. While waiting, the race number is held and the request can be filled in; only the payment proof is refused. A payment the organizer records always works and counts as the go-ahead. Changing the option or the licence applies the rule again and drops the go-ahead given, but never closes a payment already made or waiting for review.
 
 The status follows the Enrollment's Payment Records. The driver uploads one bank transfer proof at a time; the organizer confirms it with the amount read on the bank statement, which may be less than what is due, or rejects it, and rejected proofs are kept. The organizer can also record a payment received by cash, credit card or bank transfer, with its amount and no proof, while no proof waits for review. Payments add up: the Enrollment stays To pay until they reach the deposit, when the option asks for one, then Deposit paid until they reach its amount. When the balance is due within a week the User who enrolled is reminded once, unless a payment proof waits for review that day. After that date an Enrollment not paid in full is *Overdue* in the organizer's list: it stays active, and the organizer decides what to do.
 

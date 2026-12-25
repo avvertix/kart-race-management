@@ -22,8 +22,7 @@
                         @endforeach
                     </ul>
                     <p class="text-sm text-zinc-600">
-                        {{ __('For a first licence, write to the organizer:') }}
-                        <a href="mailto:{{ config('races.organizer.email') }}" class="text-orange-600 hover:text-orange-900">{{ config('races.organizer.email') }}</a>
+                        {{ __('Never had a licence? Request the first one here too: the organizer will get in touch with you, as extra steps may be needed.') }}
                     </p>
                 </section>
 

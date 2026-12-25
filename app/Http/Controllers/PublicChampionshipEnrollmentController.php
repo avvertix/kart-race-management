@@ -74,6 +74,7 @@ class PublicChampionshipEnrollmentController extends Controller
             'licence' => $kind === 'licence' ? $ulid : null,
             'licence_request' => $kind === 'licence_request' ? $ulid : null,
             'renew' => $kind === 'renew' ? $ulid : null,
+            'had_licence' => $request->input('had_licence'),
             'competitor_licence' => $request->input('competitor_licence'),
             'option' => $request->input('option'),
             'bib' => $request->input('bib'),
@@ -83,11 +84,11 @@ class PublicChampionshipEnrollmentController extends Controller
     }
 
     /**
-     * The options offered to drivers, with whether each is paid, reserves a race number, covers the licence renewal, and
-     * the licence categories it is limited to (empty for any).
+     * The options offered to drivers, with whether each is paid, reserves a race number, covers the licence renewal, is
+     * paid only after the organizer's go-ahead for a first licence, and the licence categories it is limited to (empty for any).
      *
      * @param  \Illuminate\Database\Eloquent\Collection<int, EnrollmentOption>  $options
-     * @return Collection<int, array{value: string, label: string, title: string, amount: string, description: ?string, terms: list<string>, pays: bool, grantsNumber: bool, coversRenewal: bool, categories: array<int, int>}>
+     * @return Collection<int, array{value: string, label: string, title: string, amount: string, description: ?string, terms: list<string>, pays: bool, grantsNumber: bool, coversRenewal: bool, firstLicenceWaits: bool, categories: array<int, int>}>
      */
     private function paymentOptions(\Illuminate\Database\Eloquent\Collection $options): Collection
     {
@@ -101,6 +102,7 @@ class PublicChampionshipEnrollmentController extends Controller
             'pays' => ! $option->isFree(),
             'grantsNumber' => $option->reserves_race_number,
             'coversRenewal' => $option->covers_licence_renewal,
+            'firstLicenceWaits' => ! $option->isFree() && ! $option->hasCertainLicencePrice(),
             'categories' => $option->licence_categories ?? [],
         ])->values();
     }

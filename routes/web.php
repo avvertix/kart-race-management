@@ -314,6 +314,7 @@ Route::middleware([
             Route::put('enrollments/{enrollment}/race-number', [EnrollmentReviewController::class, 'raceNumber'])->name('enrollments.race-number.update');
             Route::put('enrollments/{enrollment}/competitor', [EnrollmentReviewController::class, 'competitor'])->name('enrollments.competitor.update');
             Route::put('enrollments/{enrollment}/licence-request', [EnrollmentReviewController::class, 'licenceRequest'])->name('enrollments.licence-request.update');
+            Route::post('enrollments/{enrollment}/payment/allow', [EnrollmentReviewController::class, 'allowPayment'])->name('enrollments.payment.allow');
             Route::post('enrollments/{enrollment}/payment/confirm', [EnrollmentReviewController::class, 'confirmPayment'])->name('enrollments.payment.confirm');
             Route::post('enrollments/{enrollment}/payment/reject', [EnrollmentReviewController::class, 'rejectPayment'])->name('enrollments.payment.reject');
             Route::post('enrollments/{enrollment}/payment/record', [EnrollmentReviewController::class, 'recordPayment'])->name('enrollments.payment.record');

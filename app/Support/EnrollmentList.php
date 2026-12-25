@@ -77,7 +77,7 @@ class EnrollmentList
         $idsByStep = self::idsByStep($scope->clone());
 
         $query = $scope->clone()
-            ->with(['championship', 'licence.licenceRequest', 'licenceRequest', 'reservations', 'payments'])
+            ->with(['championship', 'licence.licenceRequest', 'licenceRequest', 'option', 'reservations', 'payments'])
             ->orderByDesc(Championship::query()->select('start_at')->whereColumn('championships.id', 'enrollments.championship_id'))
             ->orderBy('championship_id')
             ->when(
@@ -213,7 +213,7 @@ class EnrollmentList
             ->where(fn (Builder $query) => $query
                 ->where('status', EnrollmentStatus::Submitted)
                 ->orWhere('payment_status', EnrollmentPaymentStatus::PaymentSubmitted))
-            ->with(['championship', 'licence.licenceRequest', 'licenceRequest', 'payments', 'reservations'])
+            ->with(['championship', 'licence.licenceRequest', 'licenceRequest', 'option', 'payments', 'reservations'])
             ->get();
 
         foreach ($enrollments as $enrollment) {

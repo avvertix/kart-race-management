@@ -87,6 +87,7 @@
                         <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-zinc-600">
                             <span class="rounded-full bg-zinc-100 px-2 text-xs font-medium text-zinc-700">{{ $licenceRequest->status->label() }}</span>
                             <span>{{ collect([$licenceRequest->provider?->label(), $licenceRequest->licenceTypeLabel()])->filter()->join(' · ') ?: __('Licence not chosen yet') }} &middot; {{ __('For :year', ['year' => $licenceRequest->validity_year]) }}</span>
+                            @include('partials.first-licence-badge')
                             @if ($licenceRequest->previous_licence_number)
                                 <span>&middot; {{ __('Last year\'s licence number') }} <span class="font-mono text-zinc-900">{{ $licenceRequest->previous_licence_number }}</span></span>
                             @endif
@@ -114,7 +115,8 @@
 
                 @if ($task['key'] === 'licence')
                     @can('changeLicence', $enrollment)
-                        <form method="POST" action="{{ route('my-enrollments.licence.update', $enrollment) }}" class="mt-3 space-y-3 sm:ms-9">
+                        <form method="POST" action="{{ route('my-enrollments.licence.update', $enrollment) }}" class="mt-3 space-y-3 sm:ms-9"
+                            x-data="{ subject: @js(old('subject', '')), hadLicence: @js(old('had_licence', '')), asking: @js($subjects->where('asksFirstLicence', true)->pluck('value')->values()) }">
                             @csrf
                             @method('PUT')
                             <x-validation-errors />
@@ -122,11 +124,14 @@
                                 <legend class="sr-only">{{ __('Licence') }}</legend>
                                 @foreach ($subjects as $item)
                                     <label class="flex min-h-11 items-start gap-3">
-                                        <input type="radio" name="subject" value="{{ $item['value'] }}" @checked(old('subject') === $item['value']) class="mt-0.5 border-zinc-300 text-orange-600 focus:ring-orange-300">
+                                        <input type="radio" name="subject" value="{{ $item['value'] }}" x-model="subject" @checked(old('subject') === $item['value']) class="mt-0.5 border-zinc-300 text-orange-600 focus:ring-orange-300">
                                         <span class="text-sm text-zinc-900">{{ $item['label'] }}</span>
                                     </label>
                                 @endforeach
                             </fieldset>
+                            <div x-show="asking.includes(subject)" x-cloak>
+                                <x-had-licence-question :year="$enrollment->championship->start_at->year" x-model="hadLicence" x-bind:disabled="! asking.includes(subject)" />
+                            </div>
                             <x-button type="submit">{{ __('Use this licence') }}</x-button>
                         </form>
                     @endcan

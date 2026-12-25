@@ -45,7 +45,7 @@ class LicenceProviderPerLicenceTest extends TestCase
         $user = User::factory()->create();
 
         $this->actingAs($user)
-            ->post(route('public.championships.enrollment.store', $championship), ['subject' => 'renew:new'])
+            ->post(route('public.championships.enrollment.store', $championship), ['subject' => 'renew:new', 'had_licence' => 'yes'])
             ->assertSessionHasNoErrors();
 
         $this->assertCount(1, LicenceRequest::query()->where('user_id', $user->getKey())->whereNull('provider')->get());

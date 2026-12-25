@@ -85,6 +85,10 @@ return [
             'label' => 'Payments to verify',
             'description' => 'Compare the uploaded proof with the bank account.',
         ],
+        'payment-go-ahead' => [
+            'label' => 'Payments waiting for your go-ahead',
+            'description' => 'First licences: get in touch with the driver, then open the payment.',
+        ],
         'licence' => [
             'label' => 'Licences to verify or emit',
             'description' => 'Licences declared by the driver, and licence requests to review or emit.',

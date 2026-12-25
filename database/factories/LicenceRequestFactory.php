@@ -46,8 +46,20 @@ class LicenceRequestFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'provider' => LicenceProvider::Aci,
             'licence_type' => 'naz-e',
+            'is_first_licence' => false,
             'previous_licence_number' => (string) fake()->numberBetween(100000, 999999),
             'holder' => $holder ?? LicenceFactory::holder(),
+        ]);
+    }
+
+    /**
+     * The holder had no licence last year. Apply it after the states filling in the licence.
+     */
+    public function firstLicence(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'is_first_licence' => true,
+            'previous_licence_number' => null,
         ]);
     }
 

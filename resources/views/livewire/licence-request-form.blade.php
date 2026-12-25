@@ -23,7 +23,7 @@
     ];
 
     $leads = [
-        'licence' => __('The licence to renew and the one you need this year.'),
+        'licence' => __('The licence you need this year, and last year\'s if there was one.'),
         'holder' => __('The person the licence is for, as on their identity card.'),
         'parents' => __('The holder is underage: at least one parent or guardian is required.'),
         'documents' => __('Photos or PDFs. Files are only seen by the organizer.'),
@@ -88,6 +88,11 @@
                             <p class="text-sm text-zinc-600">{{ __('Accepted by the organizer. No changes needed.') }}</p>
                             <p class="text-sm text-zinc-900">{{ $this->sectionSummary($section) }}</p>
                         @elseif ($section === LicenceRequestSection::Licence)
+                            <div>
+                                <x-had-licence-question :year="$licenceRequest->validity_year" wire:model.live="hadLicence" />
+                                <x-input-error for="hadLicence" class="mt-1" />
+                            </div>
+
                             @if (count($providers) > 1)
                                 <fieldset>
                                     <legend class="text-sm font-medium text-zinc-700">{{ __('Provider') }}*</legend>
@@ -108,11 +113,24 @@
                                     <x-label for="licenceType" value="{{ __('Licence type') }}*" />
                                     <select id="licenceType" wire:model.live="licenceType" class="{{ $inputClass }}">
                                         <option value="">{{ __('Choose a licence type') }}</option>
-                                        @foreach ($licenceTypes as $item)
-                                            <option value="{{ $item->code }}">{{ $item->name }}</option>
-                                        @endforeach
+                                        @if ($suggestedLicenceTypes->isNotEmpty() && $suggestedLicenceTypes->count() < $licenceTypes->count())
+                                            <optgroup label="{{ __('Suggested: national') }}">
+                                                @foreach ($suggestedLicenceTypes as $item)
+                                                    <option value="{{ $item->code }}">{{ $item->name }}</option>
+                                                @endforeach
+                                            </optgroup>
+                                            <optgroup label="{{ __('Other licences') }}">
+                                                @foreach ($licenceTypes->diffUsing($suggestedLicenceTypes, fn ($type, $other) => $type->code <=> $other->code) as $item)
+                                                    <option value="{{ $item->code }}">{{ $item->name }}</option>
+                                                @endforeach
+                                            </optgroup>
+                                        @else
+                                            @foreach ($licenceTypes as $item)
+                                                <option value="{{ $item->code }}">{{ $item->name }}</option>
+                                            @endforeach
+                                        @endif
                                     </select>
-                                    <p class="mt-1 text-sm text-zinc-500">{{ __('The type of licence you are renewing.') }}</p>
+                                    <p class="mt-1 text-sm text-zinc-500">{{ $hadLicence === 'no' ? __('A national licence is usually the right one to start with. The organizer checks it with you.') : __('The type of licence you are renewing.') }}</p>
                                     <x-input-error for="licenceType" class="mt-1" />
                                 </div>
 
@@ -123,20 +141,17 @@
                                     </label>
                                 @endif
 
+                                @if ($hadLicence === 'yes')
                                 <div>
                                     <x-label for="previousLicenceNumber" :value="__('Last year\'s licence number').'*'" />
                                     <x-input id="previousLicenceNumber" type="text" wire:model="previousLicenceNumber" class="mt-1 block w-full" />
                                     <p class="mt-1 text-sm text-zinc-500">{{ __('As printed on the licence you are renewing.') }}</p>
                                     <x-input-error for="previousLicenceNumber" class="mt-1" />
                                 </div>
+                                @endif
                             @endif
 
                             <x-button type="button" wire:click="saveLicence">{{ __('Save and continue') }}</x-button>
-
-                            <p class="text-sm text-zinc-500">
-                                {{ __('For a first licence, write to the organizer:') }}
-                                <a href="mailto:{{ config('races.organizer.email') }}" class="text-orange-600 hover:text-orange-900">{{ config('races.organizer.email') }}</a>
-                            </p>
                         @elseif ($section === LicenceRequestSection::Holder)
                             @include('livewire.licence-request-form.person-fields', ['prefix' => 'holder'])
 

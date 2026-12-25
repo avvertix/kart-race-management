@@ -29,6 +29,13 @@
                         @endforeach
                     </select>
                 </div>
+                <div>
+                    <x-label for="first_licence" value="{{ __('Request') }}" />
+                    <select id="first_licence" name="first_licence" class="mt-1 {{ $selectClass }}">
+                        <option value="">{{ __('All requests') }}</option>
+                        <option value="1" @selected($onlyFirstLicences)>{{ __('First licences') }}</option>
+                    </select>
+                </div>
                 <x-secondary-button type="submit">{{ __('Filter') }}</x-secondary-button>
             </form>
 
@@ -50,6 +57,7 @@
                         <td class="py-4 pl-4 pr-3 text-sm text-zinc-900 sm:pl-6 font-medium">{{ $item->holder?->fullName() ?? __('Holder not filled in yet') }}</td>
                         <td class="px-3 py-4 text-sm text-zinc-500">
                             <p class="text-zinc-900">{{ $item->provider?->label() }} &middot; {{ $item->licenceTypeLabel() ?? __('Licence not chosen yet') }}</p>
+                            @include('partials.first-licence-badge', ['licenceRequest' => $item])
                             @if ($item->previous_licence_number)
                                 <p class="font-mono">{{ $item->previous_licence_number }}</p>
                             @endif

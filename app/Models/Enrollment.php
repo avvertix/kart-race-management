@@ -50,6 +50,8 @@ use Laravel\Pennant\Feature;
  * @property EnrollmentPaymentStatus $payment_status
  * @property ?CarbonImmutable $paid_at
  * @property ?int $payment_confirmed_by
+ * @property ?CarbonImmutable $payment_allowed_at
+ * @property ?int $payment_allowed_by
  * @property ?CarbonImmutable $confirmed_at
  * @property ?int $confirmed_by
  * @property ?string $rejection_reason
@@ -96,6 +98,8 @@ class Enrollment extends Model implements Payable
         'payment_status',
         'paid_at',
         'payment_confirmed_by',
+        'payment_allowed_at',
+        'payment_allowed_by',
     ];
 
     /**
@@ -307,6 +311,37 @@ class Enrollment extends Model implements Payable
     }
 
     /**
+     * @throws ValidationException also when the payment waits for the organizer's go-ahead
+     */
+    public function lockAwaitingProof(string $errorKey): self
+    {
+        $locked = $this->lockAwaitingPayment($errorKey);
+
+        if ($locked->waitsForPaymentGoAhead()) {
+            throw ValidationException::withMessages([$errorKey => __('The payment opens once the organizer gives the go-ahead.')]);
+        }
+
+        return $locked;
+    }
+
+    /**
+     * Whether the driver can't pay until the organizer gives the go-ahead: only for a first licence, which may need steps
+     * outside the platform, unless its price is certain, see EnrollmentOption::hasCertainLicencePrice(). A licence or a
+     * renewal is paid straight away, and so is a request that doesn't say yet whether it is the first. It never closes
+     * a payment already made or waiting for review.
+     */
+    public function waitsForPaymentGoAhead(): bool
+    {
+        return $this->amount > 0
+            && $this->payment_allowed_at === null
+            && $this->licence_id === null
+            && $this->licenceRequest?->isFirstLicence() === true
+            && $this->option?->hasCertainLicencePrice() !== true
+            && ! $this->hasPaymentUnderReview()
+            && $this->paidAmount() === 0;
+    }
+
+    /**
      * Update the payment status once a proof is uploaded, see refreshPaymentStatus().
      */
     public function markPaymentSubmitted(): void
@@ -332,6 +367,18 @@ class Enrollment extends Model implements Payable
     public function balance(): int
     {
         return max(0, $this->amount - $this->paidAmount());
+    }
+
+    /**
+     * What to pay next, in cents: what is left of the deposit when the option asks for one, then the balance.
+     */
+    public function dueNow(): int
+    {
+        return match (true) {
+            $this->isPaymentSettled() => 0,
+            $this->deposit_amount !== null && ! $this->isDepositPaid() => $this->deposit_amount - $this->paidAmount(),
+            default => $this->balance(),
+        };
     }
 
     /**
@@ -559,7 +606,12 @@ class Enrollment extends Model implements Payable
             $this->licence !== null && ! $this->licence->isVerifiedOrEmitted() ? (string) __('The declared licence is not verified yet.') : null,
             $this->licence !== null && $this->licence->role !== LicenceRole::Driver ? (string) __('The licence is not a driver licence.') : null,
             $this->licence !== null && $this->licence->validity_year !== $this->championship->start_at->year ? (string) __('The licence is not valid in the championship year.') : null,
-            ! $this->isPaymentSettled() ? (string) ($this->paidAmount() > 0 ? __('The balance is not paid yet.') : __('The payment is not confirmed yet.')) : null,
+            match (true) {
+                $this->isPaymentSettled() => null,
+                $this->waitsForPaymentGoAhead() => (string) __('The payment waits for your go-ahead.'),
+                $this->paidAmount() > 0 => (string) __('The balance is not paid yet.'),
+                default => (string) __('The payment is not confirmed yet.'),
+            },
             $this->licence !== null && $this->isMissingCompetitor() ? (string) __('The driver is underage and no competitor is named.') : null,
         ]));
     }
@@ -580,6 +632,7 @@ class Enrollment extends Model implements Payable
 
         return array_values(array_filter([
             $this->hasPaymentUnderReview() ? EnrollmentStep::PaymentProof : null,
+            $isSubmitted && $this->waitsForPaymentGoAhead() ? EnrollmentStep::PaymentGoAhead : null,
             $isSubmitted && $this->isLicenceAwaitingOrganizer() ? EnrollmentStep::Licence : null,
             $isSubmitted && $this->reservations->contains('status', BibReservationStatus::Pending) ? EnrollmentStep::RaceNumber : null,
             $isSubmitted && $this->missingForConfirmation() === [] ? EnrollmentStep::Ready : null,
@@ -727,6 +780,7 @@ class Enrollment extends Model implements Payable
             'credited_at' => 'datetime',
             'payment_status' => EnrollmentPaymentStatus::class,
             'paid_at' => 'datetime',
+            'payment_allowed_at' => 'datetime',
         ];
     }
 

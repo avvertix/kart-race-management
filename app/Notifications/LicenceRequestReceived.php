@@ -27,6 +27,7 @@ class LicenceRequestReceived extends AccountNotification
             ->subject(__('We received your licence request'))
             ->line(__('We received the licence request of :holder (:type).', $this->describe($this->licenceRequest)))
             ->line(__('The organizer checks it and tells you if anything needs to be fixed.'))
+            ->lineIf($this->licenceRequest->isFirstLicence(), __('The organizer will get in touch with you, as extra steps may be needed.'))
             ->action(__('View the request'), $this->openUrl());
     }
 

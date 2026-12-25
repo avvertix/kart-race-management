@@ -120,9 +120,9 @@ The files are not encrypted by the application. Put the storage volume on an enc
 |---|---|---|
 | `RACE_LICENCE_PROVIDER` | Provider named in race registration texts | `ACI Sport` |
 | `RACE_LICENCE_COUNTRY` | Country of the provider, as a two letter code | `it` |
-| `RACE_ORGANIZER_EMAIL` | The organizer's contact address, shown to drivers asking for a first licence. Notifications go to the organizers' accounts instead, see [Notifications](../../reference/notifications.md) | — |
+| `RACE_ORGANIZER_EMAIL` | The organizer's contact address, shown to drivers. Notifications go to the organizers' accounts instead, see [Notifications](../../reference/notifications.md) | — |
 | `LICENCE_TYPES` | Licence Types the instance handles, as `provider.code` separated by commas, e.g. `asi.ma,asi.mechanic`. See [Limit an instance to some Licence Types](#limit-an-instance-to-some-licence-types) | every type |
-| `LICENCE_RENEWAL_PRICE` | Price of a renewal outside enrollment, in euro: a price (`50`) or a range (`50-80`). Shown to requesters before they submit; a price also pre-fills the amount the organizer sets during review. Renewals covered by an enrollment show none | — |
+| `LICENCE_RENEWAL_PRICE` | Price of a renewal outside enrollment, in euro: a price (`50`) or a range (`50-80`). Shown to requesters before they submit; a price also pre-fills the amount the organizer sets during review. Renewals covered by an enrollment show none. A single price, with one Licence Type possible, also lets first licences be paid without the organizer's go-ahead, see [Enrollment payment](../../reference/lifecycles.md#enrollment-payment) | — |
 
 ## Limit an instance to some Licence Types
 

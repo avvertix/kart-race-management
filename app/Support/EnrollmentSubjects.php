@@ -28,7 +28,7 @@ class EnrollmentSubjects
      * and how the forms show it: its group (`ready`, `waiting`, `renewal` or `other`), the Driver's name and a detail
      * line.
      *
-     * @return Collection<int, array{value: string, label: string, kind: string, group: string, name: string, detail: string, category: ?int, underage: bool, parentCompetitor: bool, heldBib: ?int}>
+     * @return Collection<int, array{value: string, label: string, kind: string, group: string, name: string, detail: string, category: ?int, underage: bool, parentCompetitor: bool, asksFirstLicence: bool, isFirstLicence: bool, heldBib: ?int}>
      */
     public static function for(User $user, Championship $championship): Collection
     {
@@ -51,6 +51,8 @@ class EnrollmentSubjects
                 'category' => $licence->race_licence_category?->value,
                 'underage' => $championship->requiresCompetitorFor($licence->holder),
                 'parentCompetitor' => SubmitEnrollment::hasParentAsCompetitor($licence),
+                'asksFirstLicence' => false,
+                'isFirstLicence' => false,
                 'heldBib' => PickRaceNumber::reservationHeldBy($championship, $licence)?->bib,
             ]);
 
@@ -70,6 +72,8 @@ class EnrollmentSubjects
                 'category' => $licenceRequest->licenceTypeData()?->raceLicenceCategory?->value,
                 'underage' => $licenceRequest->holder !== null && $championship->requiresCompetitorFor($licenceRequest->holder),
                 'parentCompetitor' => true,
+                'asksFirstLicence' => $licenceRequest->needsFirstLicenceAnswer(),
+                'isFirstLicence' => $licenceRequest->isFirstLicence(),
                 'heldBib' => KeepReservedRaceNumber::find($championship, KeepReservedRaceNumber::provenLicenceHash($licenceRequest))?->bib,
             ]);
 
@@ -100,6 +104,8 @@ class EnrollmentSubjects
             'category' => $licence->race_licence_category?->value,
             'underage' => $championship->requiresCompetitorFor($licence->holder),
             'parentCompetitor' => true,
+            'asksFirstLicence' => false,
+            'isFirstLicence' => false,
             'heldBib' => KeepReservedRaceNumber::find($championship, KeepReservedRaceNumber::provenLicenceHash($licence))?->bib,
         ]);
 
@@ -124,6 +130,8 @@ class EnrollmentSubjects
                 'category' => $item['participation']->licence_type?->value,
                 'underage' => $item['holder'] !== null && $championship->requiresCompetitorFor($item['holder']),
                 'parentCompetitor' => true,
+                'asksFirstLicence' => false,
+                'isFirstLicence' => false,
                 'heldBib' => KeepReservedRaceNumber::find($championship, KeepReservedRaceNumber::provenLicenceHash($item['participation']))?->bib,
             ]);
 
@@ -132,14 +140,16 @@ class EnrollmentSubjects
             ->concat($raceRenewals->values())
             ->push([
                 'value' => 'renew:'.SubmitEnrollment::RENEW_NEW,
-                'label' => __('Renew for :year', ['year' => $year]).' · '.__('A driver not listed here (you or someone else)'),
+                'label' => __('Request or renew for :year', ['year' => $year]).' · '.__('A driver not listed here (you or someone else)'),
                 'kind' => 'renewal',
                 'group' => 'other',
                 'name' => (string) __('A driver not listed here (you or someone else)'),
-                'detail' => (string) __('You enter their details and :year licence number after enrolling.', ['year' => $year - 1]),
+                'detail' => (string) __('You enter their details after enrolling, and their :year licence number if they had one.', ['year' => $year - 1]),
                 'category' => null,
                 'underage' => false,
                 'parentCompetitor' => true,
+                'asksFirstLicence' => true,
+                'isFirstLicence' => false,
                 'heldBib' => null,
             ])
             ->values();

@@ -47,6 +47,8 @@
                 </div>
                 @if ($item->hasPaymentUnderReview())
                     <p class="{{ $toDo }}">{{ __('Proof to verify') }}</p>
+                @elseif ($isSubmitted && $item->waitsForPaymentGoAhead())
+                    <p class="{{ $toDo }}">{{ __('Waiting for your go-ahead') }}</p>
                 @endif
             @elseif ($item->payment_status === \App\Enums\EnrollmentPaymentStatus::Paid)
                 <p class="tabular-nums">{{ $item->currency->format($item->paidAmount()) }} <x-ri-check-double-line class="{{ $done }}" aria-hidden="true" /><span class="sr-only">{{ __('Paid') }}</span></p>
@@ -94,6 +96,7 @@
                     $toDo => $isSubmitted && $item->isLicenceAwaitingOrganizer(),
                     'font-medium text-red-700' => $isSubmitted && $item->needsLicence(),
                 ])>{{ $item->licenceRequest->status->shortLabel() }}</p>
+                @include('partials.first-licence-badge', ['licenceRequest' => $item->licenceRequest])
             @else
                 <p>{{ __('No licence') }}</p>
             @endif

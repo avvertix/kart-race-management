@@ -86,6 +86,7 @@
     </h2>
     <p class="text-sm text-zinc-500 flex flex-wrap items-center gap-x-2">
         <span class="inline-block px-2 rounded-full bg-zinc-100 text-xs font-medium text-zinc-700">{{ $status->label() }}</span>
+        @include('partials.first-licence-badge')
         <span>{{ $licenceRequest->licenceTypeLabel() ?? __('Licence not chosen yet') }}</span>
         <span>&middot; {{ __('For :year', ['year' => $licenceRequest->validity_year]) }}</span>
         <span>&middot; {{ __('Account: :user', ['user' => $licenceRequest->user->name]) }}</span>
@@ -288,7 +289,7 @@
                         <dd class="col-span-2">{{ $licenceRequest->includes_competitor ? __('Yes') : __('No') }}</dd>
                     @endif
                     <dt class="text-zinc-500">{{ __('Last year\'s licence number') }}</dt>
-                    <dd class="col-span-2 font-mono break-all">{{ $licenceRequest->previous_licence_number ?? '—' }}</dd>
+                    <dd class="col-span-2 font-mono break-all">{{ $licenceRequest->isFirstLicence() ? __('None, first licence') : $licenceRequest->previous_licence_number ?? '—' }}</dd>
                 </dl>
                 @if ($previousLicenceOfAnotherUser)
                     <p class="rounded-md border border-amber-400 bg-amber-50 px-2 py-1 text-sm text-amber-800">

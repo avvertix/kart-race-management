@@ -13,9 +13,9 @@
                     <form method="POST" action="{{ route('licence-requests.store') }}">
                         @csrf
                         @if ($renewingChampionships->isEmpty())
-                            <x-button>{{ __('Renew licence') }}</x-button>
+                            <x-button>{{ __('Request or renew a licence') }}</x-button>
                         @else
-                            <x-secondary-button type="submit">{{ __('Renew licence for :year', ['year' => $renewalYear]) }}</x-secondary-button>
+                            <x-secondary-button type="submit">{{ __('Request or renew a licence for :year', ['year' => $renewalYear]) }}</x-secondary-button>
                         @endif
                     </form>
                 @endcan
@@ -44,8 +44,7 @@
             <p class="text-sm text-zinc-600 max-w-prose">{{ __('The licences of the people you act for: yourself, your children or the drivers of your team. Each licence holds its holder\'s details.') }}</p>
 
             <p class="text-sm text-zinc-600 max-w-prose">
-                {{ __('Licence renewals are requested here. For a first licence, write to the organizer:') }}
-                <a href="mailto:{{ config('races.organizer.email') }}" class="text-orange-600 hover:text-orange-900">{{ config('races.organizer.email') }}</a>
+                {{ __('Renewals and first licences are requested here. For a first licence the organizer will get in touch with you, as extra steps may be needed.') }}
             </p>
 
             @if ($licenceRequests->isNotEmpty())
@@ -122,7 +121,7 @@
                 @empty
                     <tr>
                         <td colspan="5" class="px-3 py-4 space-y-2 text-center">
-                            <p>{{ __('No licences yet. Renew one, or add a licence you already have.') }}</p>
+                            <p>{{ __('No licences yet. Request one, or add a licence you already have.') }}</p>
                         </td>
                     </tr>
                 @endforelse

@@ -31,6 +31,14 @@ final readonly class LicenceTypeData
     }
 
     /**
+     * Whether it is a national driver licence, suggested to who asks for their first one.
+     */
+    public function isNational(): bool
+    {
+        return $this->role === LicenceRole::Driver && $this->raceLicenceCategory === DriverLicence::LOCAL_NATIONAL;
+    }
+
+    /**
      * The attributes a Licence of this type stores, copied so the Licence keeps them if the type leaves the list.
      *
      * @return array{provider: LicenceProvider, licence_type: string, includes_competitor: bool, role: LicenceRole, race_licence_category: ?DriverLicence}

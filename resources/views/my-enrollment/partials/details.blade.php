@@ -68,7 +68,7 @@
                     'inline-block rounded-full px-2 py-0.5 text-xs font-medium',
                     'bg-lime-100 text-lime-800' => $enrollment->payment_status->isSettled(),
                     'bg-amber-100 text-amber-800' => ! $enrollment->payment_status->isSettled(),
-                ])>{{ $enrollment->payment_status->label() }}</span>
+                ])>{{ $enrollment->status->isActive() && $enrollment->waitsForPaymentGoAhead() ? __('Payment not open yet') : $enrollment->payment_status->label() }}</span>
                 @include('partials.enrollment-payment-records', ['enrollment' => $enrollment])
                 @if ($enrollment->status->isActive())
                     @if (! $isPaymentTodo)

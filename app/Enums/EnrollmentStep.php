@@ -13,6 +13,11 @@ enum EnrollmentStep: string
     case PaymentProof = 'payment-proof';
 
     /**
+     * A first licence the driver can pay only after the organizer's go-ahead.
+     */
+    case PaymentGoAhead = 'payment-go-ahead';
+
+    /**
      * A declared Licence to verify, or a Licence Request to review or emit.
      */
     case Licence = 'licence';

@@ -8,6 +8,7 @@ use App\Notifications\AccountNotification;
 use App\Notifications\EnrollmentBalanceDue;
 use App\Notifications\EnrollmentConfirmed;
 use App\Notifications\EnrollmentNeedsAction;
+use App\Notifications\EnrollmentPaymentAllowed;
 use App\Notifications\EnrollmentPaymentConfirmed;
 use App\Notifications\EnrollmentPaymentRejected;
 use App\Notifications\EnrollmentRejected;
@@ -41,6 +42,8 @@ enum NotificationType: string
     case EnrollmentRejected = 'enrollment_rejected';
 
     case EnrollmentNeedsAction = 'enrollment_needs_action';
+
+    case EnrollmentPaymentAllowed = 'enrollment_payment_allowed';
 
     case EnrollmentPaymentConfirmed = 'enrollment_payment_confirmed';
 
@@ -76,6 +79,7 @@ enum NotificationType: string
             self::EnrollmentConfirmed => EnrollmentConfirmed::class,
             self::EnrollmentRejected => EnrollmentRejected::class,
             self::EnrollmentNeedsAction => EnrollmentNeedsAction::class,
+            self::EnrollmentPaymentAllowed => EnrollmentPaymentAllowed::class,
             self::EnrollmentPaymentConfirmed => EnrollmentPaymentConfirmed::class,
             self::EnrollmentPaymentRejected => EnrollmentPaymentRejected::class,
             self::EnrollmentBalanceDue => EnrollmentBalanceDue::class,

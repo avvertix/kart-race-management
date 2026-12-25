@@ -49,7 +49,7 @@ class SubmitEnrollment
      * unless the Licence already holds a reservation in the championship, or a renewal finds the one of last year's
      * licence: the Driver keeps that number.
      *
-     * @param  array{licence?: ?string, licence_request?: ?string, renew?: ?string, competitor_licence?: ?string, option?: ?string, bib?: mixed}  $input  ULIDs, `new` to renew a licence not on the platform, and the race number
+     * @param  array{licence?: ?string, licence_request?: ?string, renew?: ?string, competitor_licence?: ?string, option?: ?string, had_licence?: ?string, bib?: mixed}  $input  ULIDs, `new` for a driver not on the platform, whether they had a licence last year (see firstLicenceAnswer()), and the race number
      *
      * @throws ValidationException
      */
@@ -73,6 +73,7 @@ class SubmitEnrollment
         $licence = Licence::findByUlid($validated['licence'] ?? null);
         $licenceRequest = isset($validated['licence_request']) ? LicenceRequest::query()->where('ulid', $validated['licence_request'])->sole() : null;
         $previous = $renews ? self::renewalSource($validated['renew']) : null;
+        $isFirstLicence = self::firstLicenceAnswer($input, $licenceRequest);
         $competitorLicence = Licence::findByUlid($validated['competitor_licence'] ?? null);
 
         $option = $this->chosenOption($championship, self::categoryOf($licence, $licenceRequest, $previous), $validated['option'] ?? null);
@@ -83,10 +84,14 @@ class SubmitEnrollment
             throw ValidationException::withMessages(['competitor_licence' => __('The driver is underage: name the competitor.')]);
         }
 
-        $createEnrollment = fn () => DB::transaction(function () use ($user, $championship, $licence, $licenceRequest, $renews, $previous, $competitorLicence, $option) {
+        $createEnrollment = fn () => DB::transaction(function () use ($user, $championship, $licence, $licenceRequest, $isFirstLicence, $renews, $previous, $competitorLicence, $option) {
             $waitedFor = $renews
-                ? ($this->startLicenceRenewal)($user, $previous, validityYear: $championship->start_at->year)
+                ? ($this->startLicenceRenewal)($user, $previous, validityYear: $championship->start_at->year, isFirstLicence: $isFirstLicence, forEnrollment: true)
                 : $licenceRequest;
+
+            if ($isFirstLicence !== null && ! $renews) {
+                $waitedFor?->update(['is_first_licence' => $isFirstLicence]);
+            }
 
             return ($this->createEnrollment)($user, $championship, $licence, $waitedFor, $competitorLicence, $option);
         });
@@ -122,6 +127,29 @@ class SubmitEnrollment
         ($this->grantEnrollmentEntitlements)($enrollment);
 
         return $enrollment;
+    }
+
+    /**
+     * Whether the licence is the driver's first, as answered in `had_licence` (`yes` or `no`): asked for a driver not on
+     * the platform, and for a Licence Request that doesn't say yet. Null when not asked.
+     *
+     * @param  array{renew?: ?string, had_licence?: ?string}  $input
+     *
+     * @throws ValidationException when it is asked and not answered
+     */
+    public static function firstLicenceAnswer(array $input, ?LicenceRequest $licenceRequest): ?bool
+    {
+        $isAsked = ($input['renew'] ?? null) === self::RENEW_NEW || $licenceRequest?->needsFirstLicenceAnswer() === true;
+
+        if (! $isAsked) {
+            return null;
+        }
+
+        $validated = Validator::make($input, ['had_licence' => ['required', Rule::in(['yes', 'no'])]], [
+            'had_licence' => __('Say whether the driver had a licence last year.'),
+        ])->validate();
+
+        return $validated['had_licence'] === 'no';
     }
 
     /**

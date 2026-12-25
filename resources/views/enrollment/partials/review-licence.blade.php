@@ -26,6 +26,7 @@
         <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
             <span class="font-medium text-zinc-900">{{ __('Waiting for the licence request') }}</span>
             <span class="rounded-full bg-zinc-100 px-2 text-xs font-medium text-zinc-700">{{ $licenceRequest->status->label() }}</span>
+            @include('partials.first-licence-badge')
             <span class="text-zinc-600">
                 {{ collect([$licenceRequest->provider?->label(), $licenceRequest->licenceTypeLabel()])->filter()->join(' · ') ?: __('Licence not chosen yet') }}
                 &middot; {{ __('For :year', ['year' => $licenceRequest->validity_year]) }}

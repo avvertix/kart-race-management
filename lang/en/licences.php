@@ -56,10 +56,10 @@ return [
     ],
 
     'request_status' => [
-        'draft' => 'Draft',
-        'submitted' => 'Submitted',
-        'in_review' => 'In review',
-        'changes_requested' => 'Changes requested',
+        'draft' => 'To complete',
+        'submitted' => 'In progress',
+        'to_check' => 'To check',
+        'waiting_requester' => 'Waiting for the driver',
         'verified' => 'Verified',
         'forwarded' => 'With the provider',
         'sent_to_provider' => 'Sent to the provider',
@@ -109,10 +109,10 @@ return [
     ],
 
     'request_status_with_subject' => [
-        'draft' => 'Request still a draft',
-        'submitted' => 'Request to review',
-        'in_review' => 'Request in review',
-        'changes_requested' => 'Changes requested to the driver',
+        'draft' => 'Licence request to complete',
+        'submitted' => 'Licence request in progress',
+        'to_check' => 'Licence request to check',
+        'waiting_requester' => 'Licence request waiting for the driver',
         'verified' => 'Request verified, licence to emit',
         'forwarded' => 'Request sent to the provider',
         'emitted' => 'Licence emitted',
@@ -120,10 +120,10 @@ return [
     ],
 
     'request_status_short' => [
-        'draft' => 'In draft',
-        'submitted' => 'Ready to review',
-        'in_review' => 'Under review',
-        'changes_requested' => 'Waiting on holder',
+        'draft' => 'Details missing',
+        'submitted' => 'In progress',
+        'to_check' => 'To check',
+        'waiting_requester' => 'Waiting for the driver',
         'verified' => 'Ready to emit',
         'forwarded' => 'Under review',
         'emitted' => 'Emitted',
@@ -142,6 +142,18 @@ return [
         'parents' => 'Parents or guardians',
         'documents' => 'Documents',
         'forms' => 'Forms to sign',
+    ],
+
+    'checklist_state' => [
+        'to_do' => 'To do',
+        'being_checked' => 'Being checked',
+        'to_fix' => 'To fix',
+        'done' => 'Done',
+    ],
+
+    'request_turn' => [
+        'organizer' => 'To check',
+        'requester' => 'Waiting for the driver',
     ],
 
     'request_payment_status' => [
@@ -167,7 +179,7 @@ return [
     ],
 
     'request_document_status' => [
-        'pending' => 'To review',
+        'pending' => 'To check',
         'accepted' => 'Viewed',
         'flagged' => 'Needs changes',
     ],

@@ -1,17 +1,21 @@
-{{-- The facts of the Enrollment and what the driver can change: competitor, option, payments, withdrawal. Expects $enrollment, $progress, $options, $competitorLicences, $isPaymentTodo. --}}
+{{-- The facts of the Enrollment and what the driver can change: competitor, option, payments, withdrawal. Expects $enrollment, $progress, $unfinishedLicenceRequest, $options, $competitorLicences, $isPaymentTodo. --}}
 <section class="space-y-4 rounded-md border border-zinc-200 bg-white p-4">
     <h3 class="font-semibold text-zinc-900">{{ __('Enrollment details') }}</h3>
 
     <dl class="grid gap-x-4 gap-y-3 text-sm sm:grid-cols-3">
         <dt class="text-zinc-500">{{ __('Driver') }}</dt>
-        <dd class="sm:col-span-2 text-zinc-900">{{ $enrollment->holder()?->fullName() ?? __('Holder not filled in yet') }}</dd>
+        <dd class="sm:col-span-2 text-zinc-900">{{ $enrollment->driverName() }}</dd>
 
         <dt class="text-zinc-500">{{ __('Licence') }}</dt>
         <dd class="sm:col-span-2 text-zinc-900">
             @if ($enrollment->licence)
                 {{ $enrollment->licence->licenceTypeLabel() }} &middot; <span class="font-mono">{{ $enrollment->licence->number }}</span>
             @elseif ($enrollment->licenceRequest && ! $enrollment->needsLicence())
-                <a href="{{ route('licence-requests.show', $enrollment->licenceRequest) }}" class="text-orange-700 hover:text-orange-900">{{ __('Licence request') }} &middot; {{ $enrollment->licenceRequest->status->label() }}</a>
+                {{ collect([$enrollment->licenceRequest->licenceTypeLabel(), __('For :year', ['year' => $enrollment->licenceRequest->validity_year])])->filter()->join(' · ') }}
+                @include('partials.first-licence-badge', ['licenceRequest' => $enrollment->licenceRequest])
+                @if ($enrollment->licenceRequest->previous_licence_number)
+                    <span class="block text-zinc-600">{{ __('Last year\'s licence number') }} <span class="font-mono text-zinc-900">{{ $enrollment->licenceRequest->previous_licence_number }}</span></span>
+                @endif
             @else
                 {{ __('Waiting for the licence request') }}
             @endif
@@ -108,13 +112,27 @@
     @endif
 
     @can('withdraw', $enrollment)
-        <div class="border-t border-zinc-200 pt-3" x-data="{ confirming: false }">
+        <div class="border-t border-zinc-200 pt-3" x-data="{ confirming: @js($errors->has('licence_request')) }">
             <button type="button" x-show="!confirming" @click="confirming = true; $nextTick(() => $refs.cancel.focus())" class="min-h-11 rounded-md text-sm font-medium text-red-700 hover:text-red-900 focus:outline-none focus-visible:ring-3 focus-visible:ring-red-200">
                 {{ __('Withdraw the enrollment…') }}
             </button>
             <form method="POST" action="{{ route('my-enrollments.withdraw', $enrollment) }}" x-show="confirming" x-cloak class="max-w-prose space-y-3 rounded-md border border-red-200 bg-red-50 p-4" @keydown.escape="confirming = false">
                 @csrf
                 <p class="text-sm text-red-900">{{ __('Withdraw the enrollment? Until the first race only the organizer can bring it back, or turn what you paid into a promo code.') }}</p>
+                @if ($unfinishedLicenceRequest)
+                    <fieldset class="space-y-1 text-sm text-red-900">
+                        <legend class="font-medium">{{ __('The licence request is not finished. What should happen to it?') }}</legend>
+                        <label class="flex min-h-11 items-center gap-2">
+                            <input type="radio" name="licence_request" value="keep" required @checked(old('licence_request') === 'keep') class="border-red-300 text-red-700 focus:ring-red-300">
+                            {{ __('Keep it: I still need the licence') }}
+                        </label>
+                        <label class="flex min-h-11 items-center gap-2">
+                            <input type="radio" name="licence_request" value="delete" required @checked(old('licence_request') === 'delete') class="border-red-300 text-red-700 focus:ring-red-300">
+                            {{ __('Delete it, with the documents uploaded') }}
+                        </label>
+                        <x-input-error for="licence_request" />
+                    </fieldset>
+                @endif
                 <div class="flex flex-wrap gap-2">
                     <x-danger-button type="submit">{{ __('Withdraw') }}</x-danger-button>
                     <x-secondary-button x-ref="cancel" @click="confirming = false">{{ __('Cancel') }}</x-secondary-button>

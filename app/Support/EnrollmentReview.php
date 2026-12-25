@@ -72,7 +72,7 @@ class EnrollmentReview
                     $upload->status === LicenceRequestDocumentStatus::Flagged => [__('Needs changes'), 'comment'],
                     $upload->status === LicenceRequestDocumentStatus::Accepted => [__('Viewed'), 'viewed'],
                     $status === LicenceRequestStatus::Draft => [__('Uploaded'), 'todo'],
-                    default => [__('To review'), 'todo'],
+                    default => [LicenceRequestDocumentStatus::Pending->label(), 'todo'],
                 };
 
                 return ['label' => $required->document->label(), 'state' => $state, 'tone' => $tone];
@@ -88,7 +88,7 @@ class EnrollmentReview
             'comments' => $licenceRequest->changeRequests->whereNull('resolved_at')->count()
                 + $licenceRequest->documents->where('status', LicenceRequestDocumentStatus::Flagged)->count(),
             'steps' => [
-                [__('Review'), $licenceRequest->verified_at !== null, in_array($status, [...LicenceRequestStatus::underReview(), LicenceRequestStatus::ChangesRequested], true)],
+                [__('Review'), $licenceRequest->verified_at !== null, $status === LicenceRequestStatus::Submitted],
                 [$licenceRequest->payment_status === LicenceRequestPaymentStatus::Covered ? __('Covered by an enrollment') : __('Payment'), $isPaymentSettled, $isVerified && ! $isPaymentSettled],
                 [__('Licence emitted'), $status === LicenceRequestStatus::Emitted, $isVerified && $isPaymentSettled],
             ],
@@ -117,9 +117,10 @@ class EnrollmentReview
             $licence !== null && $licence->isVerifiedOrEmitted() => ['done', __('Verified')],
             $licence !== null => ['current', __('Declared, to verify')],
             $licenceRequest === null || $status === null => ['waiting', __('No licence')],
-            in_array($status, LicenceRequestStatus::underReview(), true) => ['current', __(':viewed of :total documents viewed', ['viewed' => $licenceRequest['viewed'], 'total' => $licenceRequest['total']])],
-            $status === LicenceRequestStatus::ChangesRequested => ['waiting', __('Waiting for the driver\'s fixes')],
-            $status === LicenceRequestStatus::Draft => ['waiting', __('Licence request not submitted yet')],
+            $status === LicenceRequestStatus::Submitted => [$enrollment->licenceRequest->hasSomethingToCheck() ? 'current' : 'waiting', $enrollment->licenceRequest->hasSomethingToCheck()
+                ? __(':viewed of :total documents viewed', ['viewed' => $licenceRequest['viewed'], 'total' => $licenceRequest['total']])
+                : $enrollment->licenceRequest->shortLabel()],
+            $status === LicenceRequestStatus::Draft => ['waiting', $enrollment->licenceRequest->shortLabel()],
             default => ['waiting', __('Licence request').': '.$status->label()],
         };
     }

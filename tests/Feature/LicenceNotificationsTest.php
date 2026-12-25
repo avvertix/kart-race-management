@@ -7,9 +7,7 @@ namespace Tests\Feature;
 use App\Actions\LicenceRequests\EmitLicence;
 use App\Actions\LicenceRequests\FlagLicenceRequestSection;
 use App\Actions\LicenceRequests\RejectLicenceRequest;
-use App\Actions\LicenceRequests\RequestLicenceRequestChanges;
-use App\Actions\LicenceRequests\ResubmitLicenceRequest;
-use App\Actions\LicenceRequests\SubmitLicenceRequest;
+use App\Actions\LicenceRequests\SaveLicenceRequestDetails;
 use App\Actions\LicenceRequests\VerifyLicenceRequest;
 use App\Data\HolderData;
 use App\Enums\LicenceRequestDocumentStatus;
@@ -19,6 +17,7 @@ use App\Enums\NotificationType;
 use App\Models\Championship;
 use App\Models\Enrollment;
 use App\Models\LicenceRequest;
+use App\Models\LicenceRequestDocument;
 use App\Models\User;
 use App\Notifications\LicenceEmitted;
 use App\Notifications\LicenceRequestChangesRequested;
@@ -53,52 +52,91 @@ class LicenceNotificationsTest extends TestCase
         Notification::fake();
     }
 
-    public function test_submitting_notifies_the_applicant_and_the_organizers(): void
+    public function test_the_applicant_is_told_once_nothing_is_missing(): void
+    {
+        $licenceRequest = $this->started();
+
+        $this->saveHolder($licenceRequest);
+        $this->saveHolder($licenceRequest);
+
+        Notification::assertSentToTimes($licenceRequest->user, LicenceRequestReceived::class, 1);
+
+        $incomplete = LicenceRequest::factory()->withLicenceAndHolder()->create();
+        $this->saveHolder($incomplete);
+
+        Notification::assertNotSentTo($incomplete->user, LicenceRequestReceived::class);
+
+        $this->assertSafeMail(new LicenceRequestReceived($licenceRequest->fresh()), $licenceRequest->user, ['We have everything', 'The organizer checks it and tells you if anything needs to be fixed.']);
+    }
+
+    public function test_the_organizers_get_one_notification_a_day_with_every_request_to_check(): void
     {
         $organizer = User::factory()->organizer()->create();
         $admin = User::factory()->admin()->create();
         $adminWhoOptedIn = User::factory()->admin()->create(['notification_preferences' => [NotificationType::LicenceRequestSubmitted->value => true]]);
         $driver = User::factory()->create();
-        $licenceRequest = $this->draft();
+        $first = LicenceRequest::factory()->submitted()->create(['holder' => $this->holder(), 'submitted_at' => now()->subHour()]);
+        $second = LicenceRequest::factory()->submitted()->create();
+        LicenceRequestDocument::factory()->for($first)->count(1)->create();
+        LicenceRequest::factory()->withLicenceAndHolder()->withAllDocuments()->create();
+        LicenceRequest::factory()->submitted()->withDetailsViewed()->create();
 
-        app(SubmitLicenceRequest::class)($licenceRequest);
+        $this->notifyOrganizers();
+        $this->notifyOrganizers();
 
-        Notification::assertSentToTimes($licenceRequest->user, LicenceRequestReceived::class, 1);
-        Notification::assertSentToTimes($organizer, LicenceRequestSubmitted::class, 1);
-        Notification::assertSentToTimes($adminWhoOptedIn, LicenceRequestSubmitted::class, 1);
-        Notification::assertNotSentTo($admin, LicenceRequestSubmitted::class);
-        Notification::assertNotSentTo($driver, LicenceRequestSubmitted::class);
-        Notification::assertNotSentTo($licenceRequest->user, LicenceRequestSubmitted::class);
+        foreach ([$organizer, $adminWhoOptedIn] as $user) {
+            Notification::assertSentToTimes($user, LicenceRequestSubmitted::class, 1);
+        }
 
-        $this->assertSafeMail(new LicenceRequestReceived($licenceRequest->fresh()), $licenceRequest->user, ['The organizer checks it and tells you if anything needs to be fixed.']);
-        $this->assertSafeMail(new LicenceRequestSubmitted($licenceRequest->fresh()), $organizer, ['Giulia Bianchi']);
+        Notification::assertSentTo($organizer, LicenceRequestSubmitted::class, fn (LicenceRequestSubmitted $notification): bool => $notification->licenceRequests === [$first->ulid, $second->ulid]);
+        Notification::assertNotSentTo([$admin, $driver, $first->user], LicenceRequestSubmitted::class);
+
+        $this->assertSafeMail(new LicenceRequestSubmitted([$first->ulid, $second->ulid]), $organizer, ['Giulia Bianchi', 'Details, Identity document']);
+
+        $this->travel(1)->day();
+        LicenceRequestDocument::factory()->for($second)->create();
+        $this->notifyOrganizers();
+
+        Notification::assertSentTo($organizer, LicenceRequestSubmitted::class, fn (LicenceRequestSubmitted $notification): bool => $notification->licenceRequests === [$second->ulid]);
     }
 
-    public function test_sending_again_after_changes_notifies_the_organizers_only(): void
-    {
-        $organizer = User::factory()->organizer()->create();
-        $licenceRequest = LicenceRequest::factory()->changesRequested()->withAllDocuments()->create();
-
-        app(ResubmitLicenceRequest::class)($licenceRequest);
-
-        Notification::assertSentToTimes($organizer, LicenceRequestSubmitted::class, 1);
-        Notification::assertSentTo($organizer, LicenceRequestSubmitted::class, fn (LicenceRequestSubmitted $notification) => $notification->isResubmission);
-        Notification::assertNotSentTo($licenceRequest->user, LicenceRequestReceived::class);
-    }
-
-    public function test_requesting_changes_sends_the_applicant_to_the_comments(): void
+    public function test_the_comments_are_emailed_together_after_30_quiet_minutes(): void
     {
         $organizer = User::factory()->organizer()->create();
         $licenceRequest = LicenceRequest::factory()->submitted()->withAllDocuments()->create();
 
         app(FlagLicenceRequestSection::class)($licenceRequest, $organizer, LicenceRequestSection::Holder, 'The birth place is wrong.');
-        app(RequestLicenceRequestChanges::class)($licenceRequest->fresh(), $organizer);
+        $this->travel(20)->minutes();
+        app(FlagLicenceRequestSection::class)($licenceRequest, $organizer, LicenceRequestSection::Licence, 'The type is wrong.');
+        $this->travel(20)->minutes();
+        $this->sendComments();
+
+        Notification::assertNotSentTo($licenceRequest->user, LicenceRequestChangesRequested::class);
+
+        $this->travel(10)->minutes();
+        $this->sendComments();
+        $this->travel(1)->hour();
+        $this->sendComments();
 
         Notification::assertSentToTimes($licenceRequest->user, LicenceRequestChangesRequested::class, 1);
 
         $this->assertSafeMail(new LicenceRequestChangesRequested($licenceRequest->fresh()), $licenceRequest->user, [
             'asks you to make changes',
+            'The birth place is wrong.',
+            'The type is wrong.',
         ]);
+    }
+
+    public function test_comments_fixed_before_the_email_are_not_sent(): void
+    {
+        $licenceRequest = LicenceRequest::factory()->submitted()->create();
+        app(FlagLicenceRequestSection::class)($licenceRequest, User::factory()->organizer()->create(), LicenceRequestSection::Holder, 'The birth place is wrong.');
+        $this->saveHolder($licenceRequest);
+
+        $this->travel(1)->hour();
+        $this->sendComments();
+
+        Notification::assertNotSentTo($licenceRequest->user, LicenceRequestChangesRequested::class);
     }
 
     public function test_verifying_asks_the_applicant_to_pay(): void
@@ -161,10 +199,11 @@ class LicenceNotificationsTest extends TestCase
     {
         $organizer = User::factory()->organizer()->create(['notification_preferences' => [NotificationType::LicenceRequestSubmitted->value => false]]);
         $adminWhoOptedIn = User::factory()->admin()->create(['notification_preferences' => [NotificationType::LicenceRequestSubmitted->value => true]]);
-        $licenceRequest = $this->draft();
+        $licenceRequest = $this->started();
         $licenceRequest->user->update(['notification_preferences' => [NotificationType::LicenceRequestReceived->value => false]]);
 
-        app(SubmitLicenceRequest::class)($licenceRequest);
+        $this->saveHolder($licenceRequest);
+        $this->notifyOrganizers();
 
         Notification::assertSentTo($licenceRequest->user, LicenceRequestReceived::class, fn ($notification, array $channels) => array_values($channels) === ['database']);
         Notification::assertSentTo($organizer, LicenceRequestSubmitted::class, fn ($notification, array $channels) => array_values($channels) === ['database']);
@@ -173,10 +212,10 @@ class LicenceNotificationsTest extends TestCase
 
     public function test_notifications_are_in_the_language_of_the_user(): void
     {
-        $licenceRequest = $this->draft();
+        $licenceRequest = $this->started();
         $licenceRequest->user->update(['locale' => 'it']);
 
-        app(SubmitLicenceRequest::class)($licenceRequest);
+        $this->saveHolder($licenceRequest);
 
         Notification::assertSentTo($licenceRequest->user, LicenceRequestReceived::class, fn ($notification, $channels, $notifiable, ?string $locale) => $locale === 'it');
     }
@@ -193,9 +232,9 @@ class LicenceNotificationsTest extends TestCase
 
     public function test_the_app_copy_links_to_the_request(): void
     {
-        $licenceRequest = $this->draft();
+        $licenceRequest = $this->started();
 
-        app(SubmitLicenceRequest::class)($licenceRequest);
+        $this->saveHolder($licenceRequest);
 
         Notification::assertSentTo(
             $licenceRequest->user,
@@ -230,7 +269,25 @@ class LicenceNotificationsTest extends TestCase
         }
     }
 
-    private function draft(): LicenceRequest
+    private function saveHolder(LicenceRequest $licenceRequest): void
+    {
+        app(SaveLicenceRequestDetails::class)($licenceRequest, LicenceRequestSection::Holder, ['holder' => $licenceRequest->holder]);
+    }
+
+    private function notifyOrganizers(): void
+    {
+        $this->artisan('licence-requests:notify-organizers')->assertSuccessful();
+    }
+
+    private function sendComments(): void
+    {
+        $this->artisan('licence-requests:send-comments')->assertSuccessful();
+    }
+
+    /**
+     * Everything filled in and uploaded, with the holder still to save.
+     */
+    private function started(): LicenceRequest
     {
         return LicenceRequest::factory()->withLicenceAndHolder($this->holder())->withAllDocuments()->create();
     }
@@ -242,7 +299,7 @@ class LicenceNotificationsTest extends TestCase
      */
     private function underReview(array $attributes = []): LicenceRequest
     {
-        $licenceRequest = LicenceRequest::factory()->submitted()->withLicenceAndHolder($this->holder())->withAllDocuments()->create($attributes);
+        $licenceRequest = LicenceRequest::factory()->submitted()->withDetailsViewed()->withLicenceAndHolder($this->holder())->withAllDocuments()->create($attributes);
 
         $licenceRequest->documents()->update(['status' => LicenceRequestDocumentStatus::Accepted]);
 

@@ -81,22 +81,37 @@ class LicenceRequestFactory extends Factory
         return $this->withLicenceAndHolder()->state(fn (array $attributes) => [
             'status' => LicenceRequestStatus::Submitted,
             'submitted_at' => now(),
-        ]);
-    }
-
-    public function changesRequested(): static
-    {
-        return $this->submitted()->state(fn (array $attributes) => [
-            'status' => LicenceRequestStatus::ChangesRequested,
+            'details_saved_at' => now(),
         ]);
     }
 
     /**
-     * The organizer finished the review without asking for changes.
+     * The organizer viewed the licence, the holder and the parents.
+     */
+    public function withDetailsViewed(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'details_viewed_at' => now(),
+            'changed_sections' => [],
+        ]);
+    }
+
+    /**
+     * Nothing was missing from the request at some point: it can no longer be deleted.
+     */
+    public function completed(): static
+    {
+        return $this->submitted()->state(fn (array $attributes) => [
+            'completed_at' => now(),
+        ]);
+    }
+
+    /**
+     * The organizer viewed everything and verified the request.
      */
     public function verified(): static
     {
-        return $this->submitted()->state(fn (array $attributes) => [
+        return $this->completed()->withDetailsViewed()->state(fn (array $attributes) => [
             'status' => LicenceRequestStatus::Verified,
             'verified_at' => now(),
         ]);

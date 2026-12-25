@@ -640,13 +640,36 @@ class Enrollment extends Model implements Payable
     }
 
     /**
+     * The Licence Request its driver never completed and no other Enrollment waits for: withdrawing the Enrollment asks
+     * whether to keep it or delete it.
+     */
+    public function unfinishedLicenceRequest(): ?LicenceRequest
+    {
+        $licenceRequest = $this->licence_id === null ? $this->licenceRequest : null;
+
+        if ($licenceRequest === null || $licenceRequest->user_id !== $this->user_id || ! $licenceRequest->isUnfinished()) {
+            return null;
+        }
+
+        return $licenceRequest->enrollments()->active()->whereKeyNot($this->getKey())->exists() ? null : $licenceRequest;
+    }
+
+    /**
+     * The driver's name, or when the Licence Request was started while it has none.
+     */
+    public function driverName(): string
+    {
+        return $this->holder()?->fullName() ?? $this->licenceRequest?->displayName() ?? (string) __('Holder not filled in yet');
+    }
+
+    /**
      * Whether the organizer has to verify the declared Licence, or to review or emit the Licence Request.
      */
     public function isLicenceAwaitingOrganizer(): bool
     {
         return $this->licence !== null
             ? ! $this->licence->isVerifiedOrEmitted()
-            : $this->licenceRequest?->status->isAwaitingOrganizer() === true;
+            : $this->licenceRequest?->isAwaitingOrganizer() === true;
     }
 
     /**

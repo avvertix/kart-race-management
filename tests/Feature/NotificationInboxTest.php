@@ -125,7 +125,7 @@ class NotificationInboxTest extends TestCase
     {
         $organizer = User::factory()->organizer()->create();
         $licenceRequest = $this->request();
-        $organizer->notify(new LicenceRequestSubmitted($licenceRequest));
+        $organizer->notify(new LicenceRequestSubmitted([$licenceRequest->ulid]));
 
         Livewire::actingAs($organizer)->test(LicenceRequestReview::class, ['licenceRequest' => $licenceRequest]);
 
@@ -136,9 +136,9 @@ class NotificationInboxTest extends TestCase
     {
         $organizer = User::factory()->organizer()->create();
         $licenceRequest = $this->request();
-        $organizer->notify(new LicenceRequestSubmitted($licenceRequest));
+        $organizer->notify(new LicenceRequestSubmitted([$licenceRequest->ulid]));
 
-        $notification = new LicenceRequestSubmitted($licenceRequest);
+        $notification = new LicenceRequestSubmitted([$licenceRequest->ulid]);
         $notification->id = $organizer->notifications()->sole()->getKey();
 
         $this->actingAs($organizer)
@@ -146,6 +146,17 @@ class NotificationInboxTest extends TestCase
             ->assertRedirect(route('licence-request-reviews.show', $licenceRequest));
 
         $this->assertCount(0, $organizer->unreadNotifications()->get());
+    }
+
+    public function test_the_organizers_notification_opens_the_list_when_it_covers_several_requests(): void
+    {
+        $organizer = User::factory()->organizer()->create();
+        $organizer->notify(new LicenceRequestSubmitted([$this->request()->ulid, $this->request()->ulid]));
+
+        $this->actingAs($organizer)->get(route('notifications.index'))->assertSee('2 licence requests with something new');
+        $this->actingAs($organizer)
+            ->get(route('notifications.open', $organizer->notifications()->sole()->getKey()))
+            ->assertRedirect(route('licence-request-reviews.index'));
     }
 
     public function test_a_notification_about_a_deleted_request_is_no_longer_available(): void

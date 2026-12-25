@@ -10,7 +10,7 @@ use App\Models\User;
 use Illuminate\Notifications\Messages\MailMessage;
 
 /**
- * Tells the applicant their Licence Request was submitted.
+ * Tells the applicant that nothing is missing from their Licence Request, the first time it happens.
  */
 class LicenceRequestReceived extends AccountNotification
 {
@@ -24,8 +24,8 @@ class LicenceRequestReceived extends AccountNotification
     public function toMail(User $notifiable): MailMessage
     {
         return $this->mailMessage()
-            ->subject(__('We received your licence request'))
-            ->line(__('We received the licence request of :holder (:type).', $this->describe($this->licenceRequest)))
+            ->subject(__('Your licence request is complete'))
+            ->line(__('We have everything for the licence request of :holder (:type).', $this->describe($this->licenceRequest)))
             ->line(__('The organizer checks it and tells you if anything needs to be fixed.'))
             ->lineIf($this->licenceRequest->isFirstLicence(), __('The organizer will get in touch with you, as extra steps may be needed.'))
             ->action(__('View the request'), $this->openUrl());

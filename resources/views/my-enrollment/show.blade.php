@@ -6,7 +6,7 @@
         <h2 class="font-semibold text-xl text-zinc-800 leading-tight flex flex-wrap gap-2">
             <span><a href="{{ route('public.championships.enrollment', $championship) }}">{{ $championship->title }}</a></span>
             <span>/</span>
-            <span>{{ $enrollment->holder()?->fullName() ?? __('Holder not filled in yet') }}</span>
+            <span>{{ $enrollment->driverName() }}</span>
         </h2>
         <p class="text-sm text-zinc-500">{{ __('Enrollment') }} &middot; {{ $enrollment->status->label() }}</p>
     </x-slot>
@@ -15,7 +15,7 @@
         $reservation = $progress->reservation;
         $isSubmitted = $enrollment->status === \App\Enums\EnrollmentStatus::Submitted;
         $paymentTask = collect($progress->tasks)->firstWhere('key', 'payment');
-        $isPaymentTodo = ($paymentTask['state'] ?? null) === 'todo';
+        $isPaymentTodo = $paymentTask !== null && $paymentTask['state']->isForDriver();
     @endphp
 
     <div class="pt-3 pb-12 px-4 sm:px-6 lg:px-8">
@@ -28,7 +28,7 @@
                     </div>
                 @endif
                 <div @class(['min-w-0 flex-1 space-y-0.5 p-4', 'border-l-2 border-dashed border-zinc-200' => $reservation || $enrollment->grantsBibReservation()])>
-                    <p class="text-lg font-semibold text-zinc-900">{{ $enrollment->holder()?->fullName() ?? __('Holder not filled in yet') }}</p>
+                    <p class="text-lg font-semibold text-zinc-900" x-data="{ driver: @js($enrollment->driverName()) }" x-on:checklist-updated.window="driver = $event.detail.driver" x-text="driver">{{ $enrollment->driverName() }}</p>
                     <p class="text-sm text-zinc-600">
                         {{ $championship->title }}
                         @if ($enrollment->option)
@@ -57,7 +57,8 @@
                 <details class="group rounded-md border border-zinc-200 bg-white">
                     <summary class="flex min-h-11 cursor-pointer items-center justify-between px-4 text-sm font-semibold text-zinc-900">
                         {{ __('What happens next') }}
-                        <span class="text-zinc-400 transition-transform duration-150 group-open:rotate-180 motion-reduce:transition-none" aria-hidden="true">&#8964;</span>
+                        <x-ri-corner-right-down-fill class="size-5 shrink-0 text-zinc-400 group-open:hidden" aria-hidden="true" />
+                        <x-ri-corner-right-up-fill class="hidden size-5 shrink-0 text-zinc-400 group-open:block" aria-hidden="true" />
                     </summary>
                     <ol class="list-decimal space-y-1 px-4 pb-4 ps-9 text-sm text-zinc-600">
                         <li>{{ $enrollment->licence === null && $enrollment->licenceRequest !== null ? __('The organizer checks the licence request and the payment.') : __('The organizer checks the licence and the payment.') }}</li>

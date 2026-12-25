@@ -18,6 +18,7 @@ use App\Support\EnrollmentSubjects;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -30,12 +31,13 @@ class MyEnrollmentController extends Controller
     {
         $this->authorize('view', $enrollment);
 
-        $enrollment->load(['championship', 'licence', 'licenceRequest', 'competitorLicence', 'reservations', 'option', 'payments']);
+        $enrollment->load(['championship', 'licence', 'licenceRequest.documents', 'licenceRequest.changeRequests', 'licenceRequest.latestPayment', 'competitorLicence', 'reservations', 'option', 'payments']);
 
         return view('my-enrollment.show', [
             'enrollment' => $enrollment,
             'championship' => $enrollment->championship,
             'progress' => EnrollmentProgress::of($enrollment, $request->user()),
+            'unfinishedLicenceRequest' => $enrollment->unfinishedLicenceRequest(),
             'arrival' => $request->session()->get('enrollment.arrival'),
             'subjects' => Gate::allows('changeLicence', $enrollment) ? EnrollmentSubjects::for($enrollment->user, $enrollment->championship) : collect(),
             'options' => Gate::allows('changeOption', $enrollment)
@@ -144,13 +146,18 @@ class MyEnrollmentController extends Controller
     }
 
     /**
-     * The driver withdraws their Enrollment while it is submitted.
+     * The driver withdraws their Enrollment while it is submitted, saying what to do with a Licence Request they never
+     * completed.
      */
-    public function withdraw(Enrollment $enrollment, WithdrawEnrollment $withdrawEnrollment): RedirectResponse
+    public function withdraw(Request $request, Enrollment $enrollment, WithdrawEnrollment $withdrawEnrollment): RedirectResponse
     {
         $this->authorize('withdraw', $enrollment);
 
-        $withdrawEnrollment($enrollment);
+        $validated = $request->validate([
+            'licence_request' => [Rule::requiredIf($enrollment->unfinishedLicenceRequest() !== null), Rule::in(['keep', 'delete'])],
+        ], ['licence_request.required' => __('Say whether to keep or delete the licence request.')]);
+
+        $withdrawEnrollment($enrollment, deletesLicenceRequest: ($validated['licence_request'] ?? null) === 'delete');
 
         return to_route('my-enrollments.show', $enrollment)
             ->with('flash.banner', __('Enrollment withdrawn.'));

@@ -166,7 +166,7 @@ class InstanceLicenceConfigurationTest extends TestCase
         $this->assertEquals(LicenceProvider::Asi, $championship->fresh()->licences->provider);
     }
 
-    public function test_the_renewal_price_is_shown_before_submitting(): void
+    public function test_the_renewal_price_is_shown_before_the_organizer_sets_the_amount(): void
     {
         config(['licences.renewal_price' => '50']);
 
@@ -175,7 +175,6 @@ class InstanceLicenceConfigurationTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest])
-            ->assertSet('openSection', 'review')
             ->assertSee('The renewal costs €50.00.');
 
         config(['licences.renewal_price' => '50-80']);

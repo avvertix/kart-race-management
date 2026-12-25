@@ -56,18 +56,17 @@ class EnrollmentListTest extends TestCase
     }
 
     /**
-     * @return array<string, array{0: LicenceRequestStatus, 1: array<int, EnrollmentStep>}>
+     * @return array<string, array{0: array<string, mixed>, 1: string, 2: array<int, EnrollmentStep>}>
      */
     public static function requestStatusesAndSteps(): array
     {
         return [
-            'draft' => [LicenceRequestStatus::Draft, []],
-            'submitted' => [LicenceRequestStatus::Submitted, [EnrollmentStep::Licence]],
-            'in review' => [LicenceRequestStatus::InReview, [EnrollmentStep::Licence]],
-            'changes requested' => [LicenceRequestStatus::ChangesRequested, []],
-            'verified' => [LicenceRequestStatus::Verified, [EnrollmentStep::Licence]],
-            'with the provider' => [LicenceRequestStatus::Forwarded, [EnrollmentStep::Licence]],
-            'rejected' => [LicenceRequestStatus::Rejected, []],
+            'started' => [['status' => LicenceRequestStatus::Draft], 'draft', []],
+            'details to check' => [['status' => LicenceRequestStatus::Submitted], 'to_check', [EnrollmentStep::Licence]],
+            'documents missing' => [['status' => LicenceRequestStatus::Submitted, 'details_viewed_at' => '2026-11-05 10:00'], 'waiting_requester', []],
+            'verified' => [['status' => LicenceRequestStatus::Verified], 'verified', [EnrollmentStep::Licence]],
+            'with the provider' => [['status' => LicenceRequestStatus::Forwarded], 'forwarded', [EnrollmentStep::Licence]],
+            'rejected' => [['status' => LicenceRequestStatus::Rejected], 'rejected', []],
         ];
     }
 
@@ -95,21 +94,22 @@ class EnrollmentListTest extends TestCase
     }
 
     /**
+     * @param  array<string, mixed>  $attributes
      * @param  array<int, EnrollmentStep>  $steps
      */
     #[DataProvider('requestStatusesAndSteps')]
-    public function test_a_licence_request_is_a_step_only_while_the_organizer_can_act_on_it(LicenceRequestStatus $status, array $steps): void
+    public function test_a_licence_request_is_a_step_only_while_the_organizer_can_act_on_it(array $attributes, string $label, array $steps): void
     {
         $licenceRequest = LicenceRequest::factory()->submitted()->create();
         $enrollment = Enrollment::factory()->waitingFor($licenceRequest)->create();
-        $licenceRequest->update(['status' => $status]);
+        $licenceRequest->update($attributes);
 
         $this->assertSame($steps, $enrollment->fresh()->steps());
 
         $this->actingAs(User::factory()->organizer()->create())
             ->get(route('enrollments.index'))
             ->assertOk()
-            ->assertSee($status->shortLabel());
+            ->assertSee(__("licences.request_status_short.{$label}"));
     }
 
     public function test_only_a_pending_race_number_is_to_confirm(): void
@@ -266,7 +266,7 @@ class EnrollmentListTest extends TestCase
         $this->readyEnrollment($championship, 'Dario', 'Quiet');
 
         $this->travelTo('2026-11-03 10:00');
-        $licenceRequest->update(['status' => LicenceRequestStatus::InReview]);
+        $licenceRequest->update(['details_viewed_at' => now()]);
 
         $this->travelTo('2026-11-04 10:00');
         BibReservation::factory()->for($championship)->pending()->create(['enrollment_id' => $numbered->getKey(), 'bib' => 11]);
@@ -281,7 +281,7 @@ class EnrollmentListTest extends TestCase
             ->assertSeeInOrder([
                 'Anna Paid', __('Payment confirmed'),
                 'Bruno Numbered', __('Race number picked'),
-                'Carla Requested', LicenceRequestStatus::InReview->subjectLabel(),
+                'Carla Requested', 'Licence request waiting for the driver',
                 'Dario Quiet', __('Enrollment submitted'),
             ]);
     }

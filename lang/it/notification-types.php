@@ -5,7 +5,7 @@ declare(strict_types=1);
 return [
 
     'label' => [
-        'licence_request_received' => 'Richiesta di licenza ricevuta',
+        'licence_request_received' => 'Richiesta di licenza completa',
         'licence_request_changes_requested' => 'Modifiche richieste',
         'licence_request_unfinished' => 'Richiesta di licenza da finire',
         'licence_request_verified' => 'Richiesta di licenza verificata',
@@ -18,13 +18,13 @@ return [
         'enrollment_payment_confirmed' => 'Pagamento dell\'iscrizione confermato',
         'enrollment_payment_rejected' => 'Ricevuta di pagamento dell\'iscrizione non accettata',
         'enrollment_balance_due' => 'Saldo dell\'iscrizione in scadenza',
-        'licence_request_submitted' => 'Richiesta di licenza da verificare',
+        'licence_request_submitted' => 'Richieste di licenza da controllare',
     ],
 
     'description' => [
-        'licence_request_received' => 'Quando invii una richiesta di licenza.',
+        'licence_request_received' => 'Quando alla tua richiesta di licenza non manca più nulla.',
         'licence_request_changes_requested' => 'Quando l\'organizzatore ti chiede di correggere documenti o dati.',
-        'licence_request_unfinished' => 'Quando una richiesta di licenza non ancora inviata, o da correggere, resta ferma per 3 e 7 giorni.',
+        'licence_request_unfinished' => 'Quando una richiesta di licenza incompleta, o da correggere, resta ferma per 3 e 7 giorni.',
         'licence_request_verified' => 'Quando l\'organizzatore verifica la richiesta e definisce l\'importo da pagare.',
         'licence_request_rejected' => 'Quando l\'organizzatore rifiuta la richiesta.',
         'licence_emitted' => 'Quando la tua licenza è pronta da scaricare.',
@@ -35,7 +35,7 @@ return [
         'enrollment_payment_confirmed' => 'Quando l\'organizzatore conferma il pagamento della tua iscrizione.',
         'enrollment_payment_rejected' => 'Quando l\'organizzatore non può confermare la ricevuta di pagamento della tua iscrizione.',
         'enrollment_balance_due' => 'Quando il saldo della tua iscrizione scade entro una settimana e non è ancora pagato.',
-        'licence_request_submitted' => 'Quando un pilota invia una richiesta di licenza, anche dopo averla corretta.',
+        'licence_request_submitted' => 'Una volta al giorno, quando i piloti aggiungono o cambiano qualcosa nelle richieste di licenza.',
     ],
 
 ];

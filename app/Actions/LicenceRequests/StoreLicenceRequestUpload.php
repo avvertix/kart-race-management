@@ -6,40 +6,31 @@ namespace App\Actions\LicenceRequests;
 
 use App\Data\RequiredDocument;
 use App\Enums\LicenceRequestDocumentStatus;
+use App\Enums\LicenceRequestSection;
 use App\Models\LicenceRequest;
 use App\Models\LicenceRequestDocument;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rules\File;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 class StoreLicenceRequestUpload
 {
+    public function __construct(private readonly RecordCompleteLicenceRequest $recordComplete) {}
+
     /**
      * Store the file of a document or signed form the request asks for, replacing the previous one.
-     * A replaced file waits for a new review and keeps the organizer's note.
+     * The organizer sees it straight away once the holder is saved. A replaced file waits for a new check and keeps the
+     * organizer's note; the comments on its section count as fixed.
      *
-     * @throws ValidationException when the request does not ask for it, the file cannot be replaced or is not valid
+     * @throws ValidationException when the request does not ask for it or no longer changes, the file cannot be replaced or is not valid
      */
     public function __invoke(LicenceRequest $licenceRequest, RequiredDocument $required, UploadedFile $file): LicenceRequestDocument
     {
-        $isAskedFor = $licenceRequest->requiredDocuments($required->document->kind())
-            ->contains(fn (RequiredDocument $asked): bool => $asked->key() === $required->key());
-
-        if (! $isAskedFor) {
-            throw ValidationException::withMessages([
-                'file' => __('The request does not ask for this document.'),
-            ]);
-        }
-
-        $existing = $licenceRequest->uploadFor($required);
-
-        if (! $licenceRequest->canReplaceUpload($existing)) {
-            throw ValidationException::withMessages([
-                'file' => __('This document was accepted and cannot be changed.'),
-            ]);
-        }
+        $this->ensureCanUpload($licenceRequest, $required);
 
         Validator::make(['file' => $file], [
             'file' => [
@@ -68,18 +59,60 @@ class StoreLicenceRequestUpload
 
         $licenceRequest->unsetRelation('documents');
 
-        if ($existing !== null) {
-            Storage::disk('licence-documents')->delete($existing->path);
+        try {
+            return DB::transaction(function () use ($licenceRequest, $required, $attributes): LicenceRequestDocument {
+                $locked = $licenceRequest->lockForRequester();
 
-            $existing->update($attributes);
+                $this->ensureCanUpload($locked, $required);
 
-            return $existing;
+                $upload = $locked->uploadFor($required);
+
+                if ($upload !== null) {
+                    $replacedPath = $upload->path;
+
+                    $upload->update($attributes);
+
+                    DB::afterCommit(fn () => Storage::disk('licence-documents')->delete($replacedPath));
+                } else {
+                    $upload = $locked->documents()->create([
+                        ...$attributes,
+                        'document' => $required->document,
+                        'parent_index' => $required->parentIndex,
+                    ]);
+                }
+
+                $locked->unsetRelation('documents');
+                $locked->resolveChangeRequests(LicenceRequestSection::forDocumentKind($required->document->kind()));
+
+                ($this->recordComplete)($locked);
+
+                return $upload;
+            });
+        } catch (Throwable $exception) {
+            Storage::disk('licence-documents')->delete($path);
+
+            throw $exception;
+        }
+    }
+
+    /**
+     * @throws ValidationException when the request does not ask for the document, or its file was already viewed
+     */
+    private function ensureCanUpload(LicenceRequest $licenceRequest, RequiredDocument $required): void
+    {
+        $isAskedFor = $licenceRequest->requiredDocuments($required->document->kind())
+            ->contains(fn (RequiredDocument $asked): bool => $asked->key() === $required->key());
+
+        if (! $isAskedFor) {
+            throw ValidationException::withMessages([
+                'file' => __('The request does not ask for this document.'),
+            ]);
         }
 
-        return $licenceRequest->documents()->create([
-            ...$attributes,
-            'document' => $required->document,
-            'parent_index' => $required->parentIndex,
-        ]);
+        if (! $licenceRequest->canReplaceUpload($licenceRequest->uploadFor($required))) {
+            throw ValidationException::withMessages([
+                'file' => __('This document was accepted and cannot be changed.'),
+            ]);
+        }
     }
 }

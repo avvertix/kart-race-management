@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Concerns\HasLicenceType;
 use App\Data\HolderData;
 use App\Data\RequiredDocument;
+use App\Enums\ChecklistState;
 use App\Enums\EnrollmentStatus;
 use App\Enums\LicenceDocument;
 use App\Enums\LicenceDocumentKind;
@@ -15,6 +16,7 @@ use App\Enums\LicenceRequestDocumentStatus;
 use App\Enums\LicenceRequestPaymentStatus;
 use App\Enums\LicenceRequestSection;
 use App\Enums\LicenceRequestStatus;
+use App\Enums\LicenceRequestTurn;
 use App\Enums\LicenceRole;
 use App\Support\LicenceCatalogue;
 use App\Support\Payable;
@@ -58,6 +60,11 @@ use Spatie\LaravelData\DataCollection;
  * @property ?int $covering_enrollment_id
  * @property ?int $licence_id
  * @property ?CarbonImmutable $submitted_at
+ * @property ?CarbonImmutable $details_saved_at
+ * @property ?CarbonImmutable $details_viewed_at
+ * @property ?array<int, string> $changed_sections
+ * @property ?CarbonImmutable $completed_at
+ * @property ?CarbonImmutable $organizers_notified_at
  * @property ?CarbonImmutable $changes_requested_at
  * @property ?CarbonImmutable $verified_at
  * @property ?CarbonImmutable $forwarded_at
@@ -93,6 +100,11 @@ class LicenceRequest extends Model implements Payable
      * The days without activity after which the requester gets each reminder of an unfinished request.
      */
     public const REMINDER_DAYS = [3, 7];
+
+    /**
+     * The minutes without a new comment after which the requester gets the organizer's comments by email.
+     */
+    public const COMMENTS_QUIET_MINUTES = 30;
 
     protected $attributes = [
         'reminders_sent' => 0,
@@ -131,6 +143,10 @@ class LicenceRequest extends Model implements Payable
         'covering_enrollment_id',
         'licence_id',
         'submitted_at',
+        'details_saved_at',
+        'details_viewed_at',
+        'changed_sections',
+        'completed_at',
         'changes_requested_at',
         'verified_at',
         'forwarded_at',
@@ -311,7 +327,7 @@ class LicenceRequest extends Model implements Payable
     }
 
     /**
-     * Whether the holder is underage on the request date: the day it was submitted, today for a draft.
+     * Whether the holder is underage on the request date: the day the holder was first saved, today before that.
      */
     public function isUnderage(): bool
     {
@@ -393,13 +409,14 @@ class LicenceRequest extends Model implements Payable
     }
 
     /**
-     * Whether the section has everything a submission needs.
+     * Whether the section has everything the organizer needs. A holder filled in from another licence counts only once the
+     * requester checked and saved it, declaring that the details and documents are true.
      */
     public function isSectionComplete(LicenceRequestSection $section): bool
     {
         return match ($section) {
             LicenceRequestSection::Licence => $this->isOfEnabledType() && ($this->isFirstLicence() || filled($this->previous_licence_number)),
-            LicenceRequestSection::Holder => $this->holder !== null,
+            LicenceRequestSection::Holder => $this->holder !== null && $this->status !== LicenceRequestStatus::Draft,
             LicenceRequestSection::Parents => ! $this->isUnderage() || count($this->parentHolders()) > 0,
             LicenceRequestSection::Documents => $this->hasRequiredUploads(LicenceDocumentKind::Upload),
             LicenceRequestSection::Forms => $this->hasRequiredUploads(LicenceDocumentKind::SignedForm),
@@ -423,7 +440,7 @@ class LicenceRequest extends Model implements Payable
     }
 
     /**
-     * The sections still missing something before the request can be submitted.
+     * The sections still missing something before the request can be verified.
      *
      * @return array<int, LicenceRequestSection>
      */
@@ -484,26 +501,209 @@ class LicenceRequest extends Model implements Payable
     }
 
     /**
-     * Whether the section was flagged by a change request, open or already fixed.
+     * How the section stands on the requester's checklist.
      */
-    public function wasSectionFlagged(LicenceRequestSection $section): bool
+    public function sectionState(LicenceRequestSection $section): ChecklistState
     {
-        return $this->isSectionFlagged($section)
-            || $this->changeRequests->contains(fn (LicenceRequestChangeRequest $changeRequest): bool => $changeRequest->section === $section);
+        $kind = $section->documentKind();
+
+        return match (true) {
+            ! $this->status->isEditableByRequester() => ChecklistState::Done,
+            $this->isSectionFlagged($section) => ChecklistState::ToFix,
+            ! $this->isSectionComplete($section) => ChecklistState::ToDo,
+            $this->status === LicenceRequestStatus::Draft => ChecklistState::Done,
+            $kind === null => $this->details_viewed_at !== null ? ChecklistState::Done : ChecklistState::BeingChecked,
+            default => $this->requiredDocuments($kind)->every(fn (RequiredDocument $required): bool => $this->uploadFor($required)?->status === LicenceRequestDocumentStatus::Accepted)
+                ? ChecklistState::Done
+                : ChecklistState::BeingChecked,
+        };
     }
 
     /**
-     * Whether the requester can change the section: any section of a draft; after a change request the flagged ones,
-     * and those a fix left incomplete, e.g. parents needed after correcting the holder's birth date.
+     * How many sections wait for the requester.
      */
-    public function canEditSection(LicenceRequestSection $section): bool
+    public function sectionsForDriver(): int
     {
-        return match ($this->status) {
-            LicenceRequestStatus::Draft => true,
-            LicenceRequestStatus::ChangesRequested => $this->wasSectionFlagged($section)
-                || ! $this->isSectionComplete($section),
-            default => false,
+        return collect($this->sections())->filter(fn (LicenceRequestSection $section): bool => $this->sectionState($section)->isForDriver())->count();
+    }
+
+    /**
+     * How the document stands on the requester's checklist.
+     */
+    public function documentState(RequiredDocument $required): ChecklistState
+    {
+        return match ($this->uploadFor($required)?->status) {
+            null => ChecklistState::ToDo,
+            LicenceRequestDocumentStatus::Flagged => ChecklistState::ToFix,
+            LicenceRequestDocumentStatus::Accepted => ChecklistState::Done,
+            LicenceRequestDocumentStatus::Pending => $this->status === LicenceRequestStatus::Submitted ? ChecklistState::BeingChecked : ChecklistState::Done,
         };
+    }
+
+    /**
+     * Whether the licence, the holder and the parents are filled in without a comment to fix.
+     */
+    public function areDetailsReady(): bool
+    {
+        return collect($this->sections())
+            ->filter(fn (LicenceRequestSection $section): bool => $section->documentKind() === null)
+            ->every(fn (LicenceRequestSection $section): bool => $this->isSectionComplete($section) && ! $this->isSectionFlagged($section));
+    }
+
+    /**
+     * What tells apart the details the organizer is looking at from those the requester saved meanwhile.
+     */
+    public function detailsFingerprint(): string
+    {
+        return hash('sha256', (string) json_encode([
+            $this->provider,
+            $this->licence_type,
+            $this->includes_competitor,
+            $this->is_first_licence,
+            $this->previous_licence_number,
+            $this->holder?->toArray(),
+            array_map(fn (HolderData $parent): array => $parent->toArray(), $this->parentHolders()),
+        ]));
+    }
+
+    /**
+     * Whether the details wait for the organizer: filled in, and not viewed since they were last saved.
+     */
+    public function hasDetailsToCheck(): bool
+    {
+        return $this->status === LicenceRequestStatus::Submitted && $this->details_viewed_at === null && $this->areDetailsReady();
+    }
+
+    /**
+     * The uploads waiting for the organizer.
+     *
+     * @return Collection<int, LicenceRequestDocument>
+     */
+    public function documentsToCheck(): Collection
+    {
+        return $this->status === LicenceRequestStatus::Submitted
+            ? $this->allRequiredDocuments()
+                ->map(fn (RequiredDocument $required): ?LicenceRequestDocument => $this->uploadFor($required))
+                ->filter(fn (?LicenceRequestDocument $upload): bool => $upload?->status === LicenceRequestDocumentStatus::Pending)
+                ->values()
+            : collect();
+    }
+
+    /**
+     * Whether the organizer can verify the request: nothing missing or commented, the details and every document viewed.
+     */
+    public function isReadyToVerify(): bool
+    {
+        return $this->status === LicenceRequestStatus::Submitted
+            && $this->missingSections() === []
+            && $this->hasResolvedAllChanges()
+            && $this->details_viewed_at !== null
+            && $this->isEveryDocumentViewed();
+    }
+
+    /**
+     * Whether the organizer has something to do before verifying: a detail or document to check, or the verification.
+     */
+    public function hasSomethingToCheck(): bool
+    {
+        return $this->hasDetailsToCheck() || $this->documentsToCheck()->isNotEmpty() || $this->isReadyToVerify();
+    }
+
+    /**
+     * Whether the requester still has something to fill in, upload or fix.
+     */
+    public function hasRequesterToDo(): bool
+    {
+        return $this->status->isEditableByRequester() && ($this->missingSections() !== [] || ! $this->hasResolvedAllChanges());
+    }
+
+    /**
+     * Whether the organizer has to check the request or emit the licence.
+     */
+    public function isAwaitingOrganizer(): bool
+    {
+        return in_array($this->status, LicenceRequestStatus::verified(), true) || $this->hasSomethingToCheck();
+    }
+
+    /**
+     * Who the request waits for: the organizer as soon as there is something to check, even when more is missing, and
+     * the requester otherwise, also for the payment of a verified one.
+     */
+    public function turn(): LicenceRequestTurn
+    {
+        $isForOrganizer = in_array($this->status, LicenceRequestStatus::verified(), true)
+            ? $this->isPaymentSettled() || $this->payment_status === LicenceRequestPaymentStatus::PaymentSubmitted
+            : $this->hasSomethingToCheck();
+
+        return $isForOrganizer ? LicenceRequestTurn::Organizer : LicenceRequestTurn::Requester;
+    }
+
+    /**
+     * Whether the request was never complete: the requester can still delete it.
+     */
+    public function isUnfinished(): bool
+    {
+        return $this->status->isEditableByRequester() && $this->completed_at === null;
+    }
+
+    /**
+     * The state of the request as the organizer sees it.
+     */
+    public function organizerLabel(): string
+    {
+        return trans("licences.request_status.{$this->organizerState()}");
+    }
+
+    /**
+     * The state naming the request too, where the state alone could be read as the Enrollment's.
+     */
+    public function subjectLabel(): string
+    {
+        return trans("licences.request_status_with_subject.{$this->organizerState()}");
+    }
+
+    /**
+     * The state where a heading already says it is about the licence.
+     */
+    public function shortLabel(): string
+    {
+        return trans("licences.request_status_short.{$this->organizerState()}");
+    }
+
+    /**
+     * The state of the request as the requester sees it.
+     */
+    public function requesterLabel(): string
+    {
+        return match (true) {
+            $this->status === LicenceRequestStatus::Forwarded => trans('licences.request_status.sent_to_provider'),
+            ! $this->status->isEditableByRequester() => $this->status->label(),
+            ! $this->hasResolvedAllChanges() => ChecklistState::ToFix->label(),
+            $this->hasRequesterToDo() => trans('licences.request_status.draft'),
+            default => ChecklistState::BeingChecked->label(),
+        };
+    }
+
+    /**
+     * The holder's name, or when the request was started while it has none, to tell such requests apart.
+     */
+    public function displayName(): string
+    {
+        return $this->holder?->fullName() ?? (string) __('No driver yet, started on :date', [
+            'date' => $this->created_at->setTimezone(config('races.timezone'))->isoFormat('D MMMM YYYY, HH:mm'),
+        ]);
+    }
+
+    /**
+     * @throws ValidationException when an Enrollment waits for the request and its championship no longer accepts it
+     */
+    public function ensureFitsEnrollments(): void
+    {
+        $this->enrollments()->active()->with('championship')->get()->each(function (Enrollment $enrollment): void {
+            if (self::query()->whereKey($this->getKey())->enrollableIn($enrollment->championship)->doesntExist()) {
+                throw ValidationException::withMessages(['request' => __('The request no longer fits :championship, where it is enrolled: check the licence type and the year.', ['championship' => $enrollment->championship->title])]);
+            }
+        });
     }
 
     /**
@@ -525,24 +725,25 @@ class LicenceRequest extends Model implements Payable
     }
 
     /**
-     * Lock the request for the rest of the current transaction, ensuring it is still in the given status.
+     * Lock the request for a change by its requester, ensuring the organizer didn't verify or close it meanwhile. Call it
+     * inside a transaction.
      *
-     * @throws ValidationException when the request moved to another status
+     * @throws ValidationException when the request can no longer change
      */
-    public function lockInStatus(LicenceRequestStatus $status, string $message): self
+    public function lockForRequester(): self
     {
         $locked = self::query()->whereKey($this->getKey())->lockForUpdate()->firstOrFail();
 
-        if ($locked->status !== $status) {
-            throw ValidationException::withMessages(['request' => $message]);
+        if (! $locked->status->isEditableByRequester()) {
+            throw ValidationException::withMessages(['request' => __('The organizer already verified or closed the request: it can no longer change.')]);
         }
 
         return $locked;
     }
 
     /**
-     * Lock the request for an organizer's action, ensuring it is in one of the given statuses. The first action on a
-     * submitted request moves it to review and records who reviews it.
+     * Lock the request for an organizer's action, ensuring it is in one of the given statuses. The first action records
+     * who checks it.
      *
      * @param  array<int, LicenceRequestStatus>  $statuses
      *
@@ -556,11 +757,8 @@ class LicenceRequest extends Model implements Payable
             throw ValidationException::withMessages(['request' => $message]);
         }
 
-        if ($locked->status === LicenceRequestStatus::Submitted) {
-            $locked->update([
-                'status' => LicenceRequestStatus::InReview,
-                'reviewed_by' => $organizer->getKey(),
-            ]);
+        if ($locked->reviewed_by === null) {
+            $locked->update(['reviewed_by' => $organizer->getKey()]);
         }
 
         return $locked;
@@ -584,16 +782,12 @@ class LicenceRequest extends Model implements Payable
     }
 
     /**
-     * Whether the requester can replace the uploaded file: any file of a draft; after a change request, missing files and
-     * the flagged ones, also once replaced, as they keep the organizer's note until reviewed again.
+     * Whether the requester can upload the file or replace it: until the organizer verifies the request, except a file
+     * marked as viewed.
      */
     public function canReplaceUpload(?LicenceRequestDocument $upload): bool
     {
-        return match ($this->status) {
-            LicenceRequestStatus::Draft => true,
-            LicenceRequestStatus::ChangesRequested => $upload === null || $upload->wasFlagged(),
-            default => false,
-        };
+        return $this->status->isEditableByRequester() && $upload?->status !== LicenceRequestDocumentStatus::Accepted;
     }
 
     /**
@@ -606,16 +800,28 @@ class LicenceRequest extends Model implements Payable
     }
 
     /**
-     * What the requester still has to fill in, upload or fix before sending the request, by name.
+     * The organizer's comments still to fix, each with what it is about.
+     *
+     * @return Collection<int, non-falsy-string>
+     */
+    public function openComments(): Collection
+    {
+        return $this->changeRequests->whereNull('resolved_at')->toBase()
+            ->map(fn (LicenceRequestChangeRequest $changeRequest): string => $changeRequest->section->label().': '.$changeRequest->note)
+            ->concat($this->documents->where('status', LicenceRequestDocumentStatus::Flagged)->toBase()
+                ->map(fn (LicenceRequestDocument $document): string => $document->document->label().': '.$document->note))
+            ->values();
+    }
+
+    /**
+     * What the requester still has to fill in, upload or fix, by name.
      *
      * @return array<int, string>
      */
     public function toDoLabels(): array
     {
-        $isChangesRequested = $this->status === LicenceRequestStatus::ChangesRequested;
-
         $labels = collect($this->sections())
-            ->filter(fn (LicenceRequestSection $section): bool => ! $this->isSectionComplete($section) || ($isChangesRequested && $this->isSectionFlagged($section)))
+            ->filter(fn (LicenceRequestSection $section): bool => $this->sectionState($section)->isForDriver())
             ->flatMap(function (LicenceRequestSection $section): array {
                 $kind = $section->documentKind();
 
@@ -631,7 +837,71 @@ class LicenceRequest extends Model implements Payable
     }
 
     /**
-     * When the request, its uploads or the changes asked for were last touched.
+     * When the requester last added or changed something the organizer still has to check, null when nothing.
+     */
+    public function newsForOrganizersAt(): ?CarbonImmutable
+    {
+        return collect([
+            $this->hasDetailsToCheck() ? $this->details_saved_at : null,
+            $this->documentsToCheck()->max('uploaded_at'),
+        ])->filter()->max();
+    }
+
+    /**
+     * Whether something to check arrived since the organizers were last told.
+     */
+    public function hasNewsForOrganizers(): bool
+    {
+        $newsAt = $this->newsForOrganizersAt();
+
+        return $newsAt !== null && ($this->organizers_notified_at === null || $newsAt->greaterThan($this->organizers_notified_at));
+    }
+
+    /**
+     * Record that the organizers were told, without counting it as activity.
+     */
+    public function markOrganizersNotified(): void
+    {
+        self::withoutTimestamps(fn () => $this->forceFill(['organizers_notified_at' => now()])->save());
+    }
+
+    /**
+     * Whether the open comments are to send to the requester: some are newer than the last email, and none was added in
+     * the last minutes, so one email covers them all.
+     */
+    public function hasCommentsToSend(): bool
+    {
+        if ($this->status !== LicenceRequestStatus::Submitted) {
+            return false;
+        }
+
+        $lastCommentAt = collect([
+            $this->changeRequests->whereNull('resolved_at')->max('created_at'),
+            $this->documents->where('status', LicenceRequestDocumentStatus::Flagged)->max('updated_at'),
+        ])->filter()->max();
+
+        return $lastCommentAt !== null
+            && $lastCommentAt->lessThanOrEqualTo(now()->subMinutes(self::COMMENTS_QUIET_MINUTES))
+            && ($this->changes_requested_at === null || $lastCommentAt->greaterThan($this->changes_requested_at));
+    }
+
+    /**
+     * Where the requester follows the request: the page of the only Enrollment of theirs waiting for it, which has the
+     * same checklist, or the request's own.
+     */
+    public function requesterUrl(): string
+    {
+        $enrollments = $this->status->isClosed()
+            ? collect()
+            : $this->enrollments()->active()->where('user_id', $this->user_id)->take(2)->get();
+
+        return $enrollments->count() === 1
+            ? route('my-enrollments.show', $enrollments->sole())
+            : route('licence-requests.show', $this);
+    }
+
+    /**
+     * When the request, its uploads or the comments on it were last touched.
      */
     public function lastActivityAt(): CarbonImmutable
     {
@@ -666,15 +936,15 @@ class LicenceRequest extends Model implements Payable
     }
 
     /**
-     * The requests waiting for their requester: never sent, or with changes to make. Not the ones for a past year, nor
-     * those whose Enrollments were all withdrawn or rejected.
+     * The requests their requester can still change; whether they have something to do is in hasRequesterToDo(). Not the
+     * ones for a past year, nor those whose Enrollments were all withdrawn or rejected.
      *
      * @param  Builder<LicenceRequest>  $query
      */
-    public function scopeWaitingForRequester(Builder $query): void
+    public function scopeOpenToRequester(Builder $query): void
     {
         $query
-            ->whereIn('status', [LicenceRequestStatus::Draft, LicenceRequestStatus::ChangesRequested])
+            ->whereIn('status', [LicenceRequestStatus::Draft, LicenceRequestStatus::Submitted])
             ->whereHas('user')
             ->where(fn (Builder $query) => $query
                 ->whereNull('validity_year')
@@ -882,6 +1152,11 @@ class LicenceRequest extends Model implements Payable
             'priced_at' => 'datetime',
             'paid_at' => 'datetime',
             'submitted_at' => 'datetime',
+            'details_saved_at' => 'datetime',
+            'details_viewed_at' => 'datetime',
+            'changed_sections' => 'array',
+            'completed_at' => 'datetime',
+            'organizers_notified_at' => 'datetime',
             'changes_requested_at' => 'datetime',
             'verified_at' => 'datetime',
             'forwarded_at' => 'datetime',
@@ -898,6 +1173,18 @@ class LicenceRequest extends Model implements Payable
     private function requiredParentCount(): int
     {
         return $this->isUnderage() ? max(1, count($this->parentHolders())) : 0;
+    }
+
+    /**
+     * The key of the state's name for the organizer: a submitted request is to check, or waits for the requester.
+     */
+    private function organizerState(): string
+    {
+        return match (true) {
+            $this->status !== LicenceRequestStatus::Submitted => $this->status->value,
+            $this->hasSomethingToCheck() => 'to_check',
+            default => 'waiting_requester',
+        };
     }
 
     private function hasRequiredUploads(LicenceDocumentKind $kind): bool

@@ -1,93 +1,62 @@
+@use('App\Enums\LicenceRequestPaymentStatus')
 @use('App\Enums\LicenceRequestSection')
-@use('App\Enums\LicenceRequestStatus')
 
 @php
-    $isChangesRequested = $licenceRequest->status === LicenceRequestStatus::ChangesRequested;
     $openChangeRequests = $licenceRequest->changeRequests->whereNull('resolved_at');
-    $inputClass = 'mt-1 block w-full rounded-md border-zinc-300 text-sm shadow-xs focus:border-orange-300 focus:ring-3 focus:ring-orange-200/50';
-
-    $stateLabels = [
-        'done' => __('Complete'),
-        'todo' => __('To do'),
-        'flagged' => __('Needs changes'),
-        'fixed' => __('Fixed'),
-        'accepted' => __('Accepted'),
-    ];
-
-    $stateClasses = [
-        'done' => 'bg-lime-100 text-lime-800',
-        'todo' => 'bg-zinc-100 text-zinc-700',
-        'flagged' => 'bg-red-100 text-red-800',
-        'fixed' => 'bg-lime-100 text-lime-800',
-        'accepted' => 'bg-zinc-100 text-zinc-700',
-    ];
+    $inputClass = 'mt-1 block w-full rounded-md border-zinc-300 text-base shadow-xs focus:border-orange-300 focus:ring-3 focus:ring-orange-200/50 sm:text-sm';
 
     $leads = [
         'licence' => __('The licence you need this year, and last year\'s if there was one.'),
         'holder' => __('The person the licence is for, as on their identity card.'),
         'parents' => __('The holder is underage: at least one parent or guardian is required.'),
-        'documents' => __('Photos or PDFs. Files are only seen by the organizer.'),
+        'documents' => __('Photos or PDFs, in any order: each one reaches the organizer as you upload it.'),
         'forms' => __('Download each form, sign it and upload it. The provider\'s own forms are to be filled in by hand.'),
     ];
 @endphp
 
-<x-slot name="header">
-    @include('partials.licence-request-breadcrumb', ['licenceRequest' => $licenceRequest, 'linksRequest' => true])
-    <p class="text-sm text-zinc-500">
-        {{ $licenceRequest->status->label() }}
-        &middot; {{ $isChangesRequested ? __('Fix the flagged parts, everything else is accepted.') : __('Each section is saved when you continue. You can come back any time.') }}
-    </p>
-    <div class="mt-2">
-        @include('partials.waiting-enrollments', ['licenceRequest' => $licenceRequest])
-    </div>
-</x-slot>
-
-<div class="pt-3 pb-12 px-4 sm:px-6 lg:px-8 max-w-3xl">
-
-    @if ($isChangesRequested)
-        <div class="mb-4 rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800" role="status">
-            @if ($licenceRequest->hasResolvedAllChanges())
-                {{ __('All requested changes are fixed. Send the request back to the organizer.') }}
-            @else
-                {{ __('The organizer asked for changes. Fix the flagged sections and documents, then send the request back.') }}
-            @endif
-        </div>
+<ul class="divide-y divide-zinc-200">
+    @if ($isJustHandedOver)
+        <li class="bg-lime-50 px-4 py-3 text-sm text-lime-900" role="status">{{ __('The organizer can now see this request, and each document as you upload it. You can still change what you entered.') }}</li>
     @endif
 
-    <ol class="space-y-3">
-        @foreach ($sections as $index => $section)
-            @php
-                $isOpen = $openSection === $section->value;
-                $state = $this->sectionState($section);
-                $canEdit = $licenceRequest->canEditSection($section);
-                $notes = $openChangeRequests->where('section', $section);
-            @endphp
-            <li wire:key="section-{{ $section->value }}" @class(['rounded-md border bg-white', 'border-red-300' => $state === 'flagged', 'border-zinc-200' => $state !== 'flagged'])>
-                <button type="button" wire:click="open('{{ $section->value }}')" wire:loading.delay.class="opacity-60" wire:target="open('{{ $section->value }}')" class="flex w-full items-start gap-3 p-4 text-left" aria-expanded="{{ $isOpen ? 'true' : 'false' }}">
-                    <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-sm font-semibold text-zinc-700">{{ $index + 1 }}</span>
-                    <span class="flex-1 min-w-0">
-                        <span class="block font-semibold text-zinc-900">{{ $section->label() }}</span>
-                        <span class="block text-sm text-zinc-600 truncate">
-                            @if ($isOpen)
-                                {{ $leads[$section->value] }}
-                            @else
-                                <span class="inline-block px-2 rounded-full text-xs {{ $stateClasses[$state] }}">{{ $stateLabels[$state] }}</span>
-                                {{ $this->sectionSummary($section) }}
-                            @endif
-                        </span>
-                    </span>
-                </button>
-
+    @foreach ($sections as $section)
+        @php
+            $isOpen = $openSection === $section->value;
+            $state = $licenceRequest->sectionState($section);
+            $kind = $section->documentKind();
+        @endphp
+        <li wire:key="section-{{ $section->value }}">
+            <button type="button" wire:click="open('{{ $isOpen ? '' : $section->value }}')" wire:loading.delay.class="opacity-60" wire:target="open('{{ $isOpen ? '' : $section->value }}')" class="flex min-h-11 w-full items-start gap-3 px-4 py-3 text-left hover:bg-zinc-50 focus:outline-none focus-visible:ring-3 focus-visible:ring-inset focus-visible:ring-orange-300" aria-expanded="{{ $isOpen ? 'true' : 'false' }}">
+                <x-checklist-icon :state="$state" />
+                <span class="min-w-0 flex-1">
+                    <span class="flex flex-wrap items-center gap-x-2 font-medium text-zinc-900">{{ $section->label() }} <x-checklist-state :state="$state" /></span>
+                    <span class="block text-sm text-zinc-600">{{ $isOpen && $canEdit ? $leads[$section->value] : $this->sectionSummary($section) }}</span>
+                </span>
                 @if ($isOpen)
-                    <div class="border-t border-zinc-200 p-4 space-y-4">
-                        @foreach ($notes as $note)
-                            <p class="rounded-md bg-red-50 p-2 text-sm text-red-800" role="note"><span class="font-semibold">{{ __('Organizer') }}:</span> {{ $note->note }}</p>
-                        @endforeach
+                    <x-ri-corner-right-up-fill class="mt-0.5 size-5 shrink-0 text-zinc-400" aria-hidden="true" />
+                @else
+                    <x-ri-corner-right-down-fill class="mt-0.5 size-5 shrink-0 text-zinc-400" aria-hidden="true" />
+                @endif
+            </button>
 
-                        @if (! $canEdit)
-                            <p class="text-sm text-zinc-600">{{ __('Accepted by the organizer. No changes needed.') }}</p>
-                            <p class="text-sm text-zinc-900">{{ $this->sectionSummary($section) }}</p>
-                        @elseif ($section === LicenceRequestSection::Licence)
+            @foreach ($openChangeRequests->where('section', $section) as $note)
+                <p wire:key="note-{{ $note->getKey() }}" class="mx-4 mb-3 rounded-md bg-red-50 p-2 text-sm text-red-800 sm:ms-13" role="note"><span class="font-semibold">{{ __('Organizer') }}:</span> {{ $note->note }}</p>
+            @endforeach
+
+            @if ($isOpen)
+                <div class="space-y-4 px-4 pb-4 sm:ps-13">
+                    <x-input-error for="request" />
+
+                    @if ($kind !== null)
+                        @include('livewire.licence-request-form.uploads', ['items' => $kind === \App\Enums\LicenceDocumentKind::Upload ? $documents : $forms, 'isForm' => $kind === \App\Enums\LicenceDocumentKind::SignedForm])
+
+                        @if ($canEdit)
+                            <x-secondary-button type="button" wire:click="continue('{{ $section->value }}')">{{ __('Continue') }}</x-secondary-button>
+                        @endif
+                    @elseif (! $canEdit)
+                        <p class="text-sm text-zinc-600">{{ __('Checked by the organizer: ask them for any change.') }}</p>
+                    @else
+                        @if ($section === LicenceRequestSection::Licence)
                             <div>
                                 <x-had-licence-question :year="$licenceRequest->validity_year" wire:model.live="hadLicence" />
                                 <x-input-error for="hadLicence" class="mt-1" />
@@ -151,11 +120,14 @@
                                 @endif
                             @endif
 
-                            <x-button type="button" wire:click="saveLicence">{{ __('Save and continue') }}</x-button>
+                            <x-button type="button" wire:click="saveLicence" wire:loading.attr="disabled" wire:target="saveLicence">{{ __('Save and continue') }}</x-button>
                         @elseif ($section === LicenceRequestSection::Holder)
                             @include('livewire.licence-request-form.person-fields', ['prefix' => 'holder'])
 
-                            <x-button type="button" wire:click="saveHolder">{{ __('Save and continue') }}</x-button>
+                            <div class="space-y-3">
+                                <p class="max-w-prose text-sm text-zinc-700">{{ __('By saving, you declare that these details and the documents you upload are true and belong to the driver.') }}</p>
+                                <x-button type="button" wire:click="saveHolder" wire:loading.attr="disabled" wire:target="saveHolder">{{ __('Save and continue') }}</x-button>
+                            </div>
                         @elseif ($section === LicenceRequestSection::Parents)
                             <x-input-error for="parents" />
 
@@ -183,68 +155,21 @@
                             @endif
 
                             <div>
-                                <x-button type="button" wire:click="saveParents">{{ __('Save and continue') }}</x-button>
+                                <x-button type="button" wire:click="saveParents" wire:loading.attr="disabled" wire:target="saveParents">{{ __('Save and continue') }}</x-button>
                             </div>
-                        @elseif ($section === LicenceRequestSection::Documents)
-                            @include('livewire.licence-request-form.uploads', ['items' => $documents, 'isForm' => false])
-
-                            <x-button type="button" wire:click="continue('documents')">{{ __('Continue') }}</x-button>
-                        @elseif ($section === LicenceRequestSection::Forms)
-                            @include('livewire.licence-request-form.uploads', ['items' => $forms, 'isForm' => true])
-
-                            <x-button type="button" wire:click="continue('forms')">{{ __('Continue') }}</x-button>
                         @endif
-                    </div>
-                @endif
-            </li>
-        @endforeach
-
-        <li wire:key="section-review" class="rounded-md border border-zinc-200 bg-white">
-            <button type="button" wire:click="open('review')" class="flex w-full items-start gap-3 p-4 text-left" aria-expanded="{{ $openSection === 'review' ? 'true' : 'false' }}">
-                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-sm font-semibold text-zinc-700">{{ count($sections) + 1 }}</span>
-                <span class="flex-1">
-                    <span class="block font-semibold text-zinc-900">{{ __('Review and submit') }}</span>
-                    <span class="block text-sm text-zinc-600">{{ $isChangesRequested ? __('Send the fixes back to the organizer.') : __('Check everything once more.') }}</span>
-                </span>
-            </button>
-
-            @if ($openSection === 'review')
-                @php
-                    $missing = $licenceRequest->missingSections();
-                @endphp
-                <div class="border-t border-zinc-200 p-4 space-y-4">
-                    @if ($missing !== [])
-                        <p class="rounded-md bg-zinc-50 p-2 text-sm text-zinc-700">
-                            {{ __('Still missing: :sections.', ['sections' => collect($missing)->map->label()->join(', ')]) }}
-                        </p>
                     @endif
-
-                    @unless ($isChangesRequested)
-                        @if ($renewalPrice !== null && $licenceRequest->covering_enrollment_id === null)
-                            <p class="text-sm text-zinc-600">{{ __('The renewal costs :price.', ['price' => $renewalPrice]) }}</p>
-                        @endif
-                        <p class="text-sm text-zinc-600">{{ __('After you submit, the organizer checks the request and tells you the amount to pay.') }}</p>
-                    @endunless
-
-                    @if ($isChangesRequested)
-                        @unless ($licenceRequest->hasResolvedAllChanges())
-                            <p class="text-sm text-zinc-700">{{ __('Fix every flagged section and document before sending the request back.') }}</p>
-                        @endunless
-                    @else
-                        <label class="flex items-start gap-2 text-sm">
-                            <input type="checkbox" wire:model="declared" class="mt-0.5 rounded-sm border-zinc-300 text-orange-600">
-                            <span>{{ __('I declare that the details and documents are true and belong to the holder.') }}</span>
-                        </label>
-                        <x-input-error for="declared" />
-                    @endif
-
-                    <x-input-error for="request" />
-
-                    <x-button type="button" wire:click="submit" :disabled="$missing !== [] || ($isChangesRequested && ! $licenceRequest->hasResolvedAllChanges())">
-                        {{ $isChangesRequested ? __('Send back to the organizer') : __('Submit request') }}
-                    </x-button>
                 </div>
             @endif
         </li>
-    </ol>
-</div>
+    @endforeach
+
+    @if ($canEdit && $licenceRequest->payment_status === LicenceRequestPaymentStatus::AwaitingPrice)
+        <li class="px-4 py-3 text-sm text-zinc-600">
+            @if ($renewalPrice !== null)
+                {{ __('The renewal costs :price.', ['price' => $renewalPrice]) }}
+            @endif
+            {{ __('You pay the licence once the organizer has checked everything and set the amount.') }}
+        </li>
+    @endif
+</ul>

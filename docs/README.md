@@ -52,6 +52,7 @@ For maintainers:
 - [0002 New behaviour is opt-in per championship setting](adr/0002-opt-in-per-championship-settings.md)
 - [0003 Entitlements are separate from Bonuses](adr/0003-entitlements-separate-from-bonuses.md)
 - [0007 A different price is a fee on the Race, not a race type](adr/0007-race-fees-not-race-types.md)
+- [0008 Licence Requests have no send step](adr/0008-licence-requests-without-a-send-step.md)
 
 ## Open questions
 

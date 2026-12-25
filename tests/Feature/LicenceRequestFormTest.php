@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature;
 
+use App\Actions\LicenceRequests\FlagLicenceRequestSection;
 use App\Enums\LicenceDocument;
 use App\Enums\LicenceProvider;
 use App\Enums\LicenceRequestPaymentStatus;
@@ -55,12 +56,13 @@ class LicenceRequestFormTest extends TestCase
         $this->assertModelExists($licenceRequest);
     }
 
-    public function test_each_section_saves_on_its_own_and_the_draft_reloads(): void
+    public function test_each_section_saves_on_its_own_and_reloads(): void
     {
         $user = User::factory()->create();
         $licenceRequest = LicenceRequest::factory()->for($user)->create();
 
-        $this->actingAs($user)->get(route('licence-requests.edit', $licenceRequest))->assertSuccessful();
+        $this->actingAs($user)->get(route('licence-requests.edit', $licenceRequest))->assertRedirect(route('licence-requests.show', $licenceRequest));
+        $this->actingAs($user)->get(route('licence-requests.show', $licenceRequest))->assertSuccessful()->assertSeeLivewire(LicenceRequestForm::class);
 
         Livewire::actingAs($user)
             ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest])
@@ -80,17 +82,25 @@ class LicenceRequestFormTest extends TestCase
         $this->assertTrue($licenceRequest->includes_competitor);
         $this->assertEquals('A123456', $licenceRequest->previous_licence_number);
         $this->assertNull($licenceRequest->holder);
+        $this->assertEquals(LicenceRequestStatus::Draft, $licenceRequest->status);
 
         Livewire::actingAs($user)
             ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest])
             ->assertSet('openSection', 'holder')
             ->assertSet('licenceType', 'int-e')
+            ->assertSee('By saving, you declare that these details and the documents you upload are true and belong to the driver.')
             ->set('holder', $this->holderInput())
             ->call('saveHolder')
             ->assertHasNoErrors()
+            ->assertSee('The organizer can now see this request')
+            ->assertDispatched('checklist-updated', driver: 'Giulia Bianchi')
             ->assertDontSee(LicenceRequestSection::Parents->label());
 
-        $this->assertEquals('Giulia Bianchi', $licenceRequest->fresh()->holder->fullName());
+        $licenceRequest->refresh();
+
+        $this->assertEquals('Giulia Bianchi', $licenceRequest->holder->fullName());
+        $this->assertEquals(LicenceRequestStatus::Submitted, $licenceRequest->status);
+        $this->assertNotNull($licenceRequest->submitted_at);
     }
 
     public function test_licence_type_must_belong_to_the_provider(): void
@@ -219,20 +229,16 @@ class LicenceRequestFormTest extends TestCase
         $this->assertEmpty(array_intersect($reserved, $actions), 'wire:click on these names calls the Livewire client method instead of the action.');
     }
 
-    public function test_payment_comes_after_the_review_not_in_the_form(): void
+    public function test_the_payment_comes_after_the_organizer_checked_everything(): void
     {
         $user = User::factory()->create();
-        $licenceRequest = LicenceRequest::factory()->withLicenceAndHolder()->withAllDocuments()->for($user)->create();
-
-        Livewire::actingAs($user)
-            ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest])
-            ->assertSet('openSection', 'review')
-            ->assertSee('After you submit, the organizer checks the request and tells you the amount to pay.')
-            ->assertDontSee(__('Upload payment proof'));
+        $licenceRequest = LicenceRequest::factory()->submitted()->withAllDocuments()->for($user)->create();
 
         $this->actingAs($user)
             ->get(route('licence-requests.show', $licenceRequest))
-            ->assertSee('The organizer sets the amount after checking your request.');
+            ->assertSee('Nothing left for you to do.')
+            ->assertSee('You pay the licence once the organizer has checked everything and set the amount.')
+            ->assertDontSee(route('licence-requests.payment.store', $licenceRequest));
     }
 
     public function test_proof_is_uploaded_from_the_request_page_once_verified(): void
@@ -256,69 +262,96 @@ class LicenceRequestFormTest extends TestCase
         $this->assertEquals(1, $licenceRequest->payments()->count());
     }
 
-    public function test_complete_request_is_submitted_unpaid_with_the_declaration(): void
+    public function test_a_holder_copied_from_another_licence_counts_once_the_driver_saves_it(): void
     {
         $user = User::factory()->create();
         $licenceRequest = LicenceRequest::factory()->withLicenceAndHolder()->withAllDocuments()->for($user)->create();
 
-        Livewire::actingAs($user)
-            ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest])
-            ->assertSet('openSection', 'review')
-            ->call('submit')
-            ->assertHasErrors('declared')
-            ->set('declared', true)
-            ->call('submit')
-            ->assertRedirect(route('licence-requests.show', $licenceRequest));
-
-        $this->assertEquals(LicenceRequestStatus::Submitted, $licenceRequest->fresh()->status);
-
-        $this->actingAs($user)->get(route('licence-requests.edit', $licenceRequest))->assertForbidden();
-        $this->actingAs($user)->get(route('licence-requests.show', $licenceRequest))->assertSuccessful()->assertSee(LicenceRequestStatus::Submitted->label());
-    }
-
-    public function test_after_a_change_request_only_flagged_parts_can_change(): void
-    {
-        $user = User::factory()->create();
-        $licenceRequest = LicenceRequest::factory()->changesRequested()->withAllDocuments()->for($user)->create();
-        LicenceRequestChangeRequest::factory()->for($licenceRequest)->create(['section' => LicenceRequestSection::Holder, 'note' => 'Birth place is wrong.']);
-
-        $this->actingAs($user)->get(route('licence-requests.show', $licenceRequest))->assertSee('Birth place is wrong.');
+        $this->assertEquals([LicenceRequestSection::Holder], $licenceRequest->missingSections());
 
         Livewire::actingAs($user)
             ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest])
             ->assertSet('openSection', 'holder')
-            ->assertSee('Birth place is wrong.')
-            ->call('submit')
-            ->assertHasErrors('request');
-
-        Livewire::actingAs($user)
-            ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest])
-            ->set('licenceType', 'int-e')
-            ->call('saveLicence')
-            ->assertForbidden();
-
-        $this->assertEquals(LicenceRequestStatus::ChangesRequested, $licenceRequest->fresh()->status);
-
-        Livewire::actingAs($user)
-            ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest->fresh()])
-            ->set('holder.birth_place', 'Brescia')
             ->call('saveHolder')
             ->assertHasNoErrors()
-            ->assertSet('openSection', 'review')
-            ->call('submit')
-            ->assertRedirect(route('licence-requests.show', $licenceRequest));
+            ->assertSet('openSection', '');
 
         $licenceRequest->refresh();
 
         $this->assertEquals(LicenceRequestStatus::Submitted, $licenceRequest->status);
-        $this->assertEquals('naz-e', $licenceRequest->licence_type);
+        $this->assertNotNull($licenceRequest->completed_at);
+        $this->assertEquals(LicenceRequestPaymentStatus::AwaitingPrice, $licenceRequest->payment_status);
+    }
+
+    public function test_nothing_changes_once_the_organizer_verified_the_request(): void
+    {
+        $user = User::factory()->create();
+        $licenceRequest = LicenceRequest::factory()->submitted()->withAllDocuments()->for($user)->create();
+        $form = Livewire::actingAs($user)->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest]);
+        $licenceRequest->update(['status' => LicenceRequestStatus::Verified]);
+
+        $form->set('holder.birth_place', 'Brescia')->call('saveHolder')->assertForbidden();
+
+        $this->assertNotEquals('Brescia', $licenceRequest->fresh()->holder->birth_place);
+
+        Livewire::actingAs($user)
+            ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest->fresh()])
+            ->call('open', 'holder')
+            ->assertSee('Checked by the organizer: ask them for any change.')
+            ->assertDontSee('Save and continue');
+    }
+
+    public function test_the_driver_sees_a_comment_straight_away_and_fixes_it_by_saving_the_section(): void
+    {
+        $user = User::factory()->create();
+        $licenceRequest = LicenceRequest::factory()->submitted()->withDetailsViewed()->withAllDocuments()->for($user)->create();
+        app(FlagLicenceRequestSection::class)($licenceRequest, User::factory()->organizer()->create(), LicenceRequestSection::Holder, 'Birth place is wrong.');
+
+        $this->actingAs($user)
+            ->get(route('licence-requests.show', $licenceRequest))
+            ->assertSee('1 thing left for you')
+            ->assertSeeInOrder(['Holder', 'To fix', 'Birth place is wrong.']);
+
+        Livewire::actingAs($user)
+            ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest->fresh()])
+            ->assertSet('openSection', 'holder')
+            ->set('holder.birth_place', 'Brescia')
+            ->call('saveHolder')
+            ->assertHasNoErrors()
+            ->assertDontSee('Birth place is wrong.')
+            ->assertDispatched('checklist-updated', left: 'Nothing left for you to do.');
+
+        $licenceRequest->refresh();
+
         $this->assertEquals('Brescia', $licenceRequest->holder->birth_place);
+        $this->assertTrue($licenceRequest->hasResolvedAllChanges());
+        $this->assertTrue($licenceRequest->hasDetailsToCheck());
+        $this->assertEquals(['holder'], $licenceRequest->changed_sections);
+    }
+
+    public function test_details_already_viewed_go_back_to_the_organizer_only_when_they_change(): void
+    {
+        $user = User::factory()->create();
+        $licenceRequest = LicenceRequest::factory()->submitted()->withDetailsViewed()->for($user)->create();
+
+        Livewire::actingAs($user)->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest])->call('saveHolder')->assertHasNoErrors();
+
+        $this->assertNotNull($licenceRequest->fresh()->details_viewed_at);
+
+        Livewire::actingAs($user)
+            ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest])
+            ->set('holder.phone', '+39 333 0000000')
+            ->call('saveHolder')
+            ->assertHasNoErrors();
+
+        $this->assertNull($licenceRequest->fresh()->details_viewed_at);
+        $this->assertEquals(['holder'], $licenceRequest->fresh()->changed_sections);
     }
 
     public function test_moving_on_does_not_resolve_a_change_request_but_uploading_does(): void
     {
         $user = User::factory()->create();
-        $licenceRequest = LicenceRequest::factory()->changesRequested()->for($user)->create();
+        $licenceRequest = LicenceRequest::factory()->submitted()->for($user)->create();
         $changeRequest = LicenceRequestChangeRequest::factory()->for($licenceRequest)->create(['section' => LicenceRequestSection::Documents, 'note' => 'Add the medical certificate.']);
 
         Livewire::actingAs($user)
@@ -343,7 +376,7 @@ class LicenceRequestFormTest extends TestCase
     public function test_fixing_the_holder_into_an_underage_one_opens_the_parents(): void
     {
         $user = User::factory()->create();
-        $licenceRequest = LicenceRequest::factory()->changesRequested()->for($user)->create();
+        $licenceRequest = LicenceRequest::factory()->submitted()->for($user)->create();
         LicenceRequestChangeRequest::factory()->for($licenceRequest)->create(['section' => LicenceRequestSection::Holder, 'note' => 'Wrong birth date.']);
 
         Livewire::actingAs($user)
@@ -486,10 +519,11 @@ class LicenceRequestFormTest extends TestCase
             ->assertHeader('Content-Type', 'application/pdf');
     }
 
-    public function test_requester_deletes_a_draft(): void
+    public function test_the_requester_deletes_a_request_until_it_was_complete(): void
     {
         $user = User::factory()->create();
-        $licenceRequest = LicenceRequest::factory()->for($user)->create();
+        $licenceRequest = LicenceRequest::factory()->submitted()->for($user)->create();
+        $completed = LicenceRequest::factory()->completed()->for($user)->create();
 
         $this->actingAs($user)
             ->get(route('my-licences.index'))
@@ -498,8 +532,25 @@ class LicenceRequestFormTest extends TestCase
         $this->actingAs($user)
             ->delete(route('licence-requests.destroy', $licenceRequest))
             ->assertRedirect(route('my-licences.index'));
+        $this->actingAs($user)->delete(route('licence-requests.destroy', $completed))->assertForbidden();
 
         $this->assertModelMissing($licenceRequest);
+        $this->assertModelExists($completed);
+    }
+
+    public function test_a_request_without_a_name_shows_when_it_was_started_and_never_says_draft(): void
+    {
+        $this->travelTo('2026-11-05 10:00');
+        $user = User::factory()->create();
+        $licenceRequest = LicenceRequest::factory()->for($user)->create();
+
+        foreach (['my-licences.index' => [], 'licence-requests.show' => [$licenceRequest]] as $route => $parameters) {
+            $this->actingAs($user)
+                ->get(route($route, $parameters))
+                ->assertSuccessful()
+                ->assertSee('No driver yet, started on 5 November 2026')
+                ->assertDontSee('Draft');
+        }
     }
 
     /**

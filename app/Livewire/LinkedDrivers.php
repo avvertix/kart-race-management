@@ -9,6 +9,8 @@ use App\Features\LicencesAndEnrollments;
 use App\Models\Licence;
 use App\Models\Participant;
 use App\Models\Race;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 use Laravel\Pennant\Feature;
 use Livewire\Attributes\Layout;
@@ -46,6 +48,8 @@ class LinkedDrivers extends Component
 
     public function performSearch(): void
     {
+        $this->search = mb_trim($this->search);
+
         $this->validate(['search' => ['required', 'string', 'min:3']]);
         $this->verifiedSearch = $this->search;
     }
@@ -92,18 +96,8 @@ class LinkedDrivers extends Component
         }
 
         $user = auth()->user();
-        $licenceHash = hash('sha512', $this->verifiedSearch);
 
-        Participant::registered()
-            ->where('driver_licence', $licenceHash)
-            ->where(function ($q) use ($user): void {
-                $q->where(function ($q) use ($user): void {
-                    $q->where('claimed_by', '!=', $user->id)->orWhereNull('claimed_by');
-                })->where(function ($q) use ($user): void {
-                    $q->where('added_by', '!=', $user->id)->orWhereNull('added_by');
-                });
-            })
-            ->whereHas('championship', fn ($q) => $q->where('start_at', '>=', today()->startOfYear()))
+        $this->linkableParticipants($user, $this->verifiedSearch)
             ->get()
             ->each(function (Participant $participant) use ($user): void {
                 if ($participant->claimed_by === null) {
@@ -132,18 +126,7 @@ class LinkedDrivers extends Component
         $participants = collect();
 
         if ($this->verifiedSearch) {
-            $licenceHash = hash('sha512', $this->verifiedSearch);
-
-            $participants = Participant::registered()
-                ->where('driver_licence', $licenceHash)
-                ->where(function ($q) use ($user): void {
-                    $q->where(function ($q) use ($user): void {
-                        $q->where('claimed_by', '!=', $user->id)->orWhereNull('claimed_by');
-                    })->where(function ($q) use ($user): void {
-                        $q->where('added_by', '!=', $user->id)->orWhereNull('added_by');
-                    });
-                })
-                ->whereHas('championship', fn ($q) => $q->where('start_at', '>=', today()->startOfYear()))
+            $participants = $this->linkableParticipants($user, $this->verifiedSearch)
                 ->with('race.championship')
                 ->latest()
                 ->get();
@@ -180,6 +163,26 @@ class LinkedDrivers extends Component
                 ? TransferParticipationLicence::candidates($user)->pluck('driver_licence')->all()
                 : [],
         ]);
+    }
+
+    /**
+     * The participations with the licence number not linked to the User yet, in championships started this year or last
+     * year: at the start of a season, drivers still renew from the races of the previous one.
+     *
+     * @return Builder<Participant>
+     */
+    private function linkableParticipants(User $user, string $licenceNumber): Builder
+    {
+        return Participant::registered()
+            ->where('driver_licence', hash('sha512', $licenceNumber))
+            ->where(function ($q) use ($user): void {
+                $q->where(function ($q) use ($user): void {
+                    $q->where('claimed_by', '!=', $user->id)->orWhereNull('claimed_by');
+                })->where(function ($q) use ($user): void {
+                    $q->where('added_by', '!=', $user->id)->orWhereNull('added_by');
+                });
+            })
+            ->whereHas('championship', fn ($q) => $q->where('start_at', '>=', today()->subYear()->startOfYear()));
     }
 
     private function canAct(mixed $user, Participant $participant): bool

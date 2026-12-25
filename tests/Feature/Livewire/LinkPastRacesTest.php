@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace Tests\Feature\Livewire;
 
 use App\Livewire\LinkedDrivers;
+use App\Models\Championship;
 use App\Models\Participant;
+use App\Models\Race;
 use App\Models\User;
 use Livewire\Livewire;
 use Plannr\Laravel\FastRefreshDatabase\Traits\FastRefreshDatabase;
@@ -37,6 +39,21 @@ class LinkPastRacesTest extends TestCase
         $component = Livewire::actingAs($user)
             ->test(LinkedDrivers::class)
             ->set('search', $licenceNumber)
+            ->call('performSearch');
+
+        $this->assertTrue($component->viewData('participants')->contains('uuid', $participant->uuid));
+    }
+
+    public function test_search_ignores_spaces_around_the_licence_number(): void
+    {
+        $user = User::factory()->create();
+        $participant = Participant::factory()->create([
+            'driver_licence' => hash('sha512', 'LICENCE-SPACES'),
+        ]);
+
+        $component = Livewire::actingAs($user)
+            ->test(LinkedDrivers::class)
+            ->set('search', ' LICENCE-SPACES ')
             ->call('performSearch');
 
         $this->assertTrue($component->viewData('participants')->contains('uuid', $participant->uuid));
@@ -196,27 +213,42 @@ class LinkPastRacesTest extends TestCase
 
     // --- Misc ---
 
-    public function test_participants_from_previous_year_championships_are_excluded(): void
+    public function test_participants_from_last_year_championships_are_found_and_linked(): void
     {
-        $user = User::factory()->create();
-        $licenceNumber = 'OLD-LICENCE-2024';
+        $this->travelTo('2027-01-01 12:00:00');
 
-        $oldChampionship = \App\Models\Championship::factory()->create([
-            'start_at' => today()->subYear()->startOfYear(),
-        ]);
-        $race = \App\Models\Race::factory()->create(['championship_id' => $oldChampionship->id]);
-        $participant = Participant::factory()->create([
-            'driver_licence' => hash('sha512', $licenceNumber),
-            'championship_id' => $oldChampionship->id,
-            'race_id' => $race->id,
-        ]);
+        $user = User::factory()->create();
+        $participant = $this->participantInChampionshipStartedOn('2026-01-01', 'LAST-YEAR-LICENCE');
 
         $component = Livewire::actingAs($user)
             ->test(LinkedDrivers::class)
-            ->set('search', $licenceNumber)
+            ->set('search', 'LAST-YEAR-LICENCE')
+            ->call('performSearch');
+
+        $this->assertTrue($component->viewData('participants')->contains('uuid', $participant->uuid));
+
+        $component->call('linkAll');
+
+        $this->assertSame($user->id, $participant->fresh()->claimed_by);
+    }
+
+    public function test_participants_from_championships_before_last_year_are_excluded_and_not_linked(): void
+    {
+        $this->travelTo('2027-01-01 12:00:00');
+
+        $user = User::factory()->create();
+        $participant = $this->participantInChampionshipStartedOn('2025-12-31', 'OLD-LICENCE');
+
+        $component = Livewire::actingAs($user)
+            ->test(LinkedDrivers::class)
+            ->set('search', 'OLD-LICENCE')
             ->call('performSearch');
 
         $this->assertFalse($component->viewData('participants')->contains('uuid', $participant->uuid));
+
+        $component->call('linkAll');
+
+        $this->assertNull($participant->fresh()->claimed_by);
     }
 
     // --- Form visibility ---
@@ -271,5 +303,18 @@ class LinkPastRacesTest extends TestCase
             ->call('link', $participant->uuid);
 
         $this->assertTrue($component->viewData('linkedParticipants')->contains('uuid', $participant->uuid));
+    }
+
+    private function participantInChampionshipStartedOn(string $date, string $licenceNumber): Participant
+    {
+        $championship = Championship::factory()->create(['start_at' => $date]);
+
+        return Participant::factory()->create([
+            'driver_licence' => hash('sha512', $licenceNumber),
+            'championship_id' => $championship->id,
+            'race_id' => Race::factory()->create(['championship_id' => $championship->id])->id,
+            'added_by' => null,
+            'claimed_by' => null,
+        ]);
     }
 }

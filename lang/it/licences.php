@@ -45,7 +45,7 @@ return [
 
     'document_description' => [
         'identity_document' => 'Carta d\'identità o passaporto, con il codice fiscale.',
-        'medical_certificate' => 'Certificato medico agonistico, valido per tutto l\'anno della licenza.',
+        'medical_certificate' => 'Certificato medico agonistico. Se possibile valido per tutto l\'anno della licenza. Deve coprire almeno l\'inizio delle gare.',
         'privacy' => 'Firmata da entrambi i genitori quando il titolare è minorenne.',
     ],
 

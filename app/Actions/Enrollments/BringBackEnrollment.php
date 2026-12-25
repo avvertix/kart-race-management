@@ -13,13 +13,16 @@ use Illuminate\Validation\ValidationException;
 
 class BringBackEnrollment
 {
-    public function __construct(private GrantEnrollmentEntitlements $grantEnrollmentEntitlements) {}
+    public function __construct(
+        private GrantEnrollmentEntitlements $grantEnrollmentEntitlements,
+        private KeepReservedRaceNumber $keepReservedRaceNumber,
+    ) {}
 
     /**
      * The organizer returns a withdrawn Enrollment to submitted, see Enrollment::canBeBroughtBack(), while the driver has
      * no other active Enrollment in the championship: it moves to the Licence emitted meanwhile from the request it waited
      * for, or covers that request again when its option covers the renewal. The race numbers released on withdrawal are
-     * not restored: the driver or the organizer picks one again.
+     * not restored: the driver or the organizer picks one again. One reserved with last year's licence moves to the Licence.
      *
      * @throws ValidationException when the Enrollment can't come back
      */
@@ -68,6 +71,7 @@ class BringBackEnrollment
         if ($locked->licence === null && $waitedFor?->status === LicenceRequestStatus::Emitted && $waitedFor->licence !== null) {
             $locked->update(['licence_id' => $waitedFor->licence->getKey(), 'licence_request_id' => null]);
             $locked->refresh();
+            $this->keepReservedRaceNumber->settle($locked, $championship, $waitedFor->licence, $waitedFor);
             $waitedFor = null;
         }
 

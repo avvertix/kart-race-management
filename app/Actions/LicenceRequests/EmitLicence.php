@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Actions\LicenceRequests;
 
 use App\Actions\Enrollments\GrantEnrollmentEntitlements;
+use App\Actions\Enrollments\KeepReservedRaceNumber;
 use App\Actions\Enrollments\RejectEnrollment;
 use App\Enums\EnrollmentStatus;
 use App\Enums\LicenceRequestStatus;
@@ -33,7 +34,8 @@ class EmitLicence
     /**
      * Create the Licence the provider emitted for a verified request, paid or covered by an Enrollment, with its temporary licence
      * PDF. The Licence takes the request's holder, Licence Type and competitor licence, and is managed by the requester.
-     * The Enrollments waiting for the request move to the new Licence, and their race numbers are bound to it. Paid
+     * The Enrollments waiting for the request move to the new Licence, and their race numbers are bound to it, one
+     * for each, see KeepReservedRaceNumber::settle(). Paid
      * Enrollments get the race fee discounts of their options. Enrollments waiting in a championship of another year
      * refuse the Licence, and those of a Driver already enrolled there are rejected.
      *
@@ -132,6 +134,8 @@ class EmitLicence
                         'driver_licence_hash' => $licence->number_hash,
                         'licence_type' => $licence->race_licence_category,
                     ]));
+
+                $waiting->each(fn (Enrollment $enrollment) => app(KeepReservedRaceNumber::class)->settle($enrollment, $championships->find($enrollment->championship_id), $licence, $locked));
 
                 $this->rejectDuplicates($licence, $waiting, $championships);
 

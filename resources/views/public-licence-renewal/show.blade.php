@@ -36,7 +36,7 @@
                                 <p class="font-medium text-zinc-900">
                                     {{ $document->label() }}
                                     @if ($document->kind() === \App\Enums\LicenceDocumentKind::SignedForm)
-                                        <span class="ml-1 text-xs font-normal px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700">{{ __('Pre-filled form to sign') }}</span>
+                                        <span class="ml-1 text-xs font-normal px-2 py-0.5 rounded-full bg-zinc-100 text-zinc-700">{{ __('Form to sign') }}</span>
                                     @endif
                                 </p>
                                 @if ($document->description())
@@ -64,7 +64,7 @@
                         <li>{{ __('Submit the request. The organizer checks it and may ask you to fix something.') }}</li>
                         <li>{{ __('Pay the amount the organizer sets. The licence is then requested to the provider and appears in your account.') }}</li>
                     </ol>
-                    <p class="text-sm text-zinc-600">{{ __('Enrolling in a championship? Some enrollment options include the licence renewal: choose one of them and you pay nothing more for it.') }}</p>
+                    <p class="text-sm text-zinc-600">{{ __('Enrolling in a championship? Some enrollment options include the licence: choose one of them and you pay nothing more for it.') }}</p>
                 </section>
             </div>
 

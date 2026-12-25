@@ -42,7 +42,7 @@ class CreditEnrollmentPayment
             }
 
             if ($renewalDeduction > 0 && $locked->coveredEmittedRenewal() === null) {
-                throw ValidationException::withMessages(['renewal_deduction' => __('The enrollment paid no licence renewal.')]);
+                throw ValidationException::withMessages(['renewal_deduction' => __('The enrollment paid no licence.')]);
             }
 
             if (! $championship->entitlements_enabled) {

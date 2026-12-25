@@ -29,11 +29,12 @@ final class RaceNumberAvailability
 
     /**
      * Numbers with a pending or confirmed reservation, not expired, are reserved, except the ones held by the given
-     * Enrollment. Numbers raced in the championship are used, except by the given licences, identified by their hash.
+     * Enrollment and the given reservation, which it can keep. Numbers raced in the championship are used, except by
+     * the given licences, identified by their hash.
      *
      * @param  array<int, string>  $ownLicenceHashes
      */
-    public static function in(Championship $championship, array $ownLicenceHashes = [], ?Enrollment $enrollment = null): self
+    public static function in(Championship $championship, array $ownLicenceHashes = [], ?Enrollment $enrollment = null, ?BibReservation $kept = null): self
     {
         /** @var Collection<int, string> $reserved */
         $reserved = BibReservation::query()
@@ -44,6 +45,7 @@ final class RaceNumberAvailability
             ->when($enrollment, fn (Builder $query, Enrollment $enrollment) => $query->where(fn (Builder $query) => $query
                 ->whereNull('enrollment_id')
                 ->orWhere('enrollment_id', '!=', $enrollment->getKey())))
+            ->when($kept, fn (Builder $query, BibReservation $kept) => $query->whereKeyNot($kept->getKey()))
             ->get(['bib', 'driver'])
             ->mapWithKeys(fn (BibReservation $reservation): array => [(int) $reservation->bib => $reservation->driver]);
 

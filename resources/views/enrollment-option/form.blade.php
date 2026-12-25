@@ -54,7 +54,7 @@
             <legend class="text-sm font-medium text-zinc-900">{{ __('Includes') }}</legend>
             <label class="flex items-start gap-3">
                 <x-checkbox name="covers_licence_renewal" value="1" :checked="$errors->any() ? (bool) old('covers_licence_renewal') : $option->covers_licence_renewal" />
-                <span class="text-sm text-zinc-900">{{ __('Covers the licence renewal') }}</span>
+                <span class="text-sm text-zinc-900">{{ __('Covers the licence') }}</span>
             </label>
             <label class="flex items-start gap-3">
                 <x-checkbox name="reserves_race_number" value="1" :checked="$errors->any() ? (bool) old('reserves_race_number') : $option->reserves_race_number" />

@@ -16,6 +16,7 @@ use App\Notifications\LicenceRequestChangesRequested;
 use App\Notifications\LicenceRequestReceived;
 use App\Notifications\LicenceRequestRejected;
 use App\Notifications\LicenceRequestSubmitted;
+use App\Notifications\LicenceRequestUnfinished;
 use App\Notifications\LicenceRequestVerified;
 
 /**
@@ -26,6 +27,8 @@ enum NotificationType: string
     case LicenceRequestReceived = 'licence_request_received';
 
     case LicenceRequestChangesRequested = 'licence_request_changes_requested';
+
+    case LicenceRequestUnfinished = 'licence_request_unfinished';
 
     case LicenceRequestVerified = 'licence_request_verified';
 
@@ -66,6 +69,7 @@ enum NotificationType: string
         return match ($this) {
             self::LicenceRequestReceived => LicenceRequestReceived::class,
             self::LicenceRequestChangesRequested => LicenceRequestChangesRequested::class,
+            self::LicenceRequestUnfinished => LicenceRequestUnfinished::class,
             self::LicenceRequestVerified => LicenceRequestVerified::class,
             self::LicenceRequestRejected => LicenceRequestRejected::class,
             self::LicenceEmitted => LicenceEmitted::class,

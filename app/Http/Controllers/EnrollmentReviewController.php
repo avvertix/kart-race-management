@@ -10,6 +10,7 @@ use App\Actions\Enrollments\ChangeEnrollmentOption;
 use App\Actions\Enrollments\ConfirmEnrollment;
 use App\Actions\Enrollments\CreditEnrollmentPayment;
 use App\Actions\Enrollments\FindPreviousNumbers;
+use App\Actions\Enrollments\KeepReservedRaceNumber;
 use App\Actions\Enrollments\PickRaceNumber;
 use App\Actions\Enrollments\RecordEnrollmentPayment;
 use App\Actions\Enrollments\RejectEnrollment;
@@ -57,13 +58,16 @@ class EnrollmentReviewController extends Controller
 
         $enrollment->load(['championship', 'licence', 'licenceRequest.documents', 'licenceRequest.changeRequests', 'competitorLicence', 'user', 'option', 'payments', 'reservations']);
 
+        $keepableReservation = KeepReservedRaceNumber::forEnrollment($enrollment, byOrganizer: true);
+
         return view('enrollment.show', [
             'enrollment' => $enrollment,
+            'keepableReservation' => $keepableReservation,
             'review' => EnrollmentReview::of($enrollment),
             'backUrl' => EnrollmentList::backUrl($request, $enrollment),
             'missing' => $enrollment->missingForConfirmation(),
             'previousNumbers' => $findPreviousNumbers($enrollment),
-            'availability' => RaceNumberAvailability::in($enrollment->championship, array_filter([$enrollment->licence?->number_hash]), $enrollment),
+            'availability' => RaceNumberAvailability::in($enrollment->championship, array_filter([$enrollment->licence?->number_hash]), $enrollment, $keepableReservation),
             'canPickNumber' => $enrollment->status === EnrollmentStatus::Submitted && $enrollment->grantsBibReservation(),
             'options' => $enrollment->championship->enrollmentOptions()->get(),
             'licenceRequestCandidates' => $enrollment->status === EnrollmentStatus::Submitted && $enrollment->licence_id === null ? ChangeEnrollmentLicenceRequest::candidates($enrollment) : collect(),

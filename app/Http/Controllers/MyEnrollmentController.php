@@ -11,6 +11,7 @@ use App\Actions\Enrollments\SetEnrollmentCompetitor;
 use App\Actions\Enrollments\SubmitEnrollment;
 use App\Actions\Enrollments\WithdrawEnrollment;
 use App\Actions\SubmitPaymentProof;
+use App\Enums\BibReservationStatus;
 use App\Models\Enrollment;
 use App\Support\EnrollmentProgress;
 use App\Support\EnrollmentSubjects;
@@ -136,7 +137,9 @@ class MyEnrollmentController extends Controller
         $reservation = $pickRaceNumber($enrollment, $request->input('bib'), $request->user());
 
         return to_route('my-enrollments.show', $enrollment)
-            ->with('flash.banner', __('Race number :bib held for you until the organizer confirms the enrollment.', ['bib' => $reservation->bib]));
+            ->with('flash.banner', $reservation->status === BibReservationStatus::Confirmed
+                ? __('Race number :bib is yours.', ['bib' => $reservation->bib])
+                : __('Race number :bib held for you until the organizer confirms the enrollment.', ['bib' => $reservation->bib]));
     }
 
     /**

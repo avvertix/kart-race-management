@@ -7,6 +7,7 @@ return [
     'label' => [
         'licence_request_received' => 'Richiesta di licenza ricevuta',
         'licence_request_changes_requested' => 'Modifiche richieste',
+        'licence_request_unfinished' => 'Richiesta di licenza da finire',
         'licence_request_verified' => 'Richiesta di licenza verificata',
         'licence_request_rejected' => 'Richiesta di licenza rifiutata',
         'licence_emitted' => 'Licenza emessa',
@@ -22,6 +23,7 @@ return [
     'description' => [
         'licence_request_received' => 'Quando invii una richiesta di licenza.',
         'licence_request_changes_requested' => 'Quando l\'organizzatore ti chiede di correggere documenti o dati.',
+        'licence_request_unfinished' => 'Quando una richiesta di licenza non ancora inviata, o da correggere, resta ferma per 3 e 7 giorni.',
         'licence_request_verified' => 'Quando l\'organizzatore verifica la richiesta e definisce l\'importo da pagare.',
         'licence_request_rejected' => 'Quando l\'organizzatore rifiuta la richiesta.',
         'licence_emitted' => 'Quando la tua licenza è pronta da scaricare.',

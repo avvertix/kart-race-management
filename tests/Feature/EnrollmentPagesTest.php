@@ -147,9 +147,9 @@ class EnrollmentPagesTest extends TestCase
             ->get(route('public.championships.enrollment', $championship))
             ->assertOk()
             ->assertSee(__('Enrolling needs the driver\'s :year licence. If they don\'t have it yet, the renewal starts with the enrollment and the organizer confirms it once the licence is issued.', ['year' => $year]))
-            ->assertSeeInOrder(['Beatrice Martinho', __('renews for :year', ['year' => $year]), 'Another driver'])
+            ->assertSeeInOrder(['Beatrice Martinho', __('renews for :year', ['year' => $year]), 'A driver not listed here (you or someone else)'])
             ->assertDontSee('Renew and enroll')
-            ->assertSee('Covers the licence renewal');
+            ->assertSee('Covers the licence');
 
         Licence::factory()->for($user)->create(['validity_year' => $year, 'holder' => LicenceFactory::holder('Luca', 'Bianchi')]);
 

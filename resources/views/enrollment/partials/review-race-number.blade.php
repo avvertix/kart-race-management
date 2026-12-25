@@ -1,6 +1,7 @@
 {{--
     The race number of the reviewed Enrollment in one row, the numbers the driver used before as chips, one click to use a
-    free one, and the full grid in a dialog. Expects $enrollment, $review, $previousNumbers, $availability, $canPickNumber.
+    free one, and the full grid in a dialog. Expects $enrollment, $review, $previousNumbers, $availability, $canPickNumber, and
+    $keepableReservation, the number reserved with the licence number given in the request, if any.
 --}}
 @php
     $reservation = $review->reservation;
@@ -32,6 +33,16 @@
         <p class="text-sm text-zinc-600">{{ __('Confirm it on its own at any time, also before the payment; confirming the enrollment confirms it too.') }}</p>
     @endif
     <x-input-error for="bib" />
+
+    @if ($keepableReservation && $canPickNumber)
+        <form method="POST" action="{{ route('enrollments.race-number.update', $enrollment) }}" class="space-y-2 rounded-md border border-amber-400 bg-amber-50 p-3">
+            @csrf
+            @method('PUT')
+            <input type="hidden" name="bib" value="{{ $keepableReservation->bib }}">
+            <p class="text-sm text-amber-900">{{ __('Number :bib is reserved for :driver, with the last year\'s licence number given in the request. If this is the same driver, let them keep it.', ['bib' => $keepableReservation->bib, 'driver' => $keepableReservation->driver]) }}</p>
+            <x-secondary-button type="submit">{{ __('Use number :bib', ['bib' => $keepableReservation->bib]) }}</x-secondary-button>
+        </form>
+    @endif
 
     <div class="space-y-2">
         <p class="text-sm text-zinc-600">{{ __('Previous numbers') }}</p>

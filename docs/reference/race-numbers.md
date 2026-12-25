@@ -25,5 +25,5 @@ A User who claimed or added Participants in past championships also sees **Numbe
 
 ## Previous numbers, for organizers
 
-- On each Enrollment, the organizer can look up the numbers the Driver used in past championships, matched by licence number, by name and birth date, or by the User who registered them, and confirm or change the picked number.
-- ACI championships can copy reservations from a past championship, matched by licence number, before enrollment opens. A Driver who enrolls with that licence number finds the number already reserved. ASI championships can't, because ASI licence numbers change every year.
+- On each Enrollment, the organizer can look up the numbers the Driver used in past championships, matched by licence number, by last year's number as given in the licence request, by name and birth date, or by the User who registered them, and confirm or change the picked number.
+- ACI championships can copy reservations from a past championship, matched by licence number, before enrollment opens. A Driver who enrolls with that licence number finds the number already reserved, and so does one who renews it while enrolling, when last year's licence is verified in their account or one of its races is linked to it. ASI championships can't, because ASI licence numbers change every year.

@@ -17,9 +17,10 @@ use Throwable;
 class FindPreviousNumbers
 {
     /**
-     * The Championship BIBs the driver of the Enrollment used in other championships, matched by licence number, by name
-     * and birth date (when the licence number changed), or by the User who claimed or added the registration. Only the
-     * number, championship, driver name and number of races are returned, most recent championship first.
+     * The Championship BIBs the driver of the Enrollment used in other championships, matched by licence number, by
+     * last year's number as given in the licence request, by name and birth date (when the licence number changed), or
+     * by the User who claimed or added the registration. Only the number, championship, driver name and number of races
+     * are returned, most recent championship first.
      *
      * @return Collection<int, array{bib: int, championship: string, driver: string, races: int, matches: array<int, PreviousNumberMatch>}>
      */
@@ -27,6 +28,7 @@ class FindPreviousNumbers
     {
         $holder = $enrollment->holder();
         $licenceHash = $enrollment->licence?->number_hash;
+        $previousLicenceHash = $enrollment->licence === null ? $enrollment->licenceRequest?->previous_licence_number_hash : null;
         $birthDate = $holder === null ? null : $this->toDateString($holder->birth_date);
 
         $participants = Participant::query()
@@ -37,6 +39,7 @@ class FindPreviousNumbers
                 ->where('claimed_by', $enrollment->user_id)
                 ->orWhere('added_by', $enrollment->user_id)
                 ->when($licenceHash, fn (Builder $query, string $hash) => $query->orWhere('driver_licence', $hash))
+                ->when($previousLicenceHash, fn (Builder $query, string $hash) => $query->orWhere('driver_licence', $hash))
                 ->when($holder, fn (Builder $query) => $query->orWhere(fn (Builder $query) => $query
                     ->whereRaw('LOWER(TRIM(first_name)) = ?', [$this->normalizedName($holder->first_name)])
                     ->whereRaw('LOWER(TRIM(last_name)) = ?', [$this->normalizedName($holder->last_name)]))))
@@ -47,6 +50,7 @@ class FindPreviousNumbers
                 'participant' => $participant,
                 'matches' => array_values(array_filter([
                     $licenceHash !== null && $participant->driver_licence === $licenceHash ? PreviousNumberMatch::Licence : null,
+                    $previousLicenceHash !== null && $participant->driver_licence === $previousLicenceHash ? PreviousNumberMatch::PreviousLicence : null,
                     $holder !== null && $birthDate !== null
                         && $this->normalizedName($participant->first_name) === $this->normalizedName($holder->first_name)
                         && $this->normalizedName($participant->last_name) === $this->normalizedName($holder->last_name)

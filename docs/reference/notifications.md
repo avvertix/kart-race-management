@@ -10,7 +10,7 @@ In the app, the bell next to the account menu shows how many notifications are u
 |---|---|
 | Nothing is missing from a Licence Request, the first time | The applicant |
 | Applicants added or changed something to check in their Licence Requests (`licence-requests:notify-organizers`, every morning at 8:00) | The organizers, in one notification listing each request and what is new |
-| The organizer commented on a Licence Request and wrote no other comment for 30 minutes (`licence-requests:send-comments`, every five minutes). The applicant sees the comments on the request straight away | The applicant, with all the open comments |
+| The organizer commented on a Licence Request and wrote no other comment for 30 minutes (`licence-requests:send-comments`, every 15 minutes). The applicant sees the comments on the request straight away | The applicant, with all the open comments |
 | A Licence Request with something missing or to fix has no activity for 3 days, and again after 7 (`licence-requests:remind-unfinished`, every morning). Any activity starts the count again; a request left alone for longer gets only one. Not sent when its enrollment was withdrawn or rejected, or its year is over | The applicant, with what is missing and a link to continue |
 | The organizer verifies the request | The applicant, with the amount and how to pay, or that the enrollment covers it |
 | The organizer rejects the request | The applicant, with the reason |

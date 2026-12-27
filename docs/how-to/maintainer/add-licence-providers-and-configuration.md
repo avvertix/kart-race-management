@@ -10,7 +10,7 @@ Organizers set up the **Enrollment Options** of each championship from the appli
 | Licence Providers (ACI, ASI) | `App\Enums\LicenceProvider` | Maintainer |
 | Licence roles (driver, mechanic) | `App\Enums\LicenceRole` | Maintainer |
 | Which providers allow the competitor licence | `App\Data\LicenceTypeData::allowsCompetitor()` | Maintainer |
-| Documents a renewal asks for, and the forms to sign | `App\Enums\LicenceDocument` and `resources/views/licence-forms/` | Maintainer |
+| Documents a licence request asks for, and the forms to sign | `App\Enums\LicenceDocument` and `resources/views/licence-forms/` | Maintainer |
 | Forms to sign published by a provider | `config/licences.php`, under `forms` | Maintainer |
 | Labels of providers, roles and documents | `lang/{en,it}/licences.php` | Maintainer |
 | Permissions of each role | `App\Enums\Role::permissions()` | Maintainer |
@@ -67,7 +67,7 @@ Foreign licences are not a provider: they are never managed on the platform and 
 2. Add its label under `role` in both `lang/*/licences.php` files.
 3. Update `tests/Feature/LicenceEnumsTest.php`.
 
-## Change the documents a renewal asks for
+## Change the documents a licence request asks for
 
 The documents are the same for every Licence Type of a provider; organizers check that they fit the requested one. They are the cases of `App\Enums\LicenceDocument`:
 
@@ -102,7 +102,7 @@ Update `tests/Unit/RoleTest.php` with the new permission, and the [roles and per
 
 Licences, licence requests and enrollments are being prepared for a future championship, so they sit behind the `App\Features\LicencesAndEnrollments` feature flag ([Laravel Pennant](https://laravel.com/docs/pennant), stored in the `features` table under its former name `App\Features\LicencesAndProducts`, so the users enabled before the rename keep it). For everyone else their pages answer 404 and their menu items are hidden. Admins always have them; an admin enables other users from the user page with *Early access to licences and enrollments*. Guests never have them, so the public enrollment pages stay hidden.
 
-To open them on one instance, set `LICENCES_AND_ENROLLMENTS_PUBLIC=true`: everyone has the feature, guests included, whatever is stored for each user. The welcome page then proposes the championships open for enrollment, with their lowest price, and the licence renewal, linking to a public page (`/licence-renewal`) that lists the Licence Types handled, the renewal price, the documents to prepare and the steps. Turning it off again restores early access as stored.
+To open them on one instance, set `LICENCES_AND_ENROLLMENTS_PUBLIC=true`: everyone has the feature, guests included, whatever is stored for each user. The welcome page then proposes the championships open for enrollment, with their lowest price. The public page for licence requests outside enrollment (`/licence-renewal`) lists the Licence Types handled, the renewal price, the documents to prepare and the steps; the welcome page doesn't link to it for now. Turning it off again restores early access as stored.
 
 To go live everywhere, remove the flag: delete the feature class, its `EnsureFeaturesAreActive` route middleware and the `@feature` blocks in the navigation, the user page checkbox and the `EnablesLicencesAndEnrollments` test trait.
 

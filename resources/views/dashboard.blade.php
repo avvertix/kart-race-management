@@ -7,11 +7,13 @@
 
         @can('drivers:view')
 
+        @feature(\App\Features\LicencesAndEnrollments::class)
+            <x-driver-enrollments class="md:col-span-12" />
+        @endfeature
+
         <x-welcome-new-user class="md:col-span-12" />
 
         @feature(\App\Features\LicencesAndEnrollments::class)
-            <x-driver-enrollments class="md:col-span-12" />
-
             @feature(\App\Features\PromoCodes::class)
                 @can('create', \App\Models\Enrollment::class)
                     <x-promo-code-find class="md:col-span-12" />

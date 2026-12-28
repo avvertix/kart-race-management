@@ -6,7 +6,7 @@ Race numbers are first confirmed, first served. Confirm enrollments in the order
    - *All enrollments*: those in progress, latest activity first within each championship. Filter by status for the confirmed, rejected and withdrawn ones, and by payment for those to pay or overdue;
    - *Payments to verify*: a payment proof is uploaded;
    - *Payments waiting for your go-ahead*: a first licence the driver can't pay yet;
-   - *Licences to verify or emit*: a declared licence to verify, or a licence request to review or emit;
+   - *Licences to verify or emit*: a declared licence to verify, or a licence request with something to check or to emit;
    - *Race numbers to confirm*: picked by the driver and not confirmed yet;
    - *Ready to confirm*: nothing is missing.
 

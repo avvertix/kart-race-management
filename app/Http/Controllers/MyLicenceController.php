@@ -42,6 +42,7 @@ class MyLicenceController extends Controller
         $licenceRequests = LicenceRequest::query()
             ->requestedBy($request->user())
             ->open()
+            ->with(['documents', 'changeRequests'])
             ->latest()
             ->get();
 

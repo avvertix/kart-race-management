@@ -4,14 +4,19 @@
 
 | Status | Meaning | Next |
 |---|---|---|
-| Draft | Being filled in; kept for as long as needed. The User can delete it | Submitted |
-| Submitted | Sent to the organizer | In review, Rejected |
-| In review | Set on the organizer's first action (marking a document as viewed, or commenting). The organizer reviews the documents and sections, like a pull request review | Changes requested, Verified, Rejected |
-| Changes requested | The organizer finished the review sending the comments to fix | Submitted |
-| Verified | The organizer finished the review with every document viewed and nothing to fix, and set the amount to pay | With the provider, Emitted, Rejected |
+| To complete (`draft`) | The holder's details are not saved yet; kept for as long as needed | In progress |
+| In progress (`submitted`) | Saving the holder, which declares that details and documents are true, handed the request to the organizer, who checks each part as it arrives | Verified, Rejected |
+| Verified | Nothing is missing, the organizer viewed the details and every document, no comment is open, and the amount to pay is set | With the provider, Emitted, Rejected |
 | With the provider | Optional: handed to the Licence Provider, waiting for the licence. Requires the payment to be paid or covered | Emitted, Rejected |
 | Emitted | The temporary licence PDF is uploaded and the Licence is created. Requires the payment to be paid or covered | — |
 | Rejected | Closed without a licence | — |
+
+There is no send step, see [ADR 0008](../adr/0008-licence-requests-without-a-send-step.md). While a request is in progress, whose turn it is comes from its parts:
+
+- **To check**, for the organizer: a document waits to be viewed, the details (licence, holder, parents) changed since they were last viewed, or everything is viewed and the request can be verified.
+- **Waiting for the driver**: otherwise. A verified request waits for the driver until it is paid or a proof is uploaded.
+
+The driver sees each part as *To do*, *Being checked*, *To fix* (the organizer commented) or *Done* (viewed). Until the request is verified they can change everything except the files marked as viewed. They can delete the request until the first time nothing is missing, unless an Enrollment waits for it; withdrawing that Enrollment asks whether to keep the unfinished request or delete it.
 
 A Licence Request is for one validity year, chosen when it is started: the year renewals are open for (the next one from December), or the next year while a championship of that year is open for enrollment. The emitted Licence is for that year when Enrollments wait for the request.
 

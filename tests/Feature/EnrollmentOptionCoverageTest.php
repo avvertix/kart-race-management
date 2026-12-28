@@ -62,7 +62,7 @@ class EnrollmentOptionCoverageTest extends TestCase
 
         $this->assertTrue($licenceRequest->fresh()->isPaymentSettled());
 
-        $this->actingAs($user)->post(route('my-enrollments.withdraw', $enrollment))->assertSessionHasNoErrors();
+        $this->actingAs($user)->post(route('my-enrollments.withdraw', $enrollment), ['licence_request' => 'keep'])->assertSessionHasNoErrors();
 
         $licenceRequest = $licenceRequest->fresh();
 

@@ -114,7 +114,7 @@ class FirstLicenceTest extends TestCase
 
         $this->actingAs($user)
             ->post(route('licence-requests.store'))
-            ->assertRedirect(route('licence-requests.edit', $licenceRequest));
+            ->assertRedirect(route('licence-requests.show', $licenceRequest));
 
         $this->assertDatabaseCount('licence_requests', 1);
 
@@ -175,11 +175,11 @@ class FirstLicenceTest extends TestCase
         $user = User::factory()->create();
 
         foreach ([[$first, true], [$renewal, false]] as [$licenceRequest, $isFirst]) {
-            $toOrganizer = new LicenceRequestSubmitted($licenceRequest);
+            $toOrganizer = new LicenceRequestSubmitted([$licenceRequest->ulid]);
             $toApplicant = new LicenceRequestReceived($licenceRequest);
             $toOrganizer->id = $toApplicant->id = 'test';
 
-            $this->assertSame($isFirst, str_contains((string) $toOrganizer->toMail($user)->subject, 'first licence'));
+            $this->assertSame($isFirst, in_array('For a first licence get in touch with the driver, as extra steps may be needed.', $toOrganizer->toMail($user)->introLines, true));
             $this->assertSame($isFirst, in_array('The organizer will get in touch with you, as extra steps may be needed.', $toApplicant->toMail($user)->introLines, true));
         }
     }

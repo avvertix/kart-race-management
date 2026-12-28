@@ -51,7 +51,11 @@ For maintainers:
 - [0001 Each Licence carries its holder's identity](adr/0001-licence-as-identity.md)
 - [0002 New behaviour is opt-in per championship setting](adr/0002-opt-in-per-championship-settings.md)
 - [0003 Entitlements are separate from Bonuses](adr/0003-entitlements-separate-from-bonuses.md)
+- [0004 Licence renewals are not Products, and Licence Types are fixed in code](adr/0004-licence-renewals-outside-products.md)
+- [0005 An Enrollment is free or has a fixed fee](adr/0005-enrollment-fee-and-packages.md), superseded by 0006
+- [0006 Enrollment options replace Products, Packages and Orders for enrollment](adr/0006-enrollment-options.md)
 - [0007 A different price is a fee on the Race, not a race type](adr/0007-race-fees-not-race-types.md)
+- [0008 Licence Requests have no send step](adr/0008-licence-requests-without-a-send-step.md)
 
 ## Open questions
 

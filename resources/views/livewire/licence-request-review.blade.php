@@ -14,23 +14,24 @@
     $isPaymentSettled = $licenceRequest->isPaymentSettled();
     $providerLabel = $licenceRequest->provider?->label();
     $parents = $licenceRequest->parentHolders();
-    $changesRequestedAt = $licenceRequest->changes_requested_at;
+    $isDetailsViewed = $licenceRequest->details_viewed_at !== null;
+    $changedSections = $licenceRequest->changed_sections ?? [];
 
     $openFlags = $licenceRequest->changeRequests->whereNull('resolved_at');
     $documentComments = $licenceRequest->documents->where('status', LicenceRequestDocumentStatus::Flagged);
     $commentCount = $openFlags->count() + $documentComments->count();
     $viewedCount = $requiredDocuments->filter(fn ($required) => $licenceRequest->uploadFor($required)?->status === LicenceRequestDocumentStatus::Accepted)->count();
     $documentCount = $requiredDocuments->count();
-    $canVerify = $commentCount === 0 && $licenceRequest->isEveryDocumentViewed();
+    $canVerify = $licenceRequest->isReadyToVerify();
+    $toCheckCount = $licenceRequest->documentsToCheck()->count() + ($licenceRequest->hasDetailsToCheck() ? 1 : 0);
 
     $steps = [
         [
-            __('Review'),
+            __('Check'),
             $licenceRequest->verified_at !== null,
-            $isReviewable || $status === LicenceRequestStatus::ChangesRequested,
+            $isReviewable,
             match (true) {
                 $licenceRequest->verified_at !== null => LicenceRequestStatus::Verified->label(),
-                $status === LicenceRequestStatus::ChangesRequested => __('Waiting for the driver\'s fixes'),
                 default => __(':viewed of :total documents viewed', ['viewed' => $viewedCount, 'total' => $documentCount])
                     .' · '.trans_choice(':count comment|:count comments', $commentCount),
             },
@@ -41,8 +42,8 @@
             $isVerified && ! $isPaymentSettled,
             match ($paymentStatus) {
                 LicenceRequestPaymentStatus::AwaitingPrice => $renewalPrice === null
-                    ? __('You set the amount when you finish the review')
-                    : __('You set the amount when you finish the review. Renewal price: :price', ['price' => $renewalPrice]),
+                    ? __('You set the amount when you verify the request')
+                    : __('You set the amount when you verify the request. Renewal price: :price', ['price' => $renewalPrice]),
                 LicenceRequestPaymentStatus::AwaitingPayment => __('Waiting for the driver\'s payment of :amount', ['amount' => $licenceRequest->amountLabel()]),
                 LicenceRequestPaymentStatus::PaymentSubmitted => __('Payment proof to confirm, :amount', ['amount' => $licenceRequest->amountLabel()]),
                 LicenceRequestPaymentStatus::Paid => $licenceRequest->payment_channel
@@ -75,23 +76,23 @@
 @endphp
 
 <x-slot name="title">
-    {{ $licenceRequest->holder?->fullName() ?? __('New licence request') }}
+    {{ $licenceRequest->displayName() }}
 </x-slot>
 
 <x-slot name="header">
     <h2 class="font-semibold text-xl text-zinc-800 leading-tight flex flex-wrap gap-2">
         <span><a href="{{ route('licence-request-reviews.index') }}">{{ __('Licence requests') }}</a></span>
         <span>/</span>
-        <span>{{ $licenceRequest->holder?->fullName() ?? __('New licence request') }}</span>
+        <span>{{ $licenceRequest->displayName() }}</span>
     </h2>
     <p class="text-sm text-zinc-500 flex flex-wrap items-center gap-x-2">
-        <span class="inline-block px-2 rounded-full bg-zinc-100 text-xs font-medium text-zinc-700">{{ $status->label() }}</span>
+        <span class="inline-block px-2 rounded-full bg-zinc-100 text-xs font-medium text-zinc-700">{{ $licenceRequest->organizerLabel() }}</span>
         @include('partials.first-licence-badge')
         <span>{{ $licenceRequest->licenceTypeLabel() ?? __('Licence not chosen yet') }}</span>
         <span>&middot; {{ __('For :year', ['year' => $licenceRequest->validity_year]) }}</span>
         <span>&middot; {{ __('Account: :user', ['user' => $licenceRequest->user->name]) }}</span>
         @if ($licenceRequest->submitted_at)
-            <span>&middot; {{ __('Submitted') }} <x-time :value="$licenceRequest->submitted_at" /></span>
+            <span>&middot; {{ __('Started') }} <x-time :value="$licenceRequest->submitted_at" /></span>
         @endif
     </p>
 </x-slot>
@@ -101,8 +102,8 @@
 
     @if ($isDraft)
         <section class="rounded-md border border-zinc-200 bg-white p-4" role="status">
-            <h3 class="font-semibold text-zinc-900">{{ __('Not submitted yet') }}</h3>
-            <p class="text-sm text-zinc-600">{{ __('The driver is still filling it in. Below is what is filled so far.') }}</p>
+            <h3 class="font-semibold text-zinc-900">{{ __('The driver has not entered their details yet') }}</h3>
+            <p class="text-sm text-zinc-600">{{ __('You can check the documents once the driver saves their details. Below is what is there so far.') }}</p>
         </section>
     @else
         <section class="rounded-md border border-zinc-200 bg-white p-4 space-y-4" aria-labelledby="next-step">
@@ -128,17 +129,21 @@
             @endunless
 
             <div class="flex flex-wrap items-center gap-3 border-t border-zinc-200 pt-4">
-                @if ($isReviewable)
-                    <flux:modal.trigger name="finish-review">
-                        <x-button type="button">{{ $commentCount > 0 ? trans_choice('Request changes (:count comment)|Request changes (:count comments)', $commentCount) : __('Finish review') }}</x-button>
+                @if ($isReviewable && $canVerify)
+                    <flux:modal.trigger name="verify-request">
+                        <x-button type="button">{{ __('Mark as verified') }}</x-button>
                     </flux:modal.trigger>
-                    <p class="text-sm text-zinc-600">
-                        {{ $commentCount > 0
-                            ? __('You confirm the comments before they are sent to the driver. Remove them to mark the request as verified instead.')
-                            : __('Mark each document as viewed and comment on what needs fixing, then finish the review.') }}
+                    <p class="text-sm text-zinc-600">{{ __('Everything is there and viewed.') }}</p>
+                @elseif ($isReviewable && $toCheckCount > 0)
+                    <p class="max-w-prose text-sm text-zinc-600">
+                        <span class="font-medium text-zinc-900">{{ trans_choice('{1} 1 thing to check.|[2,*] :count things to check.', $toCheckCount) }}</span>
+                        {{ __('Mark what is fine as viewed and comment on what needs fixing: the driver sees your comments straight away.') }}
                     </p>
-                @elseif ($status === LicenceRequestStatus::ChangesRequested)
-                    <p class="text-sm text-zinc-600">{{ __('The driver is fixing what you commented on. The request comes back here once sent again.') }}</p>
+                @elseif ($isReviewable)
+                    <p class="max-w-prose text-sm text-zinc-600">
+                        <span class="font-medium text-zinc-900">{{ __('Waiting for the driver.') }}</span>
+                        {{ __('Still missing or to fix: :items.', ['items' => implode(', ', $licenceRequest->toDoLabels())]) }}
+                    </p>
                 @elseif ($isVerified && $paymentStatus === LicenceRequestPaymentStatus::PaymentSubmitted)
                     <x-button type="button" wire:click="confirmPayment">{{ __('Confirm payment') }}</x-button>
                     <x-secondary-button wire:click="rejectPayment" wire:confirm="{{ __('Reject the payment proof? The driver is asked to upload a new one.') }}">{{ __('Reject proof') }}</x-secondary-button>
@@ -186,10 +191,6 @@
 
             <section class="{{ $cardClass }}">
                 <h3 class="font-semibold text-zinc-800">{{ __('Documents and forms') }}</h3>
-                @if ($newUploadCount > 0)
-                    <p class="text-sm text-sky-800">{{ trans_choice(':count document replaced since you asked for changes|:count documents replaced since you asked for changes', $newUploadCount) }}</p>
-                @endif
-
                 @if ($licenceRequest->documents_pruned_at)
                     <p class="text-sm text-zinc-600">{{ __('Documents deleted on :date after the retention period.', ['date' => $licenceRequest->documents_pruned_at->setTimezone(config('races.timezone'))->isoFormat('D MMMM YYYY')]) }}</p>
                 @else
@@ -206,8 +207,8 @@
                                     $upload === null => ['missing', __('Not uploaded yet')],
                                     $isFlagged => ['comment', __('Needs changes')],
                                     $isViewed => ['viewed', __('Viewed')],
-                                    $upload->isUploadedAfter($changesRequestedAt) => ['new', __('New file')],
-                                    default => ['todo', __('To review')],
+                                    $upload->isReplacement() => ['new', __('New file')],
+                                    default => ['todo', $upload->status->label()],
                                 };
                             @endphp
                             <li wire:key="document-{{ $required->key() }}" @class(['p-3 space-y-2', 'bg-orange-50' => $isSelected])>
@@ -241,11 +242,11 @@
 
                                     @if ($upload && $isReviewable && ! $isFlagged)
                                         <label class="inline-flex cursor-pointer items-center gap-1.5 text-zinc-700">
-                                            <input type="checkbox" wire:click="toggleViewed({{ $upload->getKey() }})" @checked($isViewed) class="rounded-sm border-zinc-300 text-orange-600 focus:ring-orange-300">
+                                            <input type="checkbox" wire:click="toggleViewed({{ $upload->getKey() }}, '{{ $upload->hash }}')" @checked($isViewed) class="rounded-sm border-zinc-300 text-orange-600 focus:ring-orange-300">
                                             {{ __('Viewed') }}
                                         </label>
                                         @if ($commentingOn !== $target)
-                                            <button type="button" wire:click="startComment('{{ $target }}')" class="{{ $commentButtonClass }}">{{ __('Comment…') }}</button>
+                                            <button type="button" wire:click="startComment('{{ $target }}', '{{ $upload->hash }}')" class="{{ $commentButtonClass }}">{{ __('Comment…') }}</button>
                                         @endif
                                     @endif
                                 </div>
@@ -272,9 +273,16 @@
                 @include('livewire.licence-request-review.comments', ['sections' => [LicenceRequestSection::Documents, LicenceRequestSection::Forms], 'target' => null])
             </section>
 
+            @if ($isReviewable && $licenceRequest->areDetailsReady())
+                <label wire:key="details-viewed-{{ $licenceRequest->detailsFingerprint() }}" class="flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-zinc-200 bg-white px-4 text-sm font-medium text-zinc-900">
+                    <input type="checkbox" wire:click="toggleDetailsViewed('{{ $licenceRequest->detailsFingerprint() }}')" @checked($isDetailsViewed) class="rounded-sm border-zinc-300 text-orange-600 focus:ring-orange-300">
+                    {{ __('Licence and driver details viewed') }}
+                </label>
+            @endif
+
             <section class="{{ $cardClass }}">
                 <div class="flex flex-wrap items-center gap-2">
-                    <h3 class="flex-1 font-semibold text-zinc-800">{{ LicenceRequestSection::Licence->label() }}</h3>
+                    <h3 class="flex-1 font-semibold text-zinc-800">{{ LicenceRequestSection::Licence->label() }} @include('livewire.licence-request-review.changed', ['section' => LicenceRequestSection::Licence])</h3>
                     @if ($isReviewable && $commentingOn !== 'section:licence')
                         <button type="button" wire:click="startComment('section:licence')" class="{{ $commentButtonClass }}">{{ __('Comment…') }}</button>
                     @endif
@@ -303,7 +311,7 @@
             @if ($licenceRequest->holder)
                 <section class="{{ $cardClass }}">
                     <div class="flex flex-wrap items-center gap-2">
-                        <h3 class="flex-1 font-semibold text-zinc-800">{{ LicenceRequestSection::Holder->label() }}</h3>
+                        <h3 class="flex-1 font-semibold text-zinc-800">{{ LicenceRequestSection::Holder->label() }} @include('livewire.licence-request-review.changed', ['section' => LicenceRequestSection::Holder])</h3>
                         @if ($isReviewable && $commentingOn !== 'section:holder')
                             <button type="button" wire:click="startComment('section:holder')" class="{{ $commentButtonClass }}">{{ __('Comment…') }}</button>
                         @endif
@@ -316,7 +324,7 @@
             @if ($parents !== [])
                 <section class="{{ $cardClass }}">
                     <div class="flex flex-wrap items-center gap-2">
-                        <h3 class="flex-1 font-semibold text-zinc-800">{{ LicenceRequestSection::Parents->label() }}</h3>
+                        <h3 class="flex-1 font-semibold text-zinc-800">{{ LicenceRequestSection::Parents->label() }} @include('livewire.licence-request-review.changed', ['section' => LicenceRequestSection::Parents])</h3>
                         @if ($isReviewable && $commentingOn !== 'section:parents')
                             <button type="button" wire:click="startComment('section:parents')" class="{{ $commentButtonClass }}">{{ __('Comment…') }}</button>
                         @endif
@@ -356,49 +364,30 @@
         @endunless
     </div>
 
-    @if ($isReviewable)
-        <flux:modal name="finish-review" class="max-w-lg">
-            <div class="space-y-6">
-                <flux:heading size="lg">{{ __('Finish your review') }}</flux:heading>
+    @if ($isReviewable && $canVerify)
+        <flux:modal name="verify-request" class="max-w-lg">
+            <form wire:submit="verify" class="space-y-6">
+                <flux:heading size="lg">{{ __('Mark as verified') }}</flux:heading>
                 <x-input-error for="request" />
 
-                <form wire:submit="requestChanges" class="space-y-3">
-                    <h4 class="font-medium text-zinc-900">{{ __('Request changes') }}</h4>
-                    @if ($commentCount > 0)
-                        <p class="text-sm text-zinc-600">{{ __('The driver gets these comments and sends the request back once fixed.') }}</p>
-                        <ul class="list-disc pl-5 text-sm space-y-1">
-                            @foreach ($openFlags as $flag)
-                                <li><span class="font-semibold">{{ $flag->section->label() }}:</span> {{ $flag->note }}</li>
-                            @endforeach
-                            @foreach ($documentComments as $document)
-                                <li><span class="font-semibold">{{ $document->document->label() }}:</span> {{ $document->note }}</li>
-                            @endforeach
-                        </ul>
-                    @else
-                        <p class="text-sm text-zinc-600">{{ __('Comment on a document or section first.') }}</p>
-                    @endif
-                    <x-button :disabled="$commentCount === 0">{{ trans_choice('Request changes (:count comment)|Request changes (:count comments)', $commentCount) }}</x-button>
-                </form>
+                @if ($paymentStatus === LicenceRequestPaymentStatus::Covered)
+                    <p class="text-sm text-zinc-600">{{ __('The enrollment covers the request: nothing to pay.') }}</p>
+                @else
+                    <p class="text-sm text-zinc-600">{{ __('The driver is asked to pay this amount. You emit the licence once the payment is confirmed.') }}</p>
+                    <div>
+                        <x-label for="amount" :value="__('Amount (€)').'*'" />
+                        <x-input id="amount" type="text" inputmode="decimal" wire:model="amount" class="mt-1 block w-32" required />
+                        <x-input-error for="amount" />
+                    </div>
+                @endif
 
-                <form wire:submit="verify" class="space-y-3 border-t border-zinc-200 pt-6">
-                    <h4 class="font-medium text-zinc-900">{{ __('Mark as verified') }}</h4>
-                    @if ($commentCount > 0)
-                        <p class="text-sm text-zinc-600">{{ __('Remove the comments or request changes.') }}</p>
-                    @elseif ($viewedCount < $documentCount)
-                        <p class="text-sm text-zinc-600">{{ __('Mark every document as viewed first: :viewed of :total viewed.', ['viewed' => $viewedCount, 'total' => $documentCount]) }}</p>
-                    @elseif ($paymentStatus === LicenceRequestPaymentStatus::Covered)
-                        <p class="text-sm text-zinc-600">{{ __('The enrollment covers the request: nothing to pay.') }}</p>
-                    @else
-                        <p class="text-sm text-zinc-600">{{ __('The driver is asked to pay this amount. You emit the licence once the payment is confirmed.') }}</p>
-                        <div>
-                            <x-label for="amount" :value="__('Amount (€)').'*'" />
-                            <x-input id="amount" type="text" inputmode="decimal" wire:model="amount" class="mt-1 block w-32" required />
-                            <x-input-error for="amount" />
-                        </div>
-                    @endif
-                    <x-button :disabled="! $canVerify">{{ __('Mark as verified') }}</x-button>
-                </form>
-            </div>
+                <div class="flex justify-end gap-2">
+                    <flux:modal.close>
+                        <x-secondary-button>{{ __('Cancel') }}</x-secondary-button>
+                    </flux:modal.close>
+                    <x-button>{{ __('Mark as verified') }}</x-button>
+                </div>
+            </form>
         </flux:modal>
     @endif
 

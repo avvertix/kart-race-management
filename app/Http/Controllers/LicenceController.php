@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Enums\LicenceProvider;
+use App\Enums\LicenceRequestTurn;
 use App\Models\Licence;
-use App\Models\LicenceRequest;
+use App\Support\LicenceRequestQueue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -29,7 +30,7 @@ class LicenceController extends Controller
 
         return view('licence.index', [
             'filters' => $filters,
-            'requestsToProcess' => LicenceRequest::query()->toProcess()->count(),
+            'requestsToProcess' => LicenceRequestQueue::load()->count(LicenceRequestTurn::Organizer),
             'years' => Licence::query()->distinct()->orderByDesc('validity_year')->pluck('validity_year'),
             'licences' => Licence::query()
                 ->with('user')

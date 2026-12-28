@@ -188,7 +188,7 @@ class MyLicenceControllerTest extends TestCase
 
         $licenceRequest = LicenceRequest::sole();
 
-        $response->assertRedirect(route('licence-requests.edit', $licenceRequest));
+        $response->assertRedirect(route('licence-requests.show', $licenceRequest));
         $this->assertEquals('A777', $licenceRequest->previous_licence_number);
 
         $this->actingAs(User::factory()->create())

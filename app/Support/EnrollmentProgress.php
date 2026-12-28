@@ -4,7 +4,10 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Enums\ChecklistState;
 use App\Enums\EnrollmentStatus;
+use App\Enums\LicenceRequestPaymentStatus;
+use App\Enums\LicenceRequestSection;
 use App\Enums\LicenceRequestStatus;
 use App\Models\BibReservation;
 use App\Models\Enrollment;
@@ -19,12 +22,12 @@ use App\Models\User;
 class EnrollmentProgress
 {
     /**
-     * @param  array<int, array{key: 'licence'|'payment'|'race-number'|'competitor', title: string, detail: string, state: 'done'|'todo'|'waiting'}>  $tasks
-     * @param  ?array{documents: array<int, array{label: string, state: string, tone: string}>, sections: array<int, array{label: string, state: string}>, isDriversTurn: bool}  $licenceRequest
+     * @param  array<int, array{key: 'licence'|'request-section'|'licence-payment'|'payment'|'race-number'|'competitor', title: string, detail: string, state: ChecklistState}>  $tasks
+     * @param  ?LicenceRequest  $licenceRequest  the request in progress the Enrollment waits for, whose sections are among the tasks
      */
     private function __construct(
         public readonly array $tasks,
-        public readonly ?array $licenceRequest,
+        public readonly ?LicenceRequest $licenceRequest,
         public readonly ?BibReservation $reservation,
         public readonly int $dueNow,
     ) {}
@@ -34,7 +37,7 @@ class EnrollmentProgress
      */
     public static function of(Enrollment $enrollment, User $user): self
     {
-        $licenceRequest = $enrollment->licence === null ? $enrollment->licenceRequest : null;
+        $licenceRequest = $enrollment->licence === null && ! $enrollment->needsLicence() ? $enrollment->licenceRequest : null;
         $reservation = $enrollment->reservations->first(fn (BibReservation $reservation) => $reservation->status->holdsTheNumber());
         $dueNow = $enrollment->dueNow();
 
@@ -43,22 +46,25 @@ class EnrollmentProgress
         }
 
         $tasks = array_values(array_filter([
-            self::licenceTask($enrollment, $licenceRequest),
             $enrollment->amount > 0 ? self::paymentTask($enrollment, $dueNow) : null,
+            ...$licenceRequest !== null ? self::requestTasks($licenceRequest) : [self::licenceTask($enrollment)],
             $reservation === null && $user->can('pickRaceNumber', $enrollment)
-                ? self::task('race-number', __('Pick your race number'), __('Your option includes a race number for the whole championship. Pick it now: numbers are held first confirmed, first served.'), 'todo')
+                ? self::task('race-number', __('Pick your race number'), __('Your option includes a race number for the whole championship. Pick it now: numbers are held first confirmed, first served.'), ChecklistState::ToDo)
                 : null,
             $enrollment->status === EnrollmentStatus::Submitted && $enrollment->isMissingCompetitor() && $enrollment->licence !== null
-                ? self::task('competitor', __('Name the competitor'), __('The driver is underage: name the competitor before the organizer confirms.'), 'todo')
+                ? self::task('competitor', __('Name the competitor'), __('The driver is underage: name the competitor before the organizer confirms.'), ChecklistState::ToDo)
                 : null,
         ]));
 
-        return new self(
-            $tasks,
-            $licenceRequest !== null ? self::summarise($licenceRequest) : null,
-            $reservation,
-            $dueNow,
-        );
+        return new self($tasks, $licenceRequest, $reservation, $dueNow);
+    }
+
+    /**
+     * How many things are left for the driver, in words.
+     */
+    public static function leftLabel(int $count): string
+    {
+        return $count === 0 ? __('Nothing left for you to do.') : trans_choice('{1} 1 thing left for you|[2,*] :count things left for you', $count);
     }
 
     /**
@@ -66,7 +72,7 @@ class EnrollmentProgress
      */
     public function todoCount(): int
     {
-        return collect($this->tasks)->where('state', 'todo')->count();
+        return collect($this->tasks)->filter(fn (array $task): bool => $task['state']->isForDriver())->count();
     }
 
     /**
@@ -74,57 +80,80 @@ class EnrollmentProgress
      */
     public function nextStep(Enrollment $enrollment): string
     {
+        $first = $this->firstTodo();
+
         return match (true) {
             ! $enrollment->status->isActive() => $enrollment->status->label(),
-            $this->firstTodo() !== null => collect($this->tasks)->firstWhere('state', 'todo')['title'],
+            $first !== null && $first['key'] === 'request-section' => $first['state'] === ChecklistState::ToFix ? __('Fix the licence request') : __('Complete the licence request'),
+            $first !== null => $first['title'],
             $enrollment->status === EnrollmentStatus::Confirmed => $enrollment->status->label(),
             default => __('Waiting for the organizer to confirm'),
         };
     }
 
     /**
-     * The key of the first task waiting for the driver.
+     * The first task waiting for the driver.
+     *
+     * @return ?array{key: 'licence'|'request-section'|'licence-payment'|'payment'|'race-number'|'competitor', title: string, detail: string, state: ChecklistState}
      */
-    public function firstTodo(): ?string
+    public function firstTodo(): ?array
     {
-        return collect($this->tasks)->firstWhere('state', 'todo')['key'] ?? null;
+        return array_find($this->tasks, fn (array $task): bool => $task['state']->isForDriver());
     }
 
     /**
-     * @param  'licence'|'payment'|'race-number'|'competitor'  $key
-     * @param  'done'|'todo'|'waiting'  $state
-     * @return array{key: 'licence'|'payment'|'race-number'|'competitor', title: string, detail: string, state: 'done'|'todo'|'waiting'}
+     * @param  'licence'|'request-section'|'licence-payment'|'payment'|'race-number'|'competitor'  $key
+     * @return array{key: 'licence'|'request-section'|'licence-payment'|'payment'|'race-number'|'competitor', title: string, detail: string, state: ChecklistState}
      */
-    private static function task(string $key, string $title, string $detail, string $state): array
+    private static function task(string $key, string $title, string $detail, ChecklistState $state): array
     {
         return ['key' => $key, 'title' => $title, 'detail' => $detail, 'state' => $state];
     }
 
     /**
-     * @return ?array{key: 'licence'|'payment'|'race-number'|'competitor', title: string, detail: string, state: 'done'|'todo'|'waiting'}
+     * The Licence enrolled, or the one to choose once the request was rejected.
+     *
+     * @return ?array{key: 'licence'|'request-section'|'licence-payment'|'payment'|'race-number'|'competitor', title: string, detail: string, state: ChecklistState}
      */
-    private static function licenceTask(Enrollment $enrollment, ?LicenceRequest $licenceRequest): ?array
+    private static function licenceTask(Enrollment $enrollment): ?array
     {
         $licence = $enrollment->licence;
 
         if ($licence !== null) {
-            return self::task('licence', __('Licence'), $licence->licenceTypeLabel().' · '.$licence->number, $licence->isVerifiedOrEmitted() ? 'done' : 'waiting');
+            return self::task('licence', __('Licence'), $licence->licenceTypeLabel().' · '.$licence->number, $licence->isVerifiedOrEmitted() ? ChecklistState::Done : ChecklistState::BeingChecked);
         }
 
-        if ($enrollment->needsLicence()) {
-            return self::task('licence', __('The licence request was rejected: choose another licence.'), (string) $licenceRequest?->rejection_reason, 'todo');
-        }
-
-        return match ($licenceRequest?->status) {
-            null => null,
-            LicenceRequestStatus::Draft => self::task('licence', __('Complete the licence request'), __('The driver\'s details and documents for the :year licence. What you enter is saved as you go.', ['year' => $licenceRequest->validity_year]), 'todo'),
-            LicenceRequestStatus::ChangesRequested => self::task('licence', __('Fix the licence request'), __('The organizer asked for changes. Fix the flagged sections and documents, then send the request back.'), 'todo'),
-            default => self::task('licence', __('Licence request sent'), __('The organizer is checking it: you get an email if something needs fixing.'), 'waiting'),
-        };
+        return $enrollment->licenceRequest === null
+            ? null
+            : self::task('licence', __('The licence request was rejected: choose another licence.'), (string) $enrollment->licenceRequest->rejection_reason, ChecklistState::ToDo);
     }
 
     /**
-     * @return array{key: 'licence'|'payment'|'race-number'|'competitor', title: string, detail: string, state: 'done'|'todo'|'waiting'}
+     * The sections of the Licence Request, its own payment once the organizer set the amount, and the licence to come.
+     *
+     * @return array<int, array{key: 'licence'|'request-section'|'licence-payment'|'payment'|'race-number'|'competitor', title: string, detail: string, state: ChecklistState}>
+     */
+    private static function requestTasks(LicenceRequest $licenceRequest): array
+    {
+        $isVerified = in_array($licenceRequest->status, LicenceRequestStatus::verified(), true);
+
+        return array_values(array_filter([
+            ...array_map(
+                fn (LicenceRequestSection $section): array => self::task('request-section', $section->label(), '', $licenceRequest->sectionState($section)),
+                $licenceRequest->sections(),
+            ),
+            match ($licenceRequest->payment_status) {
+                LicenceRequestPaymentStatus::AwaitingPrice, LicenceRequestPaymentStatus::Covered => null,
+                LicenceRequestPaymentStatus::AwaitingPayment => self::task('licence-payment', __('Pay :amount for the licence', ['amount' => $licenceRequest->amountLabel()]), __('By bank transfer, then upload the receipt.'), ChecklistState::ToDo),
+                LicenceRequestPaymentStatus::PaymentSubmitted => self::task('licence-payment', __('Licence payment'), __('Payment proof uploaded. The organizer will confirm it.'), ChecklistState::BeingChecked),
+                LicenceRequestPaymentStatus::Paid => self::task('licence-payment', __('Licence payment'), (string) $licenceRequest->amountLabel(), ChecklistState::Done),
+            },
+            $isVerified ? self::task('licence', __('Licence'), __('The organizer checked everything and requests the licence once it is paid.'), ChecklistState::BeingChecked) : null,
+        ]));
+    }
+
+    /**
+     * @return array{key: 'licence'|'request-section'|'licence-payment'|'payment'|'race-number'|'competitor', title: string, detail: string, state: ChecklistState}
      */
     private static function paymentTask(Enrollment $enrollment, int $dueNow): array
     {
@@ -132,35 +161,12 @@ class EnrollmentProgress
         $renewal = $enrollment->option?->covers_licence_renewal ? ' '.__('It also pays the licence.') : '';
 
         return match (true) {
-            $enrollment->isPaymentSettled() => self::task('payment', __('Paid'), $format($enrollment->amount), 'done'),
-            $enrollment->hasPaymentUnderReview() => self::task('payment', __('Payment proof uploaded'), __('It may take up to five business days for the organizer to confirm the payment.'), 'waiting'),
-            $enrollment->waitsForPaymentGoAhead() => self::task('payment', __('Payment not open yet'), __('It is a first licence: the organizer gets in touch with you, as extra steps may be needed, then opens the payment. You get an email.'), 'waiting'),
-            $enrollment->deposit_amount !== null && ! $enrollment->isDepositPaid() => self::task('payment', __('Pay the :amount deposit', ['amount' => $format($dueNow)]), __('By bank transfer, then upload the receipt.').$renewal, 'todo'),
-            $enrollment->balance_due_on !== null => self::task('payment', __('Pay the balance of :amount', ['amount' => $format($dueNow)]), __('By :date, by bank transfer.', ['date' => $enrollment->balance_due_on->isoFormat('D MMMM YYYY')]), 'todo'),
-            default => self::task('payment', __('Pay :amount', ['amount' => $format($dueNow)]), __('By bank transfer, then upload the receipt.').$renewal, 'todo'),
+            $enrollment->isPaymentSettled() => self::task('payment', __('Paid'), $format($enrollment->amount), ChecklistState::Done),
+            $enrollment->hasPaymentUnderReview() => self::task('payment', __('Payment proof uploaded'), __('It may take up to five business days for the organizer to confirm the payment.'), ChecklistState::BeingChecked),
+            $enrollment->waitsForPaymentGoAhead() => self::task('payment', __('Payment not open yet'), __('It is a first licence: the organizer gets in touch with you, as extra steps may be needed, then opens the payment. You get an email.'), ChecklistState::BeingChecked),
+            $enrollment->deposit_amount !== null && ! $enrollment->isDepositPaid() => self::task('payment', __('Pay the :amount deposit', ['amount' => $format($dueNow)]), __('By bank transfer, then upload the receipt.').$renewal, ChecklistState::ToDo),
+            $enrollment->balance_due_on !== null => self::task('payment', __('Pay the balance of :amount', ['amount' => $format($dueNow)]), __('By :date, by bank transfer.', ['date' => $enrollment->balance_due_on->isoFormat('D MMMM YYYY')]), ChecklistState::ToDo),
+            default => self::task('payment', __('Pay :amount', ['amount' => $format($dueNow)]), __('By bank transfer, then upload the receipt.').$renewal, ChecklistState::ToDo),
         };
-    }
-
-    /**
-     * The form sections and documents of the Licence Request, as the driver fills it in.
-     *
-     * @return array{documents: array<int, array{label: string, state: string, tone: string}>, sections: array<int, array{label: string, state: string}>, isDriversTurn: bool}
-     */
-    private static function summarise(LicenceRequest $licenceRequest): array
-    {
-        $isChangesRequested = $licenceRequest->status === LicenceRequestStatus::ChangesRequested;
-
-        return [
-            'documents' => EnrollmentReview::summarise($licenceRequest)['documents'],
-            'sections' => array_map(fn ($section): array => [
-                'label' => $section->label(),
-                'state' => match (true) {
-                    $isChangesRequested && $licenceRequest->isSectionFlagged($section) => 'flagged',
-                    $isChangesRequested, $licenceRequest->isSectionComplete($section) => 'done',
-                    default => 'todo',
-                },
-            ], $licenceRequest->sections()),
-            'isDriversTurn' => in_array($licenceRequest->status, [LicenceRequestStatus::Draft, LicenceRequestStatus::ChangesRequested], true),
-        ];
     }
 }

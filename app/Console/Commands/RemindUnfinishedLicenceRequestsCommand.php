@@ -32,11 +32,11 @@ class RemindUnfinishedLicenceRequestsCommand extends Command
         $count = 0;
 
         LicenceRequest::query()
-            ->waitingForRequester()
+            ->openToRequester()
             ->with(['user', 'documents', 'changeRequests'])
             ->lazyById()
             ->each(function (LicenceRequest $licenceRequest) use (&$count): void {
-                $reminder = $licenceRequest->dueReminder();
+                $reminder = $licenceRequest->hasRequesterToDo() ? $licenceRequest->dueReminder() : null;
 
                 if ($reminder === null) {
                     return;

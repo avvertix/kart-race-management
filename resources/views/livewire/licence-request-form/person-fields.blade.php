@@ -1,6 +1,6 @@
 {{-- The fields of a HolderData bound to $prefix, e.g. "holder" or "parents.0" --}}
 @php
-    $inputClass = 'mt-1 block w-full rounded-md border-zinc-300 text-sm shadow-xs focus:border-orange-300 focus:ring-3 focus:ring-orange-200/50';
+    $inputClass = 'mt-1 block w-full rounded-md border-zinc-300 text-base shadow-xs focus:border-orange-300 focus:ring-3 focus:ring-orange-200/50 sm:text-sm';
     $id = str_replace('.', '_', $prefix);
 @endphp
 

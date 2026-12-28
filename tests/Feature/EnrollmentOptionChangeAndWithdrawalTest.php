@@ -28,6 +28,7 @@ use App\Models\PaymentChannelType;
 use App\Models\Race;
 use App\Models\User;
 use Carbon\CarbonImmutable;
+use Database\Factories\LicenceRequestFactory;
 use Illuminate\Validation\ValidationException;
 use Plannr\Laravel\FastRefreshDatabase\Traits\FastRefreshDatabase;
 use Tests\EnablesLicencesAndEnrollments;
@@ -159,6 +160,39 @@ class EnrollmentOptionChangeAndWithdrawalTest extends TestCase
         $enrollment->refresh();
         $this->assertSame(EnrollmentStatus::Submitted, $enrollment->status);
         $this->assertSame(EnrollmentPaymentStatus::Paid, $enrollment->payment_status);
+    }
+
+    public function test_withdrawing_asks_the_driver_whether_to_keep_the_unfinished_licence_request(): void
+    {
+        [$kept, $deleted] = [$this->enrollmentWaitingFor(LicenceRequest::factory()->submitted()), $this->enrollmentWaitingFor(LicenceRequest::factory()->submitted())];
+        [$keptRequest, $deletedRequest] = [$kept->licenceRequest, $deleted->licenceRequest];
+
+        $this->actingAs($kept->user)->get(route('my-enrollments.show', $kept))->assertSee('What should happen to it?');
+        $this->actingAs($kept->user)->post(route('my-enrollments.withdraw', $kept))->assertSessionHasErrors('licence_request');
+        $this->assertSame(EnrollmentStatus::Submitted, $kept->fresh()->status);
+
+        $this->actingAs($kept->user)->post(route('my-enrollments.withdraw', $kept), ['licence_request' => 'keep'])->assertSessionHasNoErrors();
+        $this->actingAs($deleted->user)->post(route('my-enrollments.withdraw', $deleted), ['licence_request' => 'delete'])->assertSessionHasNoErrors();
+
+        $this->assertSame(EnrollmentStatus::Withdrawn, $kept->fresh()->status);
+        $this->assertSame(EnrollmentStatus::Withdrawn, $deleted->fresh()->status);
+        $this->assertModelExists($keptRequest);
+        $this->assertModelMissing($deletedRequest);
+    }
+
+    public function test_withdrawing_does_not_delete_a_request_that_was_complete_or_that_another_enrollment_waits_for(): void
+    {
+        $complete = $this->enrollmentWaitingFor(LicenceRequest::factory()->completed());
+        $shared = $this->enrollmentWaitingFor(LicenceRequest::factory()->submitted());
+        Enrollment::factory()->for(Championship::factory()->openForEnrollment())->waitingFor($shared->licenceRequest)->create();
+
+        foreach ([$complete, $shared] as $enrollment) {
+            $this->actingAs($enrollment->user)->get(route('my-enrollments.show', $enrollment))->assertDontSee('What should happen to it?');
+            $this->actingAs($enrollment->user)->post(route('my-enrollments.withdraw', $enrollment), ['licence_request' => 'delete'])->assertSessionHasNoErrors();
+
+            $this->assertSame(EnrollmentStatus::Withdrawn, $enrollment->fresh()->status);
+            $this->assertModelExists($enrollment->licenceRequest);
+        }
     }
 
     public function test_a_withdrawn_enrollment_cannot_come_back_once_the_first_race_started(): void
@@ -450,6 +484,11 @@ class EnrollmentOptionChangeAndWithdrawalTest extends TestCase
             ->assertForbidden();
 
         $this->assertSame(0, $this->championship->enrollments()->count());
+    }
+
+    private function enrollmentWaitingFor(LicenceRequestFactory $licenceRequest): Enrollment
+    {
+        return Enrollment::factory()->for($this->championship)->waitingFor($licenceRequest->create())->create();
     }
 
     private function option(string $title, int $amount, int $deposit): EnrollmentOption

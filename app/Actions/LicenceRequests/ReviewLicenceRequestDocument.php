@@ -16,11 +16,14 @@ class ReviewLicenceRequestDocument
 {
     /**
      * Mark an uploaded document or signed form as viewed, back to review, or flag it with a comment for the requester.
-     * The comment reaches the requester once the organizer asks for changes; any other status clears it.
+     * The requester sees the comment straight away, and gets it by email with the others, see SendLicenceRequestComments;
+     * any other status clears it.
      *
-     * @throws ValidationException when the request is not being reviewed or a flag has no comment
+     * @param  ?string  $hash  the file the organizer is looking at
+     *
+     * @throws ValidationException when the request is not being reviewed a flag has no comment or the requester replaced the file meanwhile
      */
-    public function __invoke(LicenceRequestDocument $document, User $organizer, LicenceRequestDocumentStatus $status, ?string $note = null): LicenceRequestDocument
+    public function __invoke(LicenceRequestDocument $document, User $organizer, LicenceRequestDocumentStatus $status, ?string $note = null, ?string $hash = null): LicenceRequestDocument
     {
         $isFlagged = $status === LicenceRequestDocumentStatus::Flagged;
 
@@ -28,12 +31,18 @@ class ReviewLicenceRequestDocument
             Validator::make(['note' => $note], ['note' => 'required|string|max:1000'])->validate();
         }
 
-        return DB::transaction(function () use ($document, $organizer, $status, $isFlagged, $note) {
+        return DB::transaction(function () use ($document, $organizer, $status, $isFlagged, $note, $hash) {
             $document->licenceRequest->lockForReview(
                 LicenceRequestStatus::underReview(),
                 $organizer,
-                __('Documents can be reviewed only while the request waits for the organizer.'),
+                __('You can check the documents only until the request is verified.'),
             );
+
+            $document = $document->fresh();
+
+            if ($document === null || ($hash !== null && $document->hash !== $hash)) {
+                throw ValidationException::withMessages(['request' => __('The driver just replaced this file: check the new one.')]);
+            }
 
             $document->update([
                 'status' => $status,

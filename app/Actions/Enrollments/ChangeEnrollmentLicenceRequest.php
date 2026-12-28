@@ -103,6 +103,7 @@ class ChangeEnrollmentLicenceRequest
             ->when($enrollment->licence_request_id, fn (Builder $query, int $id) => $query->whereKeyNot($id))
             ->open()
             ->where(fn (Builder $query) => $query->whereNull('licence_type')->orWhere(fn (Builder $query) => $query->forDriverLicence()))
+            ->with(['documents', 'changeRequests'])
             ->orderBy('id')
             ->get();
     }

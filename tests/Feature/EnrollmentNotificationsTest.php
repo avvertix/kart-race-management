@@ -8,9 +8,10 @@ use App\Actions\Enrollments\ConfirmEnrollment;
 use App\Actions\Enrollments\RejectEnrollment;
 use App\Actions\Enrollments\ReviewEnrollmentPayment;
 use App\Actions\LicenceRequests\RejectLicenceRequest;
-use App\Actions\LicenceRequests\SubmitLicenceRequest;
+use App\Actions\LicenceRequests\SaveLicenceRequestDetails;
 use App\Enums\EnrollmentPaymentStatus;
 use App\Enums\EnrollmentStatus;
+use App\Enums\LicenceRequestSection;
 use App\Models\Championship;
 use App\Models\Enrollment;
 use App\Models\Licence;
@@ -60,14 +61,14 @@ class EnrollmentNotificationsTest extends TestCase
         Notification::assertSentTo($enrollment->user, EnrollmentNeedsAction::class);
     }
 
-    public function test_the_driver_is_told_when_the_submitted_request_shows_an_underage_driver_without_competitor(): void
+    public function test_the_driver_is_told_when_the_complete_request_shows_an_underage_driver_without_competitor(): void
     {
         Notification::fake();
         $championship = $this->championship(requiresCompetitor: true);
         $licenceRequest = LicenceRequest::factory()->withLicenceAndHolder()->withAllDocuments()->create(['validity_year' => $championship->start_at->year]);
         $enrollment = Enrollment::factory()->for($championship)->waitingFor($licenceRequest)->create();
 
-        app(SubmitLicenceRequest::class)($licenceRequest);
+        app(SaveLicenceRequestDetails::class)($licenceRequest, LicenceRequestSection::Holder, ['holder' => $licenceRequest->holder]);
 
         Notification::assertSentTo($enrollment->user, EnrollmentNeedsAction::class);
     }

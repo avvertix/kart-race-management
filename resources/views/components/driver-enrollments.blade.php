@@ -33,7 +33,7 @@
                     @foreach ($activeEnrollments as $enrollment)
                         <li class="p-2 md:p-4 bg-white rounded-sm group relative ring-0 hover:ring-2 focus-within:ring-2 ring-orange-500 space-y-1">
                             <a href="{{ route('my-enrollments.show', $enrollment) }}" class="font-bold group-hover:text-orange-900 focus:outline-hidden">
-                                <span class="z-10 absolute inset-0"></span>{{ $enrollment->holder()?->fullName() ?? __('Holder not filled in yet') }}
+                                <span class="z-10 absolute inset-0"></span>{{ $enrollment->driverName() }}
                             </a>
                             <p class="text-sm text-zinc-600">{{ $enrollment->championship->title }}</p>
                             <p class="text-sm">@include('partials.enrollment-next-step', ['progress' => $progress[$enrollment->getKey()]])</p>
@@ -49,7 +49,7 @@
                         @foreach ($closedEnrollments as $enrollment)
                             <li class="relative px-2 py-2 hover:bg-orange-50 md:px-4">
                                 <a href="{{ route('my-enrollments.show', $enrollment) }}" class="text-sm font-medium text-zinc-900">
-                                    <span class="absolute inset-0"></span>{{ $enrollment->holder()?->fullName() ?? __('Holder not filled in yet') }}
+                                    <span class="absolute inset-0"></span>{{ $enrollment->driverName() }}
                                 </a>
                                 <p class="text-sm text-zinc-600">{{ $enrollment->championship->title }} &middot; {{ $enrollment->status->label() }}</p>
                             </li>

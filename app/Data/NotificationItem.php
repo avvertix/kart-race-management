@@ -46,11 +46,12 @@ final readonly class NotificationItem
         return $notifications->map(function (DatabaseNotification $notification) use ($licenceRequests, $licences, $enrollments) {
             $type = NotificationType::fromNotificationClass($notification->type);
 
-            /** @var array{licence_request?: string, licence?: string, enrollment?: string} $data */
+            /** @var array{licence_request?: string, licence_requests?: array<int, string>, licence?: string, enrollment?: string} $data */
             $data = $notification->data;
 
             [$detail, $url] = match (true) {
                 isset($data['licence_request']) => self::describeLicenceRequest($licenceRequests->get($data['licence_request']), $type),
+                isset($data['licence_requests']) => self::describeLicenceRequests($data['licence_requests']),
                 isset($data['licence']) => self::describeLicence($licences->get($data['licence'])),
                 isset($data['enrollment']) => self::describeEnrollment($enrollments->get($data['enrollment'])),
                 default => [null, null],
@@ -78,14 +79,31 @@ final readonly class NotificationItem
 
         $url = match ($type) {
             NotificationType::LicenceRequestSubmitted => route('licence-request-reviews.show', $licenceRequest),
-            NotificationType::LicenceRequestChangesRequested => route('licence-requests.edit', $licenceRequest),
-            NotificationType::LicenceRequestUnfinished => $licenceRequest->status->isEditableByRequester()
-                ? route('licence-requests.edit', $licenceRequest)
-                : route('licence-requests.show', $licenceRequest),
             default => route('licence-requests.show', $licenceRequest),
         };
 
         return [collect([$licenceRequest->licenceTypeLabel(), $licenceRequest->holder?->fullName()])->filter()->join(' · '), $url];
+    }
+
+    /**
+     * The requests of an organizer's daily notification: the review of the only one, or the list. Nothing when all were
+     * deleted since.
+     *
+     * @param  array<int, string>  $ulids
+     * @return array{0: ?string, 1: ?string}
+     */
+    private static function describeLicenceRequests(array $ulids): array
+    {
+        $ulids = LicenceRequest::query()->whereIn('ulid', $ulids)->pluck('ulid')->all();
+
+        if ($ulids === []) {
+            return [null, null];
+        }
+
+        return [
+            trans_choice('{1} 1 licence request with something new|[2,*] :count licence requests with something new', count($ulids)),
+            count($ulids) === 1 ? route('licence-request-reviews.show', $ulids[0]) : route('licence-request-reviews.index'),
+        ];
     }
 
     /**

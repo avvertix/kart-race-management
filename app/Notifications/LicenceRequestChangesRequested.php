@@ -23,11 +23,15 @@ class LicenceRequestChangesRequested extends AccountNotification
 
     public function toMail(User $notifiable): MailMessage
     {
-        return $this->mailMessage()
+        $mail = $this->mailMessage()
             ->subject(__('Your licence request needs changes'))
-            ->line(__('The organizer commented on the licence request of :holder (:type) and asks you to make changes.', $this->describe($this->licenceRequest)))
+            ->line(__('The organizer commented on the licence request of :holder (:type) and asks you to make changes.', $this->describe($this->licenceRequest)));
+
+        $this->licenceRequest->openComments()->each(fn (string $comment) => $mail->line('- '.$comment));
+
+        return $mail
             ->action(__('See the comments'), $this->openUrl())
-            ->line(__('Send it again once fixed: the organizer reviews it again.'));
+            ->line(__('There is nothing to send again: the organizer sees each change as you make it.'));
     }
 
     /**

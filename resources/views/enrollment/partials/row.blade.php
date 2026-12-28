@@ -23,7 +23,7 @@
 @endphp
 <tr class="@max-3xl:block @max-3xl:px-4 @max-3xl:py-3">
     <th scope="row" class="align-top font-medium wrap-anywhere @max-3xl:block @3xl:py-3 @3xl:pr-3 @3xl:pl-6">
-        <a href="{{ route('enrollments.show', $item) }}" class="-my-3 inline-block py-3 text-zinc-900 underline decoration-zinc-300 underline-offset-4 hover:text-orange-900 hover:decoration-orange-700">{{ $item->holder()?->fullName() ?? __('Holder not filled in yet') }}</a>
+        <a href="{{ route('enrollments.show', $item) }}" class="-my-3 inline-block py-3 text-zinc-900 underline decoration-zinc-300 underline-offset-4 hover:text-orange-900 hover:decoration-orange-700">{{ $item->driverName() }}</a>
         @if ($item->status !== $list->status && ! $isSubmitted)
             <span class="ml-1 rounded-sm bg-zinc-100 px-1.5 py-0.5 text-xs whitespace-nowrap text-zinc-700">{{ $item->status->label() }}</span>
         @endif
@@ -95,7 +95,7 @@
                 <p @class([
                     $toDo => $isSubmitted && $item->isLicenceAwaitingOrganizer(),
                     'font-medium text-red-700' => $isSubmitted && $item->needsLicence(),
-                ])>{{ $item->licenceRequest->status->shortLabel() }}</p>
+                ])>{{ $item->licenceRequest->shortLabel() }}</p>
                 @include('partials.first-licence-badge', ['licenceRequest' => $item->licenceRequest])
             @else
                 <p>{{ __('No licence') }}</p>

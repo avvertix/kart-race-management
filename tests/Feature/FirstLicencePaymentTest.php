@@ -9,6 +9,7 @@ use App\Actions\SubmitPaymentProof;
 use App\Data\LicenceSettingsData;
 use App\Enums\EnrollmentPaymentStatus;
 use App\Enums\EnrollmentStep;
+use App\Livewire\LicenceRequestForm;
 use App\Models\BibReservation;
 use App\Models\Championship;
 use App\Models\DriverLicence;
@@ -112,12 +113,12 @@ class FirstLicencePaymentTest extends TestCase
             ->assertOk()
             ->assertSee('27')
             ->assertSee('Payment not open yet')
-            ->assertSee(route('licence-requests.edit', $enrollment->licenceRequest))
+            ->assertSeeLivewire(LicenceRequestForm::class)
             ->assertDontSee(route('my-enrollments.payment.store', $enrollment));
 
         $this->actingAs($enrollment->user)
             ->get(route('licence-requests.show', $enrollment->licenceRequest))
-            ->assertDontSee('Pay the enrollment');
+            ->assertRedirect(route('my-enrollments.show', $enrollment));
 
         $this->actingAs($enrollment->user)
             ->post(route('my-enrollments.payment.store', $enrollment), ['proof' => $this->proof()])

@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Actions\LicenceRequests\DeleteLicenceRequestDraft;
+use App\Actions\LicenceRequests\DeleteUnfinishedLicenceRequest;
 use App\Actions\LicenceRequests\StartLicenceRenewal;
 use App\Actions\SubmitPaymentProof;
 use App\Data\RequiredDocument;
@@ -46,15 +46,24 @@ class LicenceRequestController extends Controller
 
         $licenceRequest = $startRenewal($request->user(), $previous, $validityYear);
 
-        return redirect()->route('licence-requests.edit', $licenceRequest);
+        return redirect()->to($licenceRequest->requesterUrl());
     }
 
     /**
-     * The request detail: status timeline, open change requests and payment.
+     * The request with its checklist and payment. Its requester finds them on the page of the Enrollment waiting for it,
+     * when there is one.
      */
-    public function show(LicenceRequest $licenceRequest): View
+    public function show(Request $request, LicenceRequest $licenceRequest): View|RedirectResponse
     {
         $this->authorize('view', $licenceRequest);
+
+        $url = $licenceRequest->requesterUrl();
+
+        if ($licenceRequest->user_id === $request->user()->getKey() && $url !== route('licence-requests.show', $licenceRequest)) {
+            $request->session()->reflash();
+
+            return redirect()->to($url);
+        }
 
         $licenceRequest->load(['latestPayment', 'coveringEnrollment.championship', 'changeRequests', 'documents', 'licence']);
 
@@ -64,13 +73,23 @@ class LicenceRequestController extends Controller
     }
 
     /**
-     * Delete a draft.
+     * The address of the form before the checklist, kept for links already sent.
      */
-    public function destroy(LicenceRequest $licenceRequest, DeleteLicenceRequestDraft $deleteDraft): RedirectResponse
+    public function edit(LicenceRequest $licenceRequest): RedirectResponse
+    {
+        $this->authorize('view', $licenceRequest);
+
+        return redirect()->route('licence-requests.show', $licenceRequest);
+    }
+
+    /**
+     * Delete a request never completed.
+     */
+    public function destroy(LicenceRequest $licenceRequest, DeleteUnfinishedLicenceRequest $deleteRequest): RedirectResponse
     {
         $this->authorize('delete', $licenceRequest);
 
-        $deleteDraft($licenceRequest);
+        $deleteRequest($licenceRequest);
 
         return redirect()->route('my-licences.index')
             ->with('flash.banner', __('Licence request deleted.'));
@@ -89,7 +108,7 @@ class LicenceRequestController extends Controller
 
         $submitPaymentProof($licenceRequest, $request->file('proof'));
 
-        return redirect()->route('licence-requests.show', $licenceRequest)
+        return redirect()->to($licenceRequest->requesterUrl())
             ->with('flash.banner', __('Payment proof uploaded. The organizer will confirm it.'));
     }
 

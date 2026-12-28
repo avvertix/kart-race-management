@@ -5,7 +5,7 @@ Only the permissions added for licences, enrollment and promo codes are listed h
 | Action | Admin | Organizer | Driver |
 |---|---|---|---|
 | Create and track own Licence Requests | ✓ | ✓ | ✓ |
-| Review, request changes, forward, emit or reject Licence Requests | ✓ | ✓ | |
+| Check and comment on the parts of Licence Requests; verify, forward, emit or reject them | ✓ | ✓ | |
 | Declare and manage own Licences | ✓ | ✓ | ✓ |
 | Verify a declared Licence | ✓ | ✓ | |
 | Enroll own Licences in a championship | ✓ | ✓ | ✓ |

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Policies;
 
-use App\Enums\LicenceRequestStatus;
 use App\Models\LicenceRequest;
 use App\Models\User;
 
@@ -47,7 +46,7 @@ class LicenceRequestPolicy
     }
 
     /**
-     * Determine whether the user can fill in the request: their own drafts, or the flagged parts after a change request.
+     * Determine whether the user can fill in the request: their own, until the organizer verifies it.
      */
     public function update(User $user, LicenceRequest $licenceRequest): bool
     {
@@ -67,13 +66,13 @@ class LicenceRequestPolicy
     }
 
     /**
-     * Determine whether the user can delete the request: only their own drafts.
+     * Determine whether the user can delete the request: only their own, never complete.
      */
     public function delete(User $user, LicenceRequest $licenceRequest): bool
     {
         return $user->hasPermission('licence-request:update')
             && $this->isRequester($user, $licenceRequest)
-            && $licenceRequest->status === LicenceRequestStatus::Draft;
+            && $licenceRequest->isUnfinished();
     }
 
     private function isRequester(User $user, LicenceRequest $licenceRequest): bool

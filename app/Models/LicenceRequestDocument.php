@@ -69,20 +69,11 @@ class LicenceRequestDocument extends Model
     }
 
     /**
-     * Whether the organizer flagged it, including once replaced and waiting to be reviewed again.
+     * Whether it replaces a file the organizer commented on, and waits to be checked again.
      */
-    public function wasFlagged(): bool
+    public function isReplacement(): bool
     {
-        return $this->status === LicenceRequestDocumentStatus::Flagged
-            || ($this->status === LicenceRequestDocumentStatus::Pending && $this->note !== null);
-    }
-
-    /**
-     * Whether the file was uploaded after the organizer last asked for changes: a replacement, or a document added then.
-     */
-    public function isUploadedAfter(?CarbonImmutable $changesRequestedAt): bool
-    {
-        return $changesRequestedAt !== null && $this->uploaded_at?->greaterThan($changesRequestedAt) === true;
+        return $this->status === LicenceRequestDocumentStatus::Pending && $this->note !== null;
     }
 
     /**

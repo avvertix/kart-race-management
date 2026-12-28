@@ -122,6 +122,28 @@ class LicenceRequestActionsTest extends TestCase
         $this->assertEquals(['privacy'], $this->requiredKeys($licenceRequest, LicenceDocumentKind::SignedForm));
     }
 
+    public function test_mechanics_need_no_medical_certificate(): void
+    {
+        $licenceRequest = LicenceRequest::factory()->withLicenceAndHolder()->create(['licence_type' => 'mechanic']);
+
+        $this->assertEquals(['identity_document'], $this->requiredKeys($licenceRequest, LicenceDocumentKind::Upload));
+        $this->assertEquals(['privacy', 'delegation'], $this->requiredKeys($licenceRequest, LicenceDocumentKind::SignedForm));
+    }
+
+    public function test_the_medical_certificate_is_forgotten_when_switching_to_a_mechanic_licence(): void
+    {
+        Storage::fake('licence-documents');
+
+        $licenceRequest = LicenceRequest::factory()->withLicenceAndHolder()->withAllDocuments()->create();
+        $certificate = $licenceRequest->documents()->where('document', LicenceDocument::MedicalCertificate)->sole();
+
+        $licenceRequest->update(['licence_type' => 'mechanic']);
+        $licenceRequest->forgetUploadsNoLongerAskedFor();
+
+        $this->assertModelMissing($certificate);
+        $this->assertSame(3, $licenceRequest->documents()->count());
+    }
+
     public function test_uploads_no_longer_asked_for_are_forgotten(): void
     {
         Storage::fake('licence-documents');

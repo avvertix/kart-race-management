@@ -198,7 +198,7 @@
                             @endif
 
                             <p class="max-w-prose text-sm text-zinc-700" x-show="chosen?.kind === 'renewal' && payment !== null" x-cloak
-                                x-text="payment?.coversRenewal ? {{ Js::from(__('The licence is included in the option: nothing more to pay for it.')) }} : {{ Js::from($renewalPrice ? __('The licence is not included: it is paid separately, :price.', ['price' => $renewalPrice]) : __('The licence is not included: it is paid separately.')) }}"></p>
+                                x-text="payment?.coversRenewal ? {{ Js::from(__('The licence is included in the option: nothing more to pay for it.')) }} : {{ Js::from($renewalPrice ? __('The licence is not included: it is paid separately, :price.', ['price' => $renewalPrice]) : __('The licence is not included: it is paid separately.').' '.__('Contact the organizer for the price.')) }}"></p>
 
                             <p class="max-w-prose text-sm text-zinc-700" x-show="isFirstLicence && payment?.firstLicenceWaits" x-cloak>{{ __('You don\'t pay now: for a first licence the organizer gets in touch with you first, then opens the payment.') }}</p>
 

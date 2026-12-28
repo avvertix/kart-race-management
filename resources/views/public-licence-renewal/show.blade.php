@@ -72,6 +72,10 @@
                     <p class="font-semibold text-zinc-900">{{ __('Renewal for :year', ['year' => $renewalYear]) }}</p>
                     @if ($renewalPrice)
                         <p class="text-zinc-700">{{ __('Price') }}: <span class="font-mono tabular-nums">{{ $renewalPrice }}</span></p>
+                    @elseif (config('races.organizer.email'))
+                        <p class="text-zinc-700">{{ __('Price') }}: <a class="underline" href="mailto:{{ config('races.organizer.email') }}">{{ __('contact the organizer') }}</a></p>
+                    @else
+                        <p class="text-zinc-700">{{ __('Price') }}: {{ __('contact the organizer') }}</p>
                     @endif
 
                     @if (auth()->user()?->hasVerifiedEmail())

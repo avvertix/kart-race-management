@@ -84,6 +84,43 @@ class PublicLicencesAndEnrollmentsTest extends TestCase
             ->assertSee(route('my-licences.index'));
     }
 
+    public function test_the_renewal_page_links_to_the_organizer_when_no_price_is_set(): void
+    {
+        config(['licences.public' => true, 'licences.renewal_price' => null, 'races.organizer.email' => 'organizer@example.com']);
+
+        $this->get(route('public.licence-renewal'))
+            ->assertOk()
+            ->assertSee('href="mailto:organizer@example.com"', false)
+            ->assertSee('contact the organizer');
+
+        config(['races.organizer.email' => null]);
+
+        $this->get(route('public.licence-renewal'))
+            ->assertOk()
+            ->assertDontSee('mailto:', false)
+            ->assertSee('contact the organizer');
+    }
+
+    public function test_the_enrollment_page_tells_to_contact_the_organizer_only_when_no_price_is_set(): void
+    {
+        config(['licences.public' => true]);
+
+        $championship = $this->openChampionship();
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('public.championships.enrollment', $championship))
+            ->assertOk()
+            ->assertDontSee('Contact the organizer for the price.');
+
+        config(['licences.renewal_price' => null]);
+
+        $this->actingAs($user)
+            ->get(route('public.championships.enrollment', $championship))
+            ->assertOk()
+            ->assertSee('Contact the organizer for the price.');
+    }
+
     private function openChampionship(): Championship
     {
         $championship = Championship::factory()

@@ -181,7 +181,21 @@ class InstanceLicenceConfigurationTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest])
-            ->assertSee('The renewal costs €50.00 – €80.00.');
+            ->assertSee('The renewal costs €50.00 – €80.00.')
+            ->assertDontSee('Contact the organizer for the price.');
+    }
+
+    public function test_without_a_renewal_price_the_requester_is_told_to_contact_the_organizer(): void
+    {
+        config(['licences.renewal_price' => null]);
+
+        $user = User::factory()->create();
+        $licenceRequest = LicenceRequest::factory()->withLicenceAndHolder()->withAllDocuments()->for($user)->create();
+
+        Livewire::actingAs($user)
+            ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest])
+            ->assertSee('Contact the organizer for the price.')
+            ->assertDontSee('The renewal costs');
     }
 
     public function test_a_renewal_covered_by_an_enrollment_shows_and_pre_fills_no_price(): void
@@ -194,7 +208,8 @@ class InstanceLicenceConfigurationTest extends TestCase
 
         Livewire::actingAs($user)
             ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest->fresh()])
-            ->assertDontSee('The renewal costs');
+            ->assertDontSee('The renewal costs')
+            ->assertDontSee('Contact the organizer for the price.');
 
         $licenceRequest->update(['status' => LicenceRequestStatus::Submitted, 'submitted_at' => now()]);
 

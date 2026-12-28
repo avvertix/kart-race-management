@@ -139,7 +139,8 @@ return [
     |
     | What a renewal outside enrollment costs, in euro, shown to requesters
     | before they submit: a price (50) or a range (50-80). A price also
-    | pre-fills the amount the organizer sets during review.
+    | pre-fills the amount the organizer sets during review. Empty: requesters
+    | are told to contact the organizer for the price.
     |
     */
 

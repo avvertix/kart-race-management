@@ -70,9 +70,7 @@
                         <article class="p-4 shadow-lg bg-white rounded-md ring-2 ring-orange-300 shadow-orange-200">
                             <h1 class="text-2xl font-bold mb-1"><a href="{{ route('public.licence-renewal') }}" class="text-orange-600 hover:text-orange-900">{{ __('Renew your licence for :year', ['year' => $renewalYear]) }}</a></h1>
                             <p class="text-zinc-700">{{ __('Online, with the documents uploaded from home.') }}</p>
-                            @if ($renewalPrice)
-                                <p class="text-zinc-700 mt-2 -mx-4 -mb-4 rounded-b-md px-4 py-2 bg-orange-100">{{ __('Price') }}: <span class="font-bold">{{ $renewalPrice }}</span></p>
-                            @endif
+                            <p class="text-zinc-700 mt-2 -mx-4 -mb-4 rounded-b-md px-4 py-2 bg-orange-100">{{ __('Price') }}: <span class="font-bold">{{ $renewalPrice ?? __('contact the organizer') }}</span></p>
                         </article>
                     </div>
                 </div>

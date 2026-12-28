@@ -168,6 +168,8 @@
         <li class="px-4 py-3 text-sm text-zinc-600">
             @if ($renewalPrice !== null)
                 {{ __('The renewal costs :price.', ['price' => $renewalPrice]) }}
+            @else
+                {{ __('Contact the organizer for the price.') }}
             @endif
             {{ __('You pay the licence once the organizer has checked everything and set the amount.') }}
         </li>

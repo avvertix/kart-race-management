@@ -169,7 +169,7 @@ final class LicenceCatalogue
     }
 
     /**
-     * Every Licence Type listed for the provider. A type the instance does not handle is inactive.
+     * Every Licence Type listed for the provider, with its name translated. A type the instance does not handle is inactive.
      *
      * @return Collection<int, LicenceTypeData>
      */
@@ -179,7 +179,7 @@ final class LicenceCatalogue
             ->map(fn (array $type, string $code): LicenceTypeData => new LicenceTypeData(
                 provider: $provider,
                 code: $code,
-                name: $type['name'],
+                name: __($type['name']),
                 role: $type['role'],
                 raceLicenceCategory: $type['race_licence_category'] ?? null,
                 active: ($type['active'] ?? true) && self::isEnabled($provider, $code),

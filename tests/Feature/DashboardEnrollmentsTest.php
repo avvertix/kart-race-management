@@ -12,6 +12,7 @@ use App\Models\Championship;
 use App\Models\Enrollment;
 use App\Models\LicenceRequest;
 use App\Models\User;
+use App\View\Components\WelcomeNewUser;
 use Database\Factories\LicenceFactory;
 use Laravel\Pennant\Feature;
 use Plannr\Laravel\FastRefreshDatabase\Traits\FastRefreshDatabase;
@@ -39,6 +40,35 @@ class DashboardEnrollmentsTest extends TestCase
             ->assertDontSee(route('public.championships.enrollment', $future))
             ->assertDontSee(route('public.championships.enrollment', $closed))
             ->assertDontSee(route('public.championships.enrollment', $disabled));
+    }
+
+    public function test_new_drivers_are_invited_to_link_past_races_below_the_open_championships(): void
+    {
+        $this->championship('Open championship', opensInDays: -1, closesInDays: 10);
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('Get started')
+            ->assertSeeInOrder(['Open championship', 'Raced with us before?', route('drivers.index')]);
+    }
+
+    public function test_new_drivers_get_started_by_linking_past_races_when_no_championship_is_open(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('Get started')
+            ->assertDontSee('Raced with us before?');
+    }
+
+    public function test_only_drivers_are_invited_to_link_past_races(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $this->assertTrue((new WelcomeNewUser)->shouldRender());
+
+        $this->actingAs(User::factory()->organizer()->create());
+        $this->assertFalse((new WelcomeNewUser)->shouldRender());
     }
 
     public function test_the_dashboard_lists_the_enrollments_of_the_user(): void

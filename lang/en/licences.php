@@ -45,7 +45,7 @@ return [
 
     'document_description' => [
         'identity_document' => 'Identity card or passport, with the fiscal code.',
-        'medical_certificate' => 'Competitive sport medical certificate. Valid for the whole licence year if possible. It must at least cover the start of the races.',
+        'medical_certificate' => 'Competitive sport medical certificate. Valid for the whole licence year if possible. It must at least cover the start of the races. Not needed for a mechanic licence.',
         'privacy' => 'Signed by both parents when the holder is underage.',
     ],
 

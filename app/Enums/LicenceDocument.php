@@ -5,7 +5,8 @@ declare(strict_types=1);
 namespace App\Enums;
 
 /**
- * The documents a Licence Request asks for. The same for every Licence Type of a provider: the organizer checks they fit the chosen one.
+ * The documents a Licence Request asks for. The same for every Licence Type of a provider, but mechanics need no medical
+ * certificate: the organizer checks they fit the chosen one.
  */
 enum LicenceDocument: string
 {
@@ -39,6 +40,15 @@ enum LicenceDocument: string
     public function isAskedBy(?LicenceProvider $provider): bool
     {
         return ! ($this === self::Delegation && $provider === LicenceProvider::Asi);
+    }
+
+    /**
+     * Whether it is asked for a licence of the given role: a mechanic needs no medical certificate. Asked for while the
+     * licence is not chosen yet.
+     */
+    public function isAskedFor(?LicenceRole $role): bool
+    {
+        return ! ($this === self::MedicalCertificate && $role === LicenceRole::Mechanic);
     }
 
     /**

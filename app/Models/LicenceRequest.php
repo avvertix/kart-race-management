@@ -354,9 +354,9 @@ class LicenceRequest extends Model implements Payable
     }
 
     /**
-     * The documents of the given kind the request asks for, the same for every Licence Type of a provider: the holder's,
-     * plus an identity document for each parent of an underage holder. Underage-only documents are asked only for
-     * underage holders, and each provider may skip some, see LicenceDocument::isAskedBy().
+     * The documents of the given kind the request asks for: the holder's, plus an identity document for each parent of an
+     * underage holder. Underage-only documents are asked only for underage holders, each provider may skip some, and
+     * mechanics skip the medical certificate, see LicenceDocument::isAskedBy() and LicenceDocument::isAskedFor().
      *
      * @return Collection<int, RequiredDocument>
      */
@@ -364,10 +364,12 @@ class LicenceRequest extends Model implements Payable
     {
         $isUnderage = $this->isUnderage();
         $parentCount = $this->requiredParentCount();
+        $role = LicenceCatalogue::find($this->provider, $this->licence_type)?->role;
 
         return collect(LicenceDocument::cases())
             ->filter(fn (LicenceDocument $document): bool => $document->kind() === $kind
                 && $document->isAskedBy($this->provider)
+                && $document->isAskedFor($role)
                 && ($isUnderage || ! $document->isUnderageOnly()))
             ->flatMap(fn (LicenceDocument $document): array => [
                 new RequiredDocument($document),

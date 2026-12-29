@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Actions\Enrollments\SubmitEnrollment;
 use App\Actions\TransferParticipationLicence;
 use App\Models\Championship;
+use App\Models\DriverLicence;
 use App\Models\Enrollment;
 use App\Models\EnrollmentOption;
 use App\Models\Participant;
@@ -51,6 +52,7 @@ class PublicChampionshipEnrollmentController extends Controller
             'progress' => $myEnrollments->mapWithKeys(fn (Enrollment $enrollment): array => [$enrollment->getKey() => EnrollmentProgress::of($enrollment, $user)]),
             'subjects' => $user === null ? collect() : EnrollmentSubjects::for($user, $championship),
             'paymentOptions' => $this->paymentOptions($options),
+            'unavailableCategories' => $this->unavailableCategories($championship, $options),
             'competitorLicences' => $user === null ? collect() : Enrollment::competitorCandidates($championship, $user, null),
             'renewalPrice' => LicenceCatalogue::renewalPriceLabel(),
             'hasLicencesFromRaces' => $user !== null && TransferParticipationLicence::candidates($user)
@@ -105,5 +107,40 @@ class PublicChampionshipEnrollmentController extends Controller
             'firstLicenceWaits' => ! $option->isFree() && ! $option->hasCertainLicencePrice(),
             'categories' => $option->licence_categories ?? [],
         ])->values();
+    }
+
+    /**
+     * The licence categories none of the options is offered to, by value: what to tell the driver, and the link to write
+     * to the organizer about it, null when the instance has no organizer email.
+     *
+     * @param  \Illuminate\Database\Eloquent\Collection<int, EnrollmentOption>  $options
+     * @return Collection<int, array{message: string, contactUrl: ?string}>
+     */
+    private function unavailableCategories(Championship $championship, \Illuminate\Database\Eloquent\Collection $options): Collection
+    {
+        if ($options->isEmpty()) {
+            return collect();
+        }
+
+        $accepted = $options->toBase()
+            ->flatMap(fn (EnrollmentOption $option): array => $option->licenceCategories())
+            ->unique()
+            ->map(fn (DriverLicence $category): string => $category->localizedName())
+            ->join(', ');
+
+        $email = config('races.organizer.email');
+
+        return collect(DriverLicence::cases())
+            ->reject(fn (DriverLicence $category): bool => $options->contains(fn (EnrollmentOption $option): bool => $option->isFor($category)))
+            ->mapWithKeys(fn (DriverLicence $category): array => [$category->value => [
+                'message' => trans_choice('The option is for this licence type: :accepted. You selected a driver with: :selected.|The options are for these licence types: :accepted. You selected a driver with: :selected.', $options->count(), [
+                    'accepted' => $accepted,
+                    'selected' => $category->localizedName(),
+                ]),
+                'contactUrl' => filled($email) ? "mailto:{$email}?subject=".rawurlencode((string) __('Enrollment in :championship with licence type :type', [
+                    'championship' => $championship->title,
+                    'type' => $category->localizedName(),
+                ])) : null,
+            ]]);
     }
 }

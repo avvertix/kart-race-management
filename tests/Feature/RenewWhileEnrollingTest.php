@@ -14,11 +14,13 @@ use App\Livewire\LicenceRequestForm;
 use App\Models\Championship;
 use App\Models\DriverLicence;
 use App\Models\Enrollment;
+use App\Models\EnrollmentOption;
 use App\Models\Licence;
 use App\Models\LicenceRequest;
 use App\Models\Participant;
 use App\Models\Sex;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use Plannr\Laravel\FastRefreshDatabase\Traits\FastRefreshDatabase;
@@ -72,6 +74,33 @@ class RenewWhileEnrollingTest extends TestCase
         $this->actingAs($user)
             ->get(route('licence-requests.show', $licenceRequest))
             ->assertRedirect(route('my-enrollments.show', $enrollment));
+    }
+
+    public function test_a_licence_no_option_is_offered_to_cannot_be_renewed_while_enrolling(): void
+    {
+        config(['races.organizer.email' => 'organizer@example.com']);
+        $championship = $this->championship();
+        $championship->update(['title' => 'Winter Cup']);
+        $championship->enrollmentOptions()->update(['active' => false]);
+        EnrollmentOption::factory()->for($championship)->create(['licence_categories' => [DriverLicence::LOCAL_NATIONAL->value]]);
+        $user = User::factory()->create();
+        $previous = Licence::factory()->for($user)->create(['validity_year' => 2026, 'licence_type' => 'int-e', 'race_licence_category' => DriverLicence::LOCAL_INTERNATIONAL]);
+
+        $this->actingAs($user)
+            ->get(route('public.championships.enrollment', $championship))
+            ->assertViewHas('unavailableCategories', fn (Collection $categories): bool => ! $categories->has(DriverLicence::LOCAL_NATIONAL->value)
+                && $categories[DriverLicence::LOCAL_INTERNATIONAL->value] === [
+                    'message' => 'The option is for this licence type: National. You selected a driver with: International.',
+                    'contactUrl' => 'mailto:organizer@example.com?subject=Enrollment%20in%20Winter%20Cup%20with%20licence%20type%20International',
+                ])
+            ->assertSee('Contact the organizer');
+
+        $this->actingAs($user)
+            ->post(route('public.championships.enrollment.store', $championship), ['subject' => 'renew:'.$previous->ulid])
+            ->assertSessionHasErrors(['option' => 'No enrollment option is available for this licence.']);
+
+        $this->assertDatabaseCount('licence_requests', 0);
+        $this->assertDatabaseCount('enrollments', 0);
     }
 
     public function test_a_driver_linked_from_last_years_races_is_renewed_from_the_race_registration(): void

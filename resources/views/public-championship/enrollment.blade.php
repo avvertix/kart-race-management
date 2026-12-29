@@ -93,6 +93,7 @@
                             x-data="{
                                 subjects: {{ Js::from($subjects) }},
                                 paymentOptions: {{ Js::from($paymentOptions) }},
+                                unavailableCategories: {{ Js::from($unavailableCategories) }},
                                 subject: {{ Js::from(old('subject', '')) }},
                                 hadLicence: {{ Js::from(old('had_licence', '')) }},
                                 option: {{ Js::from(old('option', $paymentOptions->count() === 1 ? $paymentOptions->first()['value'] : '')) }},
@@ -101,6 +102,8 @@
                                 get isFirstLicence() { return this.chosen !== null && (this.chosen.asksFirstLicence ? this.hadLicence === 'no' : this.chosen.isFirstLicence) },
                                 offered(item) { return item.categories.length === 0 || this.chosen?.category == null || item.categories.includes(this.chosen.category) },
                                 get offeredOptions() { return this.paymentOptions.filter((item) => this.offered(item)) },
+                                get hasNoOption() { return this.chosen !== null && this.offeredOptions.length === 0 },
+                                get unavailable() { return this.unavailableCategories[this.chosen?.category] ?? null },
                                 get payment() { return this.paymentOptions.find((item) => item.value === this.option && this.offered(item)) ?? (this.offeredOptions.length === 1 ? this.offeredOptions[0] : null) },
                                 get needsCompetitor() { return this.chosen !== null && this.chosen.underage },
                                 get showsNumber() { return this.chosen !== null && this.payment !== null && this.payment.grantsNumber },
@@ -180,6 +183,16 @@
                             @else
                             <fieldset class="space-y-3">
                                 <legend class="font-semibold text-zinc-900">{{ __('What you are buying') }}</legend>
+                                <div role="status">
+                                    <p class="max-w-prose rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900" x-show="unavailable" x-cloak>
+                                        <span x-text="unavailable?.message"></span>
+                                        @if (config('races.organizer.email'))
+                                            <a class="font-medium underline hover:no-underline" x-bind:href="unavailable?.contactUrl">{{ __('Contact the organizer') }}</a>
+                                        @else
+                                            {{ __('Contact the organizer') }}.
+                                        @endif
+                                    </p>
+                                </div>
                                 <div class="grid gap-2 sm:grid-cols-2">
                                     @foreach ($paymentOptions as $option)
                                         @if ($paymentOptions->count() > 1)
@@ -188,7 +201,7 @@
                                                 @include('public-championship.partials.option', ['option' => $option])
                                             </label>
                                         @else
-                                            <div class="rounded-md border border-zinc-200 p-3">
+                                            <div class="rounded-md border border-zinc-200 p-3" x-bind:class="hasNoOption && 'opacity-60'">
                                                 @include('public-championship.partials.option', ['option' => $option])
                                             </div>
                                         @endif
@@ -220,7 +233,7 @@
                             </div>
 
                             <div class="flex flex-wrap items-center gap-3">
-                                <p class="order-last text-sm text-zinc-600" x-show="!isAnswered || payment === null" x-text="!chosen ? {{ Js::from(__('Choose the driver to enroll.')) }} : !isAnswered ? {{ Js::from(__('Say whether the driver had a licence last year.')) }} : {{ Js::from(__('Choose what you are buying.')) }}">{{ __('Choose the driver to enroll.') }}</p>
+                                <p class="order-last text-sm text-zinc-600" x-show="!isAnswered || payment === null" x-text="!chosen ? {{ Js::from(__('Choose the driver to enroll.')) }} : hasNoOption ? {{ Js::from(__('No enrollment option is available for this licence.')) }} : !isAnswered ? {{ Js::from(__('Say whether the driver had a licence last year.')) }} : {{ Js::from(__('Choose what you are buying.')) }}">{{ __('Choose the driver to enroll.') }}</p>
 
                                 <input type="hidden" name="option" x-bind:value="payment ? payment.value : ''" x-bind:disabled="{{ $paymentOptions->count() > 1 ? 'true' : 'false' }}">
 

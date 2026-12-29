@@ -1797,6 +1797,8 @@
     ":championship enrollment": "Iscrizione a :championship",
     "The enrollment in :championship waits for this request, and for its payment.": "L'iscrizione a :championship aspetta questa richiesta e il suo pagamento.",
     "Pay the enrollment": "Paga l'iscrizione",
+    "The included race fees apply to races you register for once the licence is issued and checked.": "Le quote gara incluse valgono per le gare a cui ti iscrivi dopo che la licenza è stata emessa e verificata.",
+    "The included race fees apply to races you register for once the licence is issued and checked, and the payment confirmed.": "Le quote gara incluse valgono per le gare a cui ti iscrivi dopo che la licenza è stata emessa e verificata e il pagamento confermato.",
     "Includes :amount of race fees": "Include :amount di quote gara",
     "Includes :count race entry|Includes :count race entries": "Include :count iscrizione a una gara|Include :count iscrizioni alle gare",
     "Licence :number": "Licenza :number",

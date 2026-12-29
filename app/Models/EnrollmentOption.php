@@ -203,6 +203,21 @@ class EnrollmentOption extends Model
     }
 
     /**
+     * From when a driver can use the race fee discount of the option, null without one: it is granted with the licence,
+     * see GrantEnrollmentEntitlements, and applied to the races registered for afterwards.
+     */
+    public function raceFeeDiscountNote(): ?string
+    {
+        if ($this->entitlement_mode === null) {
+            return null;
+        }
+
+        return $this->isFree()
+            ? (string) __('The included race fees apply to races you register for once the licence is issued and checked.')
+            : (string) __('The included race fees apply to races you register for once the licence is issued and checked, and the payment confirmed.');
+    }
+
+    /**
      * Only the options offered to drivers.
      *
      * @param  Builder<self>  $query

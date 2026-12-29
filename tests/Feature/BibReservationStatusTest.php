@@ -7,6 +7,7 @@ namespace Tests\Feature;
 use App\Actions\CreateBibReservation;
 use App\Actions\GenerateRaceNumber;
 use App\Actions\RegisterParticipant;
+use App\Actions\UpdateParticipantRegistration;
 use App\Actions\Wildcard\AttributeWildcardBasedOnBibReservation;
 use App\Enums\BibReservationStatus;
 use App\Features\LicencesAndEnrollments;
@@ -14,6 +15,8 @@ use App\Models\BibReservation;
 use App\Models\Category;
 use App\Models\Championship;
 use App\Models\DriverLicence;
+use App\Models\Enrollment;
+use App\Models\LicenceRequest;
 use App\Models\Participant;
 use App\Models\Race;
 use App\Models\User;
@@ -73,6 +76,50 @@ class BibReservationStatusTest extends TestCase
         } catch (ValidationException $exception) {
             $this->assertArrayHasKey('bib', $exception->errors());
         }
+    }
+
+    public function test_a_number_of_an_enrollment_waiting_for_its_licence_is_refused_to_others(): void
+    {
+        $race = $this->raceOpenForRegistration();
+        $this->numberWaitingForLicence($race, previousLicenceNumber: 'D0002');
+
+        foreach ([null, User::factory()->create()] as $user) {
+            try {
+                $this->register($race, 100, $user);
+
+                $this->fail('Expected ValidationException. Nothing thrown.');
+            } catch (ValidationException $exception) {
+                $this->assertSame(
+                    ['bib' => ['The entered bib is reserved to a driver enrolled in the championship. If it is yours, sign in with the account used to enroll, or contact the organizer.']],
+                    $exception->errors(),
+                );
+            }
+        }
+    }
+
+    public function test_a_number_waiting_for_the_licence_is_used_with_last_years_licence_number(): void
+    {
+        $race = $this->raceOpenForRegistration();
+        $this->numberWaitingForLicence($race, previousLicenceNumber: 'D0001');
+
+        $this->assertSame(100, (int) $this->register($race, 100)->bib);
+    }
+
+    public function test_a_number_waiting_for_the_licence_is_used_by_the_account_that_enrolled_the_driver(): void
+    {
+        $race = $this->raceOpenForRegistration();
+        $enrollment = $this->numberWaitingForLicence($race, previousLicenceNumber: null);
+
+        $participant = $this->register($race, 100, $enrollment->user);
+
+        $this->assertSame(100, (int) $participant->bib);
+
+        $updated = app(UpdateParticipantRegistration::class)($race, $participant, [
+            ...$this->registrationInput($race, 100),
+            'driver_phone' => '666666666',
+        ], User::factory()->organizer()->create());
+
+        $this->assertSame('666666666', $updated->driver['phone'], 'The organizer could not edit the registration.');
     }
 
     public function test_a_released_reservation_frees_the_number(): void
@@ -241,14 +288,35 @@ class BibReservationStatusTest extends TestCase
         return $race;
     }
 
-    private function register(Race $race, int $bib): Participant
+    /**
+     * An Enrollment holding number 100 while its licence request is open.
+     */
+    private function numberWaitingForLicence(Race $race, ?string $previousLicenceNumber): Enrollment
     {
-        return app(RegisterParticipant::class)($race, [
+        $licenceRequest = LicenceRequest::factory()->create(['previous_licence_number' => $previousLicenceNumber]);
+        $enrollment = Enrollment::factory()->for($race->championship)->waitingFor($licenceRequest)->create();
+
+        BibReservation::factory()->pending()->recycle($race->championship)->create(['bib' => 100, 'enrollment_id' => $enrollment->getKey()]);
+
+        return $enrollment;
+    }
+
+    private function register(Race $race, int $bib, ?User $user = null): Participant
+    {
+        return app(RegisterParticipant::class)($race, $this->registrationInput($race, $bib), $user);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function registrationInput(Race $race, int $bib): array
+    {
+        return [
             'bib' => $bib,
             'category' => Category::factory()->recycle($race->championship)->create()->ulid,
             ...$this->generateValidDriver(),
             ...$this->generateValidVehicle(),
             'consent_privacy' => true,
-        ]);
+        ];
     }
 }

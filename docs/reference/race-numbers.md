@@ -9,7 +9,8 @@
 
 - A race number is unique within a race.
 - Unless the championship allows different race numbers, a Driver uses the same number in every race of the championship, and nobody else can use it.
-- A reserved number can only be used by the Driver it is reserved for.
+- A reserved number can only be used by the Driver it is reserved for, matched by licence number.
+- While an Enrollment waits for its licence, its number can be used with last year's licence number given in the licence request, or by registering with the account that enrolled the Driver.
 
 ## What the race number picker shows
 

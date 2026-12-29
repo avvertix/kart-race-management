@@ -168,6 +168,31 @@ class BibReservation extends Model
         return $this->driver_licence_hash === $hash;
     }
 
+    /**
+     * Whether an Enrollment still waiting for its Licence holds the number, so the licence number the Driver will race
+     * with is not known yet.
+     */
+    public function isWaitingForLicence(): bool
+    {
+        return $this->enrollment !== null && $this->enrollment->licence_id === null;
+    }
+
+    /**
+     * Whether the number is held by an Enrollment waiting for its Licence, and the registration is of its Driver: made
+     * with last year's licence number, or by the User who enrolled them.
+     *
+     * @param  array<int, int|null>  $userIds  The accounts the registration belongs to
+     */
+    public function isReservedToEnrolledDriver(string $licenceHash, array $userIds): bool
+    {
+        if (! $this->isWaitingForLicence()) {
+            return false;
+        }
+
+        return $this->enrollment->licenceRequest?->previous_licence_number_hash === $licenceHash
+            || in_array($this->enrollment->user_id, $userIds, true);
+    }
+
     public function isReservedToDriver(string|array $driver): bool
     {
 

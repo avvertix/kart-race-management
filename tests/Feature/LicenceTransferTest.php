@@ -15,6 +15,7 @@ use App\Models\Participant;
 use App\Models\Sex;
 use App\Models\User;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Plannr\Laravel\FastRefreshDatabase\Traits\FastRefreshDatabase;
 use Tests\EnablesLicencesAndEnrollments;
 use Tests\TestCase;
@@ -29,6 +30,17 @@ class LicenceTransferTest extends TestCase
         parent::setUp();
 
         config(['licences.enabled_types' => []]);
+    }
+
+    /**
+     * @return array<string, array{?string}>
+     */
+    public static function foreign_fiscal_codes(): array
+    {
+        return [
+            'none' => [null],
+            'foreign tax number' => ['12345678901'],
+        ];
     }
 
     public function test_a_confirmed_participation_becomes_a_verified_licence_when_one_type_matches(): void
@@ -101,6 +113,37 @@ class LicenceTransferTest extends TestCase
         $this->assertSame('ACI-456', $licence->number);
         $this->assertSame(2025, $licence->validity_year);
         $this->assertTrue($licence->isVerified());
+    }
+
+    #[DataProvider('foreign_fiscal_codes')]
+    public function test_a_foreign_holder_does_not_need_an_italian_fiscal_code(?string $fiscalCode): void
+    {
+        config(['licences.enabled_types' => ['asi.lkm']]);
+
+        $user = User::factory()->create();
+        $participant = $this->participation($user, LicenceProvider::Asi, year: 2025, number: 'ASI-789', confirmed: true);
+        $participant->update(['driver' => [...$participant->driver, 'nationality' => 'Germany', 'fiscal_code' => $fiscalCode]]);
+
+        $this->actingAs($user)
+            ->post(route('my-licences.transfers.store', $participant))
+            ->assertRedirect(route('my-licences.show', Licence::query()->sole()));
+
+        $this->assertSame($fiscalCode, Licence::query()->sole()->holder->fiscal_code);
+    }
+
+    public function test_an_italian_holder_needs_a_valid_fiscal_code_when_given(): void
+    {
+        config(['licences.enabled_types' => ['asi.lkm']]);
+
+        $user = User::factory()->create();
+        $participant = $this->participation($user, LicenceProvider::Asi, year: 2025, number: 'ASI-789', confirmed: true);
+        $participant->update(['driver' => [...$participant->driver, 'fiscal_code' => '12345678901']]);
+
+        $this->actingAs($user)
+            ->post(route('my-licences.transfers.store', $participant))
+            ->assertRedirectToRoute('my-licences.transfers.create', $participant);
+
+        $this->assertDatabaseCount('licences', 0);
     }
 
     public function test_only_the_latest_confirmed_participation_of_a_local_licence_can_be_transferred(): void

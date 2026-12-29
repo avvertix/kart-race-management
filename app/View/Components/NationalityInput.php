@@ -41,7 +41,7 @@ class NationalityInput extends Component
         $language = LanguageAlpha2::tryFrom(app()->getLocale()) ?? LanguageAlpha2::English;
 
         $priorityNumericCodes = array_map(
-            fn (CountryAlpha2 $c) => $c->toCountryNumeric()->value,
+            fn (CountryAlpha2 $c): string => $c->toCountryNumeric()->value,
             self::PRIORITY_COUNTRY_CODES
         );
 

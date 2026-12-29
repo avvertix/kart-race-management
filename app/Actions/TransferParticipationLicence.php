@@ -101,7 +101,7 @@ class TransferParticipationLicence
             ->registered()
             ->confirmed()
             ->where(fn (Builder $query) => $query->where('claimed_by', $user->getKey())->orWhere('added_by', $user->getKey()))
-            ->whereIn('licence_type', array_map(fn (DriverLicence $category) => $category->value, self::TRANSFERABLE_CATEGORIES))
+            ->whereIn('licence_type', array_map(fn (DriverLicence $category): int => $category->value, self::TRANSFERABLE_CATEGORIES))
             ->with('championship')
             ->get()
             ->sortByDesc(fn (Participant $participant): array => [$participant->championship->start_at, $participant->confirmed_at])

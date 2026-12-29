@@ -77,7 +77,7 @@ class FindPreviousNumbers
                     'championship' => (string) $championships->get($participant->championship_id)?->title,
                     'driver' => mb_trim($participant->first_name.' '.$participant->last_name),
                     'races' => $items->pluck('participant.race_id')->unique()->count(),
-                    'matches' => $items->pluck('matches')->flatten()->unique(fn (PreviousNumberMatch $match) => $match->value)->values()->all(),
+                    'matches' => $items->pluck('matches')->flatten()->unique(fn (PreviousNumberMatch $match): string => $match->value)->values()->all(),
                 ];
             })
             ->values();

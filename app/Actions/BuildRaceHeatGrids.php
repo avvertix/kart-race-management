@@ -101,7 +101,7 @@ class BuildRaceHeatGrids
             ->whereHas('runResult', fn ($query) => $query
                 ->where('race_id', $race->getKey())
                 ->where('is_generated', false)
-                ->whereIn('run_type', array_map(fn (RunType $runType) => $runType->value, $runTypes)))
+                ->whereIn('run_type', array_map(fn (RunType $runType): int => $runType->value, $runTypes)))
             ->orderBy('id')
             ->get();
     }

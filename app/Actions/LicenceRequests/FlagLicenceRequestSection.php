@@ -26,7 +26,7 @@ class FlagLicenceRequestSection
     public function __invoke(LicenceRequest $licenceRequest, User $organizer, LicenceRequestSection $section, string $note): LicenceRequestChangeRequest
     {
         Validator::make(['section' => $section->value, 'note' => $note], [
-            'section' => ['required', Rule::in(array_map(fn (LicenceRequestSection $section) => $section->value, $licenceRequest->sections()))],
+            'section' => ['required', Rule::in(array_map(fn (LicenceRequestSection $section): string => $section->value, $licenceRequest->sections()))],
             'note' => 'required|string|max:1000',
         ])->validate();
 

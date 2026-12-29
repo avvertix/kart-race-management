@@ -94,7 +94,8 @@ enum LicenceDocument: string
     {
         return match ($this) {
             self::ParentalAuthorisation => 'licence-forms.parental-authorisation',
-            self::Privacy, self::Delegation => 'licence-forms.placeholder',
+            self::Delegation => 'licence-forms.delegation',
+            self::Privacy => 'licence-forms.placeholder',
             self::IdentityDocument, self::MedicalCertificate => null,
         };
     }

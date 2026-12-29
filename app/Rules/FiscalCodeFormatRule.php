@@ -290,6 +290,14 @@ class FiscalCodeFormatRule implements DataAwareRule, ValidationRule
     }
 
     /**
+     * Whether the nationality, typed freely as a country or a demonym, is the Italian one.
+     */
+    public static function isItalian(?string $nationality): bool
+    {
+        return Str::contains(Str::lower($nationality ?? ''), ['italian', 'italia', 'italy']);
+    }
+
+    /**
      * Run the validation rule.
      *
      * @param  Closure(string, ?string=): PotentiallyTranslatedString  $fail
@@ -382,10 +390,9 @@ class FiscalCodeFormatRule implements DataAwareRule, ValidationRule
     private function isRequired(): bool
     {
         if ($this->check_driver) {
-            $nationality = Str::lower($this->input('driver_nationality', ''));
             $licenceType = $this->input('driver_licence_type');
 
-            if (Str::contains($nationality, ['italian', 'italiana', 'italia', 'italy'])) {
+            if (self::isItalian($this->input('driver_nationality', ''))) {
                 return true;
             }
 
@@ -396,10 +403,9 @@ class FiscalCodeFormatRule implements DataAwareRule, ValidationRule
         }
 
         if ($this->check_competitor) {
-            $nationality = Str::lower($this->input('competitor_nationality', ''));
             $licenceType = $this->input('competitor_licence_type');
 
-            if (Str::contains($nationality, ['italian', 'italiana', 'italia', 'italy'])) {
+            if (self::isItalian($this->input('competitor_nationality', ''))) {
                 return true;
             }
 

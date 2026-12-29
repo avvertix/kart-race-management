@@ -32,13 +32,17 @@ class HolderData extends Data
     ) {}
 
     /**
-     * The validation rules of the holder fields under the given input key.
+     * The validation rules of the holder fields under the given input key. The fiscal code must have the Italian format
+     * unless the holder declares another nationality.
      *
      * @param  array<string, mixed>  $input
      * @return array<string, mixed>
      */
     public static function validationRules(array $input, string $prefix = 'holder'): array
     {
+        $nationality = data_get($input, "{$prefix}.nationality");
+        $isForeign = is_string($nationality) && filled($nationality) && ! FiscalCodeFormatRule::isItalian($nationality);
+
         return [
             "{$prefix}.first_name" => ['required', 'string', 'max:250'],
             "{$prefix}.last_name" => ['required', 'string', 'max:250'],
@@ -49,7 +53,7 @@ class HolderData extends Data
                 'nullable',
                 'string',
                 'max:250',
-                Rule::when(filled(data_get($input, "{$prefix}.fiscal_code")), [new FiscalCodeFormatRule]),
+                Rule::when(! $isForeign && filled(data_get($input, "{$prefix}.fiscal_code")), [new FiscalCodeFormatRule]),
             ],
             "{$prefix}.nationality" => ['required', 'string', 'max:250'],
             "{$prefix}.email" => ['required', 'string', 'email', 'max:250'],

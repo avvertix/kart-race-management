@@ -58,7 +58,7 @@ class UpdateParticipantRegistration
 
             $hasSharedBib = $this->usesSharedBib($race, $validatedInput['driver_licence_number'], $validatedInput['bib']);
 
-            $updatedParticipant = Cache::lock("participant:{$validatedInput['bib']}", 10)->block(5, function () use ($race, $validatedInput, $participant, $category, $categoryChanged, $licenceHash, $hasSharedBib) {
+            $updatedParticipant = Cache::lock("participant:{$validatedInput['bib']}", 10)->block(5, function () use ($race, $validatedInput, $participant, $category, $categoryChanged, $licenceHash, $hasSharedBib, $user) {
 
                 $bibRules = [];
 
@@ -76,7 +76,7 @@ class UpdateParticipantRegistration
                 $validatedBib = Validator::make($validatedInput, [
                     'bib' => $bibRules,
                 ])
-                    ->after(function ($validator) use ($participant, $validatedInput, $licenceHash, $hasSharedBib): void {
+                    ->after(function ($validator) use ($participant, $validatedInput, $licenceHash, $hasSharedBib, $user): void {
                         if ($hasSharedBib) {
                             return;
                         }
@@ -86,7 +86,7 @@ class UpdateParticipantRegistration
                             'driver_last_name' => $validatedInput['driver_last_name'],
                             'bib' => $validatedInput['bib'],
                             'driver_licence_number' => $licenceHash,
-                        ]);
+                        ], [$user?->getKey(), $participant->added_by, $participant->claimed_by]);
 
                     })
                     ->validate();

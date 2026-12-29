@@ -90,7 +90,7 @@ class PublicChampionshipEnrollmentController extends Controller
      * paid only after the organizer's go-ahead for a first licence, and the licence categories it is limited to (empty for any).
      *
      * @param  \Illuminate\Database\Eloquent\Collection<int, EnrollmentOption>  $options
-     * @return Collection<int, array{value: string, label: string, title: string, amount: string, description: ?string, terms: list<string>, pays: bool, grantsNumber: bool, coversRenewal: bool, firstLicenceWaits: bool, categories: array<int, int>}>
+     * @return Collection<int, array{value: string, label: string, title: string, amount: string, description: ?string, terms: list<string>, raceFeeDiscountNote: ?string, pays: bool, grantsNumber: bool, coversRenewal: bool, firstLicenceWaits: bool, categories: array<int, int>}>
      */
     private function paymentOptions(\Illuminate\Database\Eloquent\Collection $options): Collection
     {
@@ -101,6 +101,7 @@ class PublicChampionshipEnrollmentController extends Controller
             'amount' => $option->amountLabel(),
             'description' => $option->description,
             'terms' => $option->termsForDrivers(),
+            'raceFeeDiscountNote' => $option->raceFeeDiscountNote(),
             'pays' => ! $option->isFree(),
             'grantsNumber' => $option->reserves_race_number,
             'coversRenewal' => $option->covers_licence_renewal,

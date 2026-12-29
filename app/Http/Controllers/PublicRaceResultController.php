@@ -25,7 +25,7 @@ class PublicRaceResultController extends Controller
             ->orderBy('run_type')
             ->orderBy('title')
             ->get()
-            ->sortBy(fn (RunResult $result) => $result->scoringRunType()->value)
+            ->sortBy(fn (RunResult $result): int => $result->scoringRunType()->value)
             ->groupBy(fn (RunResult $result): string => $result->scoringRunType()->localizedName());
 
         return view('public-race-result.index', [

@@ -127,7 +127,7 @@ class CalculateAwardRanking
         $this->applyWildcardFilter($query, $award->wildcard_filter);
 
         if ($award->isDayAward()) {
-            $runTypes = array_map(fn (RunType $type) => $type->value, self::DAY_AWARD_RUN_TYPES);
+            $runTypes = array_map(fn (RunType $type): int => $type->value, self::DAY_AWARD_RUN_TYPES);
 
             $query->whereRaw(self::SCORING_RUN_TYPE.' IN ('.implode(', ', array_fill(0, count($runTypes), '?')).')', $runTypes);
         }

@@ -285,7 +285,7 @@ trait ParticipantValidationRules
                         ->where('status', '!=', $draftStatus)),
             ],
         ])
-            ->after(function ($validator) use ($race, $input, $hasSharedBib): void {
+            ->after(function ($validator) use ($race, $input, $hasSharedBib, $user): void {
 
                 if ($hasSharedBib) {
                     return;
@@ -316,14 +316,21 @@ trait ParticipantValidationRules
                     'driver_last_name' => $input['driver_last_name'],
                     'bib' => $validated['bib'],
                     'driver_licence_number' => $validated['driver_licence_number'],
-                ]);
+                ], [$user?->getKey()]);
 
             });
 
         return $validator->validate();
     }
 
-    protected function ensureBibNotReservedByOtherDriver(ValidatorContract $validator, $championship_id, $input)
+    /**
+     * Refuse a number reserved to another driver, matched by licence number. A number picked by an Enrollment that still
+     * waits for its licence is refused too, unless the registration is of its driver, see
+     * BibReservation::isReservedToEnrolledDriver(). Other reservations without a licence are not enforced.
+     *
+     * @param  array<int, int|null>  $userIds  The accounts the registration belongs to
+     */
+    protected function ensureBibNotReservedByOtherDriver(ValidatorContract $validator, $championship_id, $input, array $userIds = [])
     {
         try {
 
@@ -358,7 +365,10 @@ trait ParticipantValidationRules
                 ->raceNumber($input['bib'])
                 ->first();
 
-            if ($reservedBib && $reservedBib->isEnforcedUsingLicence() && ! $reservedBib->isReservedToLicenceHash($input['driver_licence_number'])) {
+            if ($reservedBib
+                && ($reservedBib->isEnforcedUsingLicence() || $reservedBib->isWaitingForLicence())
+                && ! $reservedBib->isReservedToLicenceHash($input['driver_licence_number'])
+                && ! $reservedBib->isReservedToEnrolledDriver($input['driver_licence_number'], $userIds)) {
                 logs()->error('Participant validation: ensure bib not reserved. Failure 2', [
                     'championship_id' => $championship_id,
                     'input_licence' => $input['driver_licence_number'],
@@ -366,9 +376,9 @@ trait ParticipantValidationRules
                     'reserved_bib' => $reservedBib?->bib,
                     'reserved_licence' => $reservedBib?->driver_licence_hash,
                 ]);
-                $validator->errors()->add(
-                    'bib', __('The entered bib is already reserved to another driver. Please check your licence number or contact the support reporting error [pvr-2].')
-                );
+                $validator->errors()->add('bib', $reservedBib->isWaitingForLicence()
+                    ? __('The entered bib is reserved to a driver enrolled in the championship. If it is yours, sign in with the account used to enroll, or contact the organizer.')
+                    : __('The entered bib is already reserved to another driver. Please check your licence number or contact the support reporting error [pvr-2].'));
             }
 
         } catch (Throwable $th) {

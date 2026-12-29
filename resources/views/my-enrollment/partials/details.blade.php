@@ -64,6 +64,9 @@
                 @if ($terms = $enrollment->paymentTermsLabel())
                     <span class="block text-zinc-600">{{ $terms }}</span>
                 @endif
+                @if ($enrollment->waitsForRaceFeeDiscount())
+                    <span class="block text-zinc-600">{{ $enrollment->option->raceFeeDiscountNote() }}</span>
+                @endif
             </dd>
 
             <dt class="text-zinc-500">{{ __('Payment') }}</dt>

@@ -201,6 +201,30 @@ class EnrollmentOptionCoverageTest extends TestCase
         $this->assertSame(2, Entitlement::query()->where('licence_id', $declared->getKey())->sole()->remaining);
     }
 
+    public function test_the_driver_is_told_from_when_the_included_race_fees_apply_until_they_are_granted(): void
+    {
+        $championship = $this->championship(amount: 0, coversRenewal: false);
+        $championship->enrollmentOptions()->sole()->update(['entitlement_mode' => EntitlementMode::Credit, 'entitlement_amount' => 1]);
+        $user = User::factory()->create();
+        $declared = Licence::factory()->for($user)->create(['validity_year' => $championship->start_at->year]);
+        $note = 'The included race fees apply to races you register for once the licence is issued and checked.';
+
+        $this->actingAs($user)
+            ->get(route('public.championships.enrollment', $championship))
+            ->assertSee($note);
+
+        $this->actingAs($user)
+            ->post(route('public.championships.enrollment.store', $championship), ['subject' => 'licence:'.$declared->ulid]);
+
+        $enrollment = $championship->enrollments()->sole();
+
+        $this->actingAs($user)->get(route('my-enrollments.show', $enrollment))->assertSee($note);
+
+        $declared->markVerifiedBy(User::factory()->organizer()->create());
+
+        $this->actingAs($user)->get(route('my-enrollments.show', $enrollment))->assertDontSee($note);
+    }
+
     public function test_a_free_option_covering_the_renewal_settles_the_request(): void
     {
         $championship = $this->championship(amount: 0, coversRenewal: true);

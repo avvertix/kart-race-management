@@ -10,4 +10,7 @@
             @endforeach
         </span>
     @endif
+    @if ($option['raceFeeDiscountNote'])
+        <span class="block text-zinc-600">{{ $option['raceFeeDiscountNote'] }}</span>
+    @endif
 </span>

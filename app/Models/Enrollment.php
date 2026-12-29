@@ -503,6 +503,16 @@ class Enrollment extends Model implements Payable
     }
 
     /**
+     * Whether the race fee discount of its option is still to be granted, see GrantEnrollmentEntitlements.
+     */
+    public function waitsForRaceFeeDiscount(): bool
+    {
+        return $this->status->isActive()
+            && $this->option?->entitlement_mode !== null
+            && (! $this->isDepositPaid() || $this->licence?->isVerifiedOrEmitted() !== true);
+    }
+
+    /**
      * The race number reservations picked with the Enrollment.
      *
      * @return HasMany<BibReservation, $this>

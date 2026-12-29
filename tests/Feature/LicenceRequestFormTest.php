@@ -17,6 +17,7 @@ use App\Models\LicenceRequestDocument;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Testing\TestView;
 use Livewire\Livewire;
 use Plannr\Laravel\FastRefreshDatabase\Traits\FastRefreshDatabase;
 use ReflectionClass;
@@ -470,6 +471,51 @@ class LicenceRequestFormTest extends TestCase
             ->assertSee($licenceRequest->holder?->residence_address->city ?? '');
     }
 
+    public function test_delegation_is_pre_filled_for_an_adult_holder(): void
+    {
+        config(['licences.delegate' => 'Anna Verdi']);
+
+        $user = User::factory()->create();
+        $licenceRequest = LicenceRequest::factory()->withLicenceAndHolder()->for($user)->create([
+            'previous_licence_number' => '654321',
+            'validity_year' => 2027,
+        ]);
+
+        Livewire::actingAs($user)
+            ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest])
+            ->call('open', LicenceRequestSection::Forms->value)
+            ->assertSee(route('licence-requests.forms.show', [$licenceRequest, LicenceDocument::Delegation]));
+
+        $this->actingAs($user)
+            ->get(route('licence-requests.forms.show', [$licenceRequest, LicenceDocument::Delegation]))
+            ->assertSuccessful()
+            ->assertHeader('Content-Type', 'application/pdf');
+
+        $this->delegation($licenceRequest)
+            ->assertSee('Mario Rossi')
+            ->assertSee('14/05/2008')
+            ->assertSee('Via Roma 1, 24121 Bergamo, BG')
+            ->assertSee('654321')
+            ->assertSee('NAZ E, anno 2027')
+            ->assertSee('Anna Verdi')
+            ->assertSee('certificato medico sportivo')
+            ->assertDontSee('minore');
+    }
+
+    public function test_delegation_of_an_underage_holder_is_signed_by_the_parent(): void
+    {
+        $this->delegation(LicenceRequest::factory()->underage()->create())
+            ->assertSeeInOrder(['sottoscritto', 'Mario Rossi', 'sul minore', 'Luca Rossi', 'licenza del minore n.', 'autorizzazione per il rilascio della licenza al minore']);
+    }
+
+    public function test_delegation_leaves_out_what_does_not_apply(): void
+    {
+        $this->delegation(LicenceRequest::factory()->withLicenceAndHolder()->firstLicence()->create(['licence_type' => 'mechanic']))
+            ->assertSee('Meccanico')
+            ->assertDontSee('titolare di licenza n.')
+            ->assertDontSee('certificato medico sportivo');
+    }
+
     public function test_a_parent_identity_document_is_asked_for_before_the_parents_are_entered(): void
     {
         $user = User::factory()->create();
@@ -551,6 +597,16 @@ class LicenceRequestFormTest extends TestCase
                 ->assertSee('No driver yet, started on 5 November 2026')
                 ->assertDontSee('Draft');
         }
+    }
+
+    private function delegation(LicenceRequest $licenceRequest): TestView
+    {
+        return $this->view('licence-forms.delegation', [
+            'document' => LicenceDocument::Delegation,
+            'licenceRequest' => $licenceRequest,
+            'holder' => $licenceRequest->holder,
+            'parents' => $licenceRequest->parentHolders(),
+        ]);
     }
 
     /**

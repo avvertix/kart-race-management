@@ -78,7 +78,7 @@ The documents are the same for every Licence Type of a provider; organizers chec
 
 To add a document, add a case with a lowercase value that never changes, its label under `document` in both `lang/*/licences.php` files, and update `tests/Feature/LicenceEnumsTest.php` and `tests/Feature/LicenceRequestActionsTest.php`.
 
-Forms to sign are rendered by the Blade view returned by `LicenceDocument::formView()`. The parental authorisation uses `licence-forms.parental-authorisation`, the parents' self-declaration headed with the organizer's name, address and VAT number (`RACE_ORGANIZER_NAME`, `RACE_ORGANIZER_ADDRESS`, `RACE_ORGANIZER_VAT`). Forms without their paperwork yet use `licence-forms.placeholder`, which prints the holder's and parents' details.
+Forms to sign are rendered by the Blade view returned by `LicenceDocument::formView()`. The parental authorisation uses `licence-forms.parental-authorisation`, the parents' self-declaration headed with the organizer's name, address and VAT number (`RACE_ORGANIZER_NAME`, `RACE_ORGANIZER_ADDRESS`, `RACE_ORGANIZER_VAT`). The delegation uses `licence-forms.delegation`, addressed to the ACI sports office and naming the person in `LICENCE_DELEGATE`; an underage holder's first parent signs it. Forms without their paperwork yet use `licence-forms.placeholder`, which prints the holder's and parents' details.
 
 When a provider publishes a form in a format the platform cannot generate, link it instead in `config/licences.php`, under `forms`, keyed by the provider value and then by the document value:
 
@@ -123,6 +123,7 @@ The files are not encrypted by the application. Put the storage volume on an enc
 | `RACE_ORGANIZER_EMAIL` | The organizer's contact address, shown to drivers. Notifications go to the organizers' accounts instead, see [Notifications](../../reference/notifications.md) | — |
 | `LICENCE_TYPES` | Licence Types the instance handles, as `provider.code` separated by commas, e.g. `asi.ma,asi.mechanic`. See [Limit an instance to some Licence Types](#limit-an-instance-to-some-licence-types) | every type |
 | `LICENCE_RENEWAL_PRICE` | Price of a renewal outside enrollment, in euro: a price (`50`) or a range (`50-80`). Shown to requesters before they submit; a price also pre-fills the amount the organizer sets during review. When empty, requesters are told to contact the organizer for the price. Renewals covered by an enrollment show none. A single price, with one Licence Type possible, also lets first licences be paid without the organizer's go-ahead, see [Enrollment payment](../../reference/lifecycles.md#enrollment-payment) | — |
+| `LICENCE_DELEGATE` | The person who handles the paperwork at the ACI sports office, named in the delegation drivers sign. When empty, the name is left blank on the form | — |
 
 ## Limit an instance to some Licence Types
 

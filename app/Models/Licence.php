@@ -25,7 +25,7 @@ use Illuminate\Support\Facades\URL;
  * A licence held by a person and managed by a User, emitted on the platform or declared by the User.
  *
  * @property string $ulid
- * @property int $user_id
+ * @property ?int $user_id Null once the account is deleted
  * @property LicenceProvider $provider
  * @property string $licence_type
  * @property bool $includes_competitor
@@ -40,7 +40,7 @@ use Illuminate\Support\Facades\URL;
  * @property ?int $verified_by
  * @property ?string $temporary_licence_path
  * @property ?int $licence_request_id
- * @property-read User $user
+ * @property-read ?User $user
  * @property-read ?LicenceRequest $licenceRequest
  */
 class Licence extends Model

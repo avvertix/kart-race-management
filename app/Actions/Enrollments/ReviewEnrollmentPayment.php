@@ -55,7 +55,7 @@ class ReviewEnrollmentPayment
             ($this->grantEnrollmentEntitlements)($reviewed);
         }
 
-        $reviewed->user->notify($confirm ? new EnrollmentPaymentConfirmed($reviewed) : new EnrollmentPaymentRejected($reviewed));
+        $reviewed->user?->notify($confirm ? new EnrollmentPaymentConfirmed($reviewed) : new EnrollmentPaymentRejected($reviewed));
 
         return $reviewed;
     }

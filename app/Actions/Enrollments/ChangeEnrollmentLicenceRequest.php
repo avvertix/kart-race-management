@@ -92,12 +92,16 @@ class ChangeEnrollmentLicenceRequest
 
     /**
      * The requests the Enrollment can move to: the open driver requests of its User, of any year, other than the one it
-     * waits for.
+     * waits for. None once its account is deleted.
      *
      * @return Collection<int, LicenceRequest>
      */
     public static function candidates(Enrollment $enrollment): Collection
     {
+        if ($enrollment->user_id === null) {
+            return new Collection;
+        }
+
         return LicenceRequest::query()
             ->where('user_id', $enrollment->user_id)
             ->when($enrollment->licence_request_id, fn (Builder $query, int $id) => $query->whereKeyNot($id))

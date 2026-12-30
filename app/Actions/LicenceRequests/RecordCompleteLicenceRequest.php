@@ -27,8 +27,8 @@ class RecordCompleteLicenceRequest
 
         $locked->enrollments()->active()->whereNull('competitor_licence_id')->with(['championship', 'user', 'licenceRequest'])->get()
             ->filter(fn (Enrollment $enrollment): bool => $enrollment->isMissingCompetitor())
-            ->each(fn (Enrollment $enrollment) => $enrollment->user->notify(new EnrollmentNeedsAction($enrollment, needsLicence: false)));
+            ->each(fn (Enrollment $enrollment) => $enrollment->user?->notify(new EnrollmentNeedsAction($enrollment, needsLicence: false)));
 
-        $locked->user->notify(new LicenceRequestReceived($locked));
+        $locked->user?->notify(new LicenceRequestReceived($locked));
     }
 }

@@ -28,7 +28,7 @@
             <section class="{{ $card }}">
                 <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
                     <h2 class="text-2xl font-bold text-zinc-900">{{ $enrollment->holder()?->fullName() }}</h2>
-                    <p class="text-sm text-zinc-600">{{ __('Submitted by') }} {{ $enrollment->user->name }} &middot; <x-time :value="$enrollment->created_at" /></p>
+                    <p class="text-sm text-zinc-600">{{ __('Submitted by') }} {{ $enrollment->user?->name ?? __('Deleted account') }} &middot; <x-time :value="$enrollment->created_at" /></p>
                 </div>
             </section>
 

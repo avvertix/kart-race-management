@@ -33,6 +33,7 @@ class RemindUnfinishedLicenceRequestsCommand extends Command
     {
         $dueByUser = LicenceRequest::query()
             ->openToRequester()
+            ->whereHas('user')
             ->with(['user', 'documents', 'changeRequests', 'enrollments'])
             ->lazyById()
             ->filter(fn (LicenceRequest $licenceRequest): bool => $licenceRequest->hasRequesterToDo() && $licenceRequest->dueReminder() !== null)

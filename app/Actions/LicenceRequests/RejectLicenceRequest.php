@@ -44,13 +44,13 @@ class RejectLicenceRequest
             return $locked;
         });
 
-        $reviewed->user->notify(new LicenceRequestRejected($reviewed));
+        $reviewed->user?->notify(new LicenceRequestRejected($reviewed));
 
         $reviewed->enrollments()
             ->active()
             ->with('user')
             ->get()
-            ->each(fn (Enrollment $enrollment) => $enrollment->user->notify(new EnrollmentNeedsAction($enrollment, needsLicence: true)));
+            ->each(fn (Enrollment $enrollment) => $enrollment->user?->notify(new EnrollmentNeedsAction($enrollment, needsLicence: true)));
 
         return $reviewed;
     }

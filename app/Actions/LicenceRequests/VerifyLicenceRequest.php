@@ -68,7 +68,7 @@ class VerifyLicenceRequest
             return $locked;
         });
 
-        $reviewed->user->notify(new LicenceRequestVerified($reviewed));
+        $reviewed->user?->notify(new LicenceRequestVerified($reviewed));
 
         return $reviewed;
     }

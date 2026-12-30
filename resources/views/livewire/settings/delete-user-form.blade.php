@@ -24,7 +24,15 @@
                 </flux:subheading>
             </div>
 
-            @if (auth()->user()->hasPassword())
+            @include('partials.account-records', ['records' => $records])
+
+            @if ($records->underReview()->isEmpty() && $records->fingerprint() !== null)
+                <flux:checkbox wire:model="acknowledged" :label="__('I understand that I can\'t recover the refund or the licence')" />
+            @endif
+
+            <flux:error name="account" />
+
+            @if ($records->underReview()->isEmpty() && auth()->user()->hasPassword())
                 <flux:input wire:model="password" :label="__('Password')" type="password" viewable />
             @endif
 
@@ -33,7 +41,9 @@
                     <flux:button variant="filled">{{ __('Cancel') }}</flux:button>
                 </flux:modal.close>
 
-                <flux:button variant="danger" type="submit">{{ __('Delete account') }}</flux:button>
+                @if ($records->underReview()->isEmpty())
+                    <flux:button variant="danger" type="submit">{{ __('Delete account') }}</flux:button>
+                @endif
             </div>
         </form>
     </flux:modal>

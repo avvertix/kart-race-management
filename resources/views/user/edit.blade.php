@@ -83,9 +83,22 @@
                             {{ __('Once a user is deleted, all of their resources and data will be permanently deleted.') }}
                         </p>
 
-                        <x-danger-button type="submit">
-                            {{ __('Delete user') }}
-                        </x-danger-button>
+                        <div class="mb-4 space-y-4">
+                            @include('partials.account-records', ['records' => $accountRecords])
+
+                            @if ($accountRecords->underReview()->isEmpty() && $accountRecords->fingerprint() !== null)
+                                <label class="flex items-start gap-2">
+                                    <x-checkbox name="acknowledged" value="{{ $accountRecords->fingerprint() }}" class="mt-0.5" required />
+                                    <span class="text-sm text-zinc-800">{{ __('I understand that this person can\'t recover the refund or the licence') }}</span>
+                                </label>
+                            @endif
+                        </div>
+
+                        @if ($accountRecords->underReview()->isEmpty())
+                            <x-danger-button type="submit">
+                                {{ __('Delete user') }}
+                            </x-danger-button>
+                        @endif
                     </form>
                 </div>
             </div>

@@ -102,6 +102,11 @@ class LicenceRequest extends Model implements Payable
     public const REMINDER_DAYS = [3, 7];
 
     /**
+     * The least days between two reminders to the same requester, whichever requests they are about.
+     */
+    public const REMINDER_INTERVAL_DAYS = 4;
+
+    /**
      * The minutes without a new comment after which the requester gets the organizer's comments by email.
      */
     public const COMMENTS_QUIET_MINUTES = 30;
@@ -186,6 +191,17 @@ class LicenceRequest extends Model implements Payable
             ->contains(fn (Championship $championship) => $championship->enrollment->isOpen($at));
 
         return $isNextYearOpen ? [$renewalYear, $nextYear] : [$renewalYear];
+    }
+
+    /**
+     * Whether the User got a reminder less than REMINDER_INTERVAL_DAYS ago, about any of their requests. Counted in
+     * calendar days, as the reminders leave every morning at about the same time.
+     */
+    public static function wasRecentlyReminded(User $user): bool
+    {
+        $since = now()->setTimezone(config('races.timezone'))->startOfDay()->subDays(self::REMINDER_INTERVAL_DAYS - 1);
+
+        return self::query()->requestedBy($user)->where('reminded_at', '>=', $since->utc())->exists();
     }
 
     /**
@@ -903,14 +919,18 @@ class LicenceRequest extends Model implements Payable
     }
 
     /**
-     * When the request, its uploads or the comments on it were last touched.
+     * When the requester last worked on the request or enrolled with it, or the organizer last commented on it. The
+     * organizer checking what is already there does not count.
      */
     public function lastActivityAt(): CarbonImmutable
     {
         return collect([
-            $this->updated_at,
-            $this->documents->max('updated_at'),
-            $this->changeRequests->max('updated_at'),
+            $this->created_at,
+            $this->details_saved_at,
+            $this->documents->max('uploaded_at'),
+            $this->documents->where('status', LicenceRequestDocumentStatus::Flagged)->max('updated_at'),
+            $this->changeRequests->max('created_at'),
+            $this->enrollments->max('created_at'),
         ])->filter()->max();
     }
 
@@ -930,10 +950,12 @@ class LicenceRequest extends Model implements Payable
     }
 
     /**
-     * Record the reminder without counting it as activity.
+     * Record the due reminder as sent, without counting it as activity.
      */
-    public function markReminded(int $reminder): void
+    public function markReminded(): void
     {
+        $reminder = $this->dueReminder() ?? $this->reminders_sent;
+
         self::withoutTimestamps(fn () => $this->forceFill(['reminders_sent' => $reminder, 'reminded_at' => now()])->save());
     }
 

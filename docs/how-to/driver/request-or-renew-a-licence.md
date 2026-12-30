@@ -16,7 +16,7 @@ A request is one list of things to do: licence, holder, documents, forms. Open a
 4. **Upload the documents**, in any order, also from your phone; each one reaches the organizer as you upload it: the holder's identity document and medical certificate, plus each parent's identity document when the holder is underage. The medical certificate should be valid for the whole licence year if possible, and must at least cover the start of the races.
 5. **Download the forms** (privacy, delegation for ACI, and parental authorisation for an underage holder), sign them and upload them. *Download pre-filled* gives you a form with the details already in it. *Download from <provider>* opens the provider's website: fill that form in by hand.
 
-You can stop at any step and come back later. After 3 and 7 days without changes an email reminds you of what is missing; turn it off from **Settings → Notifications**.
+You can stop at any step and come back later. After 3 and 7 days without changes an email reminds you of what is missing. With several requests open you get one email for all of them, at most every 4 days; turn it off from **Settings → Notifications**.
 
 ## Paying
 

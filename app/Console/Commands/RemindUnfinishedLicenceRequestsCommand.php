@@ -7,6 +7,8 @@ namespace App\Console\Commands;
 use App\Models\LicenceRequest;
 use App\Notifications\LicenceRequestUnfinished;
 use Illuminate\Console\Command;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 
 class RemindUnfinishedLicenceRequestsCommand extends Command
 {
@@ -22,33 +24,29 @@ class RemindUnfinishedLicenceRequestsCommand extends Command
      *
      * @var string
      */
-    protected $description = 'Remind the Users whose licence request waits for them, after 3 and 7 days without activity';
+    protected $description = 'Remind the Users, in one notification at most every 4 days, whose licence requests wait for them after 3 and 7 days without activity';
 
     /**
      * Execute the console command.
      */
     public function handle(): int
     {
-        $count = 0;
-
-        LicenceRequest::query()
+        $dueByUser = LicenceRequest::query()
             ->openToRequester()
-            ->with(['user', 'documents', 'changeRequests'])
+            ->with(['user', 'documents', 'changeRequests', 'enrollments'])
             ->lazyById()
-            ->each(function (LicenceRequest $licenceRequest) use (&$count): void {
-                $reminder = $licenceRequest->hasRequesterToDo() ? $licenceRequest->dueReminder() : null;
+            ->filter(fn (LicenceRequest $licenceRequest): bool => $licenceRequest->hasRequesterToDo() && $licenceRequest->dueReminder() !== null)
+            ->collect()
+            ->groupBy('user_id')
+            ->reject(fn (Collection $licenceRequests): bool => LicenceRequest::wasRecentlyReminded($licenceRequests->firstOrFail()->user));
 
-                if ($reminder === null) {
-                    return;
-                }
+        $dueByUser->each(fn (Collection $licenceRequests) => DB::transaction(function () use ($licenceRequests): void {
+            $licenceRequests->each(fn (LicenceRequest $licenceRequest) => $licenceRequest->markReminded());
 
-                $licenceRequest->markReminded($reminder);
-                $licenceRequest->user->notify(new LicenceRequestUnfinished($licenceRequest));
+            $licenceRequests->firstOrFail()->user->notify(new LicenceRequestUnfinished($licenceRequests->pluck('ulid')->all()));
+        }));
 
-                $count++;
-            });
-
-        $this->info("Reminded the requesters of {$count} unfinished licence requests.");
+        $this->info("Reminded {$dueByUser->count()} users of {$dueByUser->flatten(1)->count()} unfinished licence requests.");
 
         return self::SUCCESS;
     }

@@ -51,7 +51,7 @@ final readonly class NotificationItem
 
             [$detail, $url] = match (true) {
                 isset($data['licence_request']) => self::describeLicenceRequest($licenceRequests->get($data['licence_request']), $type),
-                isset($data['licence_requests']) => self::describeLicenceRequests($data['licence_requests']),
+                isset($data['licence_requests']) => self::describeLicenceRequests($data['licence_requests'], $type),
                 isset($data['licence']) => self::describeLicence($licences->get($data['licence'])),
                 isset($data['enrollment']) => self::describeEnrollment($enrollments->get($data['enrollment'])),
                 default => [null, null],
@@ -86,18 +86,25 @@ final readonly class NotificationItem
     }
 
     /**
-     * The requests of an organizer's daily notification: the review of the only one, or the list. Nothing when all were
-     * deleted since.
+     * The requests of a notification about several, an organizer's daily one or a requester's reminder: the only one
+     * left, or the list. Nothing when all were deleted since.
      *
      * @param  array<int, string>  $ulids
      * @return array{0: ?string, 1: ?string}
      */
-    private static function describeLicenceRequests(array $ulids): array
+    private static function describeLicenceRequests(array $ulids, ?NotificationType $type): array
     {
         $ulids = LicenceRequest::query()->whereIn('ulid', $ulids)->pluck('ulid')->all();
 
         if ($ulids === []) {
             return [null, null];
+        }
+
+        if ($type === NotificationType::LicenceRequestUnfinished) {
+            return [
+                trans_choice('{1} 1 licence request to finish|[2,*] :count licence requests to finish', count($ulids)),
+                count($ulids) === 1 ? route('licence-requests.show', $ulids[0]) : route('my-licences.index'),
+            ];
         }
 
         return [

@@ -9,6 +9,7 @@
         @case(\App\Enums\EnrollmentPaymentStatus::AwaitingPayment)
         @case(\App\Enums\EnrollmentPaymentStatus::DepositPaid)
             @php
+                $bank = $enrollment->championship->bankDetails();
                 $dueOn = $enrollment->balance_due_on?->isoFormat('D MMMM YYYY');
                 $format = fn (int $amount) => $enrollment->currency->format($amount);
                 $rows = match (true) {
@@ -39,16 +40,16 @@
                 <dl class="space-y-2">
                     <div>
                         <dt class="text-xs text-zinc-500">{{ __('Account holder') }}</dt>
-                        <dd class="text-zinc-900">{{ config('races.organizer.bank_holder') }}</dd>
+                        <dd class="text-zinc-900">{{ $bank->bank_holder }}</dd>
                     </div>
-                    @if (filled(config('races.organizer.bank')))
+                    @if (filled($bank->bank_name))
                         <div>
                             <dt class="text-xs text-zinc-500">{{ __('Bank') }}</dt>
-                            <dd class="text-zinc-900">{{ config('races.organizer.bank') }}</dd>
+                            <dd class="text-zinc-900">{{ $bank->bank_name }}</dd>
                         </div>
                     @endif
                     @foreach ([
-                        ['label' => __('IBAN'), 'value' => config('races.organizer.bank_account')],
+                        ['label' => __('IBAN'), 'value' => $bank->bank_account],
                         ['label' => __('Bank transfer reason'), 'value' => $enrollment->bankTransferReason()],
                     ] as $copyable)
                         <div x-data="{ copied: false, copy() { navigator.clipboard?.writeText(this.$refs.value.textContent.trim()).then(() => { this.copied = true; setTimeout(() => this.copied = false, 2000) }) } }">

@@ -24,7 +24,7 @@ return [
     'description' => [
         'licence_request_received' => 'When nothing is missing any more from your licence request.',
         'licence_request_changes_requested' => 'When the organizer asks you to fix documents or details.',
-        'licence_request_unfinished' => 'When a licence request with something missing, or to fix, is left alone for 3 and 7 days.',
+        'licence_request_unfinished' => 'When a licence request with something missing, or to fix, is left alone for 3 and 7 days. One email for all your requests, at most every 4 days.',
         'licence_request_verified' => 'When the organizer verifies your request and sets the amount to pay.',
         'licence_request_rejected' => 'When the organizer rejects your request.',
         'licence_emitted' => 'When your licence is ready to download.',

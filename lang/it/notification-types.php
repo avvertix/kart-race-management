@@ -24,7 +24,7 @@ return [
     'description' => [
         'licence_request_received' => 'Quando alla tua richiesta di licenza non manca più nulla.',
         'licence_request_changes_requested' => 'Quando l\'organizzatore ti chiede di correggere documenti o dati.',
-        'licence_request_unfinished' => 'Quando una richiesta di licenza incompleta, o da correggere, resta ferma per 3 e 7 giorni.',
+        'licence_request_unfinished' => 'Quando una richiesta di licenza incompleta, o da correggere, resta ferma per 3 e 7 giorni. Una sola email per tutte le tue richieste, al massimo ogni 4 giorni.',
         'licence_request_verified' => 'Quando l\'organizzatore verifica la richiesta e definisce l\'importo da pagare.',
         'licence_request_rejected' => 'Quando l\'organizzatore rifiuta la richiesta.',
         'licence_emitted' => 'Quando la tua licenza è pronta da scaricare.',

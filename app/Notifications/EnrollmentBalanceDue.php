@@ -35,7 +35,7 @@ class EnrollmentBalanceDue extends AccountNotification
             ->subject(__('The balance of your enrollment is due soon'))
             ->line(__('The enrollment of :driver in :championship is not paid in full yet.', ['driver' => $this->enrollment->holder()?->fullName(), 'championship' => $this->enrollment->championship->title]))
             ->line(__('Pay the balance of :balance by :date.', ['balance' => $this->enrollment->currency->format($this->balance), 'date' => $this->enrollment->balance_due_on?->isoFormat('D MMMM YYYY')]))
-            ->line($this->bankTransferLine())
+            ->line($this->bankTransferLine($this->enrollment->championship))
             ->action(__('View the enrollment'), $this->openUrl());
     }
 

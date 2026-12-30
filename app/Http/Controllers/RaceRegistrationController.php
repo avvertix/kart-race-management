@@ -6,7 +6,6 @@ namespace App\Http\Controllers;
 
 use App\Actions\PrepareRegistrationLicencePickers;
 use App\Actions\RegisterParticipant;
-use App\Data\PaymentSettingsData;
 use App\Exceptions\InvalidParticipantSignatureException;
 use App\Features\LicencesAndEnrollments;
 use App\Models\CompetitorLicence;
@@ -147,12 +146,6 @@ class RaceRegistrationController extends Controller
         $registration
             ->load(['race', 'championship', 'signatures', 'payments', 'federationAuthorizations']);
 
-        $bank = new PaymentSettingsData(
-            bank_name: $registration->championship->payment->bank_name ?? config('races.organizer.bank'),
-            bank_account: $registration->championship->payment->bank_account ?? config('races.organizer.bank_account'),
-            bank_holder: $registration->championship->payment->bank_holder ?? config('races.organizer.bank_holder'),
-        );
-
         $lastAcceptedDateForBankTransfer = $registration->race->event_start_at->copy()->subDays(config('races.organizer.bank_transfer_available_until_days', 3));
 
         $bankTransferAvailable = now()->lessThan($lastAcceptedDateForBankTransfer);
@@ -161,7 +154,7 @@ class RaceRegistrationController extends Controller
             'race' => $registration->race,
             'championship' => $registration->championship,
             'participant' => $registration,
-            'bank' => $bank,
+            'bank' => $registration->championship->bankDetails(),
             'bankTransferAvailable' => $bankTransferAvailable,
             'lastAcceptedDateForBankTransfer' => $lastAcceptedDateForBankTransfer,
         ]);

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Notifications;
 
+use App\Data\PaymentSettingsData;
 use App\Enums\NotificationType;
+use App\Models\Championship;
 use App\Models\LicenceRequest;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
@@ -57,14 +59,16 @@ abstract class AccountNotification extends Notification implements ShouldQueueAf
     }
 
     /**
-     * The organizer's bank account to pay to.
+     * The bank account to pay to: the championship's when given, otherwise the organizer's.
      */
-    protected function bankTransferLine(): string
+    protected function bankTransferLine(?Championship $championship = null): string
     {
+        $bank = $championship?->bankDetails() ?? (new PaymentSettingsData)->withOrganizerFallback();
+
         return __('Pay by bank transfer to:').' '.collect([
-            config('races.organizer.bank_holder'),
-            config('races.organizer.bank'),
-            config('races.organizer.bank_account'),
+            $bank->bank_holder,
+            $bank->bank_name,
+            $bank->bank_account,
         ])->filter()->join(', ');
     }
 

@@ -273,6 +273,14 @@ class Championship extends Model
         return $this->licences->provider?->label() ?? config('races.licence.provider');
     }
 
+    /**
+     * The bank account the championship is paid to: each detail from its payment settings, or the organizer's when empty.
+     */
+    public function bankDetails(): PaymentSettingsData
+    {
+        return $this->payment->withOrganizerFallback();
+    }
+
     protected function period(): Attribute
     {
         return Attribute::make(get: function () {

@@ -40,7 +40,7 @@ class EnrollmentPaymentAllowed extends AccountNotification
                 ? __('The organizer gave the go-ahead: you can pay the enrollment in :championship.', ['championship' => $championship])
                 : __('The organizer gave the go-ahead: you can pay the enrollment of :driver in :championship.', ['driver' => $driver, 'championship' => $championship]))
             ->line(__('To pay now: :amount.', ['amount' => $this->enrollment->currency->format($this->dueNow)]))
-            ->line($this->bankTransferLine())
+            ->line($this->bankTransferLine($this->enrollment->championship))
             ->line(__('Use the following text as the bank transfer reason:').' '.$this->enrollment->bankTransferReason())
             ->action(__('Upload the payment proof'), $this->openUrl());
     }

@@ -31,7 +31,7 @@ class CloseAccountRecords
         $licenceRequests = $records->licenceRequestsToClose();
         $licences = $records->licencesToDelete();
 
-        $records->enrollmentsToWithdraw()->each(fn (Enrollment $enrollment) => ($this->withdrawEnrollment)($enrollment));
+        $records->enrollmentsToWithdraw()->each(fn (Enrollment $enrollment): Enrollment => ($this->withdrawEnrollment)($enrollment));
 
         $licenceRequests->each(fn (LicenceRequest $licenceRequest) => $this->close($licenceRequest));
 

@@ -64,10 +64,11 @@ class RegisterParticipant
             ...$this->getMechanicValidationRules($race),
             ...$this->getVehicleValidationRules($race),
 
-            'consent_privacy' => ['sometimes', 'required', 'accepted'],
+            // Only guests see the checkbox: Users agreed at sign-up, and staff can't agree for someone else
+            'consent_privacy' => $user === null ? ['accepted'] : ['sometimes', 'required', 'accepted'],
 
             'promo_code' => ['nullable', 'string', 'max:30'],
-        ])->validate();
+        ], attributes: ['consent_privacy' => __('Privacy Policy')])->validate();
 
         $category = Category::whereUlid($validatedInput['category'])->firstOrFail();
 

@@ -177,6 +177,12 @@ return [
         'driver_licence_number' => [
             'unique' => 'Iscrizione già presente per un pilota con la stessa licenza',
         ],
+        'privacy' => [
+            'accepted' => "Devi accettare l'informativa sulla privacy.",
+        ],
+        'consent_privacy' => [
+            'accepted' => "Devi accettare l'informativa sulla privacy.",
+        ],
     ],
 
     /*

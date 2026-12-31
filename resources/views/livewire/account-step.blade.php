@@ -73,13 +73,13 @@
             <flux:input wire:model="email" :label="__('Email address')" type="email" required autocomplete="email" placeholder="email@example.com" />
 
             <flux:field variant="inline">
-                <flux:checkbox wire:model="terms" id="account-step-terms" required />
-                <flux:label for="account-step-terms">
+                <flux:checkbox wire:model="privacy" id="account-step-privacy" required />
+                <flux:label for="account-step-privacy">
                     {!! __('I agree to the :privacy_policy', [
                         'privacy_policy' => '<a target="_blank" href="'.route('policy.show').'" class="ml-1 underline">'.__('Privacy Policy').'</a>',
                     ]) !!}
                 </flux:label>
-                <flux:error name="terms" />
+                <flux:error name="privacy" />
             </flux:field>
 
             <flux:checkbox wire:model="remember" :label="__('Remember me')" />

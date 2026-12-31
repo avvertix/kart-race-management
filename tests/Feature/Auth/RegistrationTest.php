@@ -26,6 +26,7 @@ class RegistrationTest extends TestCase
             'email' => 'test@example.com',
             'password' => '!password1',
             'password_confirmation' => '!password1',
+            'privacy' => 'on',
         ]);
 
         $this->assertAuthenticated();
@@ -34,6 +35,25 @@ class RegistrationTest extends TestCase
         $user = User::query()->where('email', 'test@example.com')->firstOrFail();
 
         $this->assertEquals('driver', $user->role);
+    }
+
+    public function test_registration_refused_without_accepting_the_privacy_policy(): void
+    {
+        $this
+            ->from('/register')
+            ->followingRedirects()
+            ->post('/register', [
+                'name' => 'Test User',
+                'email' => 'test@example.com',
+                'password' => '!password1',
+                'password_confirmation' => '!password1',
+            ])
+            ->assertOk()
+            ->assertSee('The Privacy Policy must be accepted.');
+
+        $this->assertGuest();
+
+        $this->assertDatabaseMissing('users', ['email' => 'test@example.com']);
     }
 
     public function test_honeypot_blocks_bot_registration()
@@ -45,6 +65,7 @@ class RegistrationTest extends TestCase
                 'email' => 'bot@example.com',
                 'password' => '!password1',
                 'password_confirmation' => '!password1',
+                'privacy' => 'on',
                 'website' => 'https://spam-site.com',
             ]);
 

@@ -175,6 +175,63 @@ class SelfRegistrationTest extends TestCase
         });
     }
 
+    public function test_guest_cannot_register_without_accepting_the_privacy_policy(): void
+    {
+        config(['races.registration.form' => 'minimal']);
+
+        Notification::fake();
+
+        $race = Race::factory()->create();
+
+        $category = Category::factory()->recycle($race->championship)->create();
+
+        $this->travelTo($race->registration_closes_at->subHour());
+
+        $this
+            ->from(route('races.registration.create', $race))
+            ->followingRedirects()
+            ->post(route('races.registration.store', $race), [
+                'bib' => 100,
+                'category' => $category->ulid,
+                ...$this->generateValidDriver(),
+                ...$this->generateValidCompetitor(),
+            ])
+            ->assertOk()
+            ->assertSee('The Privacy Policy must be accepted.');
+
+        $this->assertDatabaseEmpty('participants');
+    }
+
+    public function test_signed_in_user_registers_without_the_privacy_checkbox(): void
+    {
+        config(['races.registration.form' => 'minimal']);
+
+        Notification::fake();
+
+        $user = User::factory()->create();
+
+        $race = Race::factory()->create();
+
+        $category = Category::factory()->recycle($race->championship)->create();
+
+        $this->travelTo($race->registration_closes_at->subHour());
+
+        $this
+            ->actingAs($user)
+            ->post(route('races.registration.store', $race), [
+                'bib' => 100,
+                'category' => $category->ulid,
+                ...$this->generateValidDriver(),
+                ...$this->generateValidCompetitor(),
+            ])
+            ->assertSessionHasNoErrors();
+
+        $participant = Participant::sole();
+
+        $this->assertEquals($user->getKey(), $participant->added_by);
+        $this->assertFalse($participant->consents['privacy']);
+    }
+
     public function test_driver_fiscal_code_required_for_italian_drivers()
     {
         Notification::fake();

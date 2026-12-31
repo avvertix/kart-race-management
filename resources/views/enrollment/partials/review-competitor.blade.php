@@ -4,7 +4,11 @@
         @if ($enrollment->competitorLicence)
             {{ $enrollment->competitorLicence->holder->fullName() }} &middot; <span class="font-mono">{{ $enrollment->competitorLicence->number }}</span>
         @elseif ($enrollment->requiresCompetitor() && $enrollment->competitorParent())
-            {{ $enrollment->competitorParent()->fullName() }} <span class="text-zinc-600">&middot; {{ __('parent or guardian, from the licence request') }}</span>
+            {{ $enrollment->competitorParent()->fullName() }}
+            @if ($enrollment->competitorParent()->licence_number)
+                &middot; <span class="font-mono">{{ $enrollment->competitorParent()->licence_number }}</span>
+            @endif
+            <span class="text-zinc-600">&middot; {{ __('parent or guardian, from the licence request') }}</span>
         @else
             {{ __('No competitor') }}
         @endif

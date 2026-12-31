@@ -222,11 +222,17 @@ class LicenceRequestForm extends Component
         }
 
         $rules = collect(array_keys($this->parents))
-            ->flatMap(fn (int $index): array => HolderData::validationRules(['parents' => $this->parents], "parents.{$index}"))
+            ->flatMap(fn (int $index): array => [
+                ...HolderData::validationRules(['parents' => $this->parents], "parents.{$index}"),
+                "parents.{$index}.licence_number" => ['nullable', 'string', 'max:250'],
+            ])
             ->all();
 
         $attributes = collect(array_keys($this->parents))
-            ->flatMap(fn (int $index): array => $this->holderAttributes("parents.{$index}"))
+            ->flatMap(fn (int $index): array => [
+                ...$this->holderAttributes("parents.{$index}"),
+                "parents.{$index}.licence_number" => __('Licence number'),
+            ])
             ->all();
 
         $validated = $this->validate(['parents' => ['required', 'array', 'min:1', 'max:2'], ...$rules], attributes: $attributes);

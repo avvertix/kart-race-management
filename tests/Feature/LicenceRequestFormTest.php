@@ -197,6 +197,31 @@ class LicenceRequestFormTest extends TestCase
         $this->assertEquals(['Marco Bianchi'], array_map(fn ($parent) => $parent->fullName(), $licenceRequest->fresh()->parentHolders()));
     }
 
+    public function test_a_parent_can_have_a_licence_number(): void
+    {
+        $user = User::factory()->create();
+        $licenceRequest = LicenceRequest::factory()->underage()->for($user)->create(['parents' => []]);
+
+        Livewire::actingAs($user)
+            ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest])
+            ->call('open', LicenceRequestSection::Parents->value)
+            ->call('addParent')
+            ->call('addParent')
+            ->set('parents.0', [...$this->holderInput(), 'licence_number' => str_repeat('1', 251)])
+            ->set('parents.1', [...$this->holderInput(), 'licence_number' => ''])
+            ->call('saveParents')
+            ->assertHasErrors(['parents.0.licence_number' => 'max'])
+            ->set('parents.0.licence_number', ' PARENT-123 ')
+            ->call('saveParents')
+            ->assertHasNoErrors();
+
+        $this->assertSame(['PARENT-123', null], array_map(fn ($parent) => $parent->licence_number, $licenceRequest->fresh()->parentHolders()));
+
+        Livewire::actingAs($user)
+            ->test(LicenceRequestForm::class, ['licenceRequest' => $licenceRequest->fresh()])
+            ->assertSet('parents.0.licence_number', 'PARENT-123');
+    }
+
     public function test_documents_are_uploaded_from_the_form(): void
     {
         $user = User::factory()->create();

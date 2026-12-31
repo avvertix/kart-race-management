@@ -264,6 +264,17 @@ class LicenceRequestReviewTest extends TestCase
             ->assertDontSee('Add comment');
     }
 
+    public function test_the_organizer_sees_the_licence_number_of_a_parent(): void
+    {
+        $organizer = User::factory()->organizer()->create();
+        $parent = LicenceFactory::holder('Mario', 'Rossi');
+        $parent->licence_number = 'PARENT-123';
+        $licenceRequest = LicenceRequest::factory()->submitted()->underage()->create(['parents' => [$parent]]);
+
+        $this->review($licenceRequest, $organizer)
+            ->assertSeeInOrder(['Parent or guardian 1', 'Mario Rossi', 'PARENT-123']);
+    }
+
     public function test_removed_comments_are_not_sent(): void
     {
         $organizer = User::factory()->organizer()->create();

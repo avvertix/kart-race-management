@@ -91,6 +91,32 @@ class EnrollmentCompetitorTest extends TestCase
             ->assertSee(__('parent or guardian, from the licence request'));
     }
 
+    public function test_the_licence_number_of_the_parent_acting_as_competitor_shows_on_the_enrollment(): void
+    {
+        $championship = $this->championship();
+        $user = User::factory()->create();
+        $parent = $this->holder('Mario', 45);
+        $parent->licence_number = 'PARENT-123';
+        $emitted = Licence::factory()->verified()->for($user)->create([
+            'holder' => $this->holder('Anna', 14),
+            'licence_request_id' => LicenceRequest::factory()->underage()->for($user)->create(['parents' => [$parent]])->getKey(),
+        ]);
+
+        $this->actingAs($user)
+            ->post(route('public.championships.enrollment.store', $championship), ['subject' => 'licence:'.$emitted->ulid])
+            ->assertSessionHasNoErrors();
+
+        $enrollment = $championship->enrollments()->sole();
+
+        $this->actingAs($user)
+            ->get(route('my-enrollments.show', $enrollment))
+            ->assertSeeInOrder([$parent->fullName(), 'PARENT-123', __('parent or guardian, from the licence request')]);
+
+        $this->actingAs(User::factory()->organizer()->create())
+            ->get(route('enrollments.show', $enrollment))
+            ->assertSeeInOrder([$parent->fullName(), 'PARENT-123', __('parent or guardian, from the licence request')]);
+    }
+
     public function test_an_underage_driver_with_a_declared_licence_still_names_a_competitor(): void
     {
         $championship = $this->championship();

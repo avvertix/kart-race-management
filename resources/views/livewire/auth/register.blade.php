@@ -61,12 +61,13 @@
             />
 
             <flux:field variant="inline">
-                <flux:checkbox name="terms" id="terms" required />
-                <flux:label for="terms">
+                <flux:checkbox name="privacy" id="privacy" required />
+                <flux:label for="privacy">
                     {!! __('I agree to the :privacy_policy', [
                         'privacy_policy' => '<a target="_blank" href="'.route('policy.show').'" class="ml-1 underline">'.__('Privacy Policy').'</a>',
                     ]) !!}
                 </flux:label>
+                <flux:error name="privacy" />
             </flux:field>
 
             <div class="flex items-center justify-end">

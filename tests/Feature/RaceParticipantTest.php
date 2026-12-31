@@ -236,6 +236,32 @@ class RaceParticipantTest extends TestCase
 
     }
 
+    public function test_staff_registers_a_participant_without_the_privacy_checkbox(): void
+    {
+        config(['races.registration.form' => 'minimal']);
+
+        Notification::fake();
+
+        $user = User::factory()->racemanager()->create();
+
+        $race = Race::factory()->create();
+
+        $category = Category::factory()->recycle($race->championship)->create();
+
+        $this
+            ->actingAs($user)
+            ->post(route('races.participants.store', $race), [
+                'bib' => 100,
+                'category' => $category->ulid,
+                ...$this->generateValidDriver(),
+                ...$this->generateValidCompetitor(),
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirectToRoute('races.participants.index', $race);
+
+        $this->assertFalse(Participant::sole()->consents['privacy']);
+    }
+
     public function test_participant_without_competitor_can_be_registered()
     {
         config(['races.registration.form' => 'complete']);

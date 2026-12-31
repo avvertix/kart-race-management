@@ -22,6 +22,7 @@
                                 </div>
                             </div>
                         </x-label>
+                        <x-input-error for="consent_privacy" class="mt-2" />
                     </div>
                 </div>
             </div>

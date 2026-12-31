@@ -57,7 +57,7 @@ class AccountStepTest extends TestCase
             ->call('newAccount')
             ->set('email', 'new@example.com')
             ->call('sendCode')
-            ->assertHasErrors(['name' => 'required', 'terms' => 'accepted']);
+            ->assertHasErrors(['name' => 'required', 'privacy' => 'accepted']);
 
         $this->assertDatabaseMissing('users', ['email' => 'new@example.com']);
     }
@@ -330,7 +330,7 @@ class AccountStepTest extends TestCase
     {
         return Livewire::test(AccountStep::class, ['returnTo' => self::PAGE])
             ->call('newAccount')
-            ->set(['email' => $email, 'name' => 'New Driver', 'terms' => true, ...$fields])
+            ->set(['email' => $email, 'name' => 'New Driver', 'privacy' => true, ...$fields])
             ->call('sendCode');
     }
 

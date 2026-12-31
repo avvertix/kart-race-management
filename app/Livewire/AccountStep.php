@@ -61,7 +61,7 @@ class AccountStep extends Component
 
     public string $name = '';
 
-    public bool $terms = false;
+    public bool $privacy = false;
 
     public bool $remember = false;
 
@@ -140,7 +140,7 @@ class AccountStep extends Component
             $this->validate([
                 'email' => ['required', 'string', 'email', 'max:255'],
                 'website' => ['prohibited'],
-                ...($isNew ? ['name' => $this->nameRules(), 'terms' => ['accepted']] : []),
+                ...($isNew ? ['name' => $this->nameRules(), 'privacy' => ['accepted']] : []),
             ], attributes: $this->fieldNames());
 
             $sendSignInCode($this->email, $isNew ? $this->name : null);
@@ -243,7 +243,7 @@ class AccountStep extends Component
         return [
             'email' => __('Email address'),
             'name' => __('Name'),
-            'terms' => __('Privacy Policy'),
+            'privacy' => __('Privacy Policy'),
             'code' => __('Code'),
         ];
     }

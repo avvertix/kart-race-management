@@ -25,8 +25,9 @@ class CreateNewUser implements CreatesNewUsers
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
             'password' => $this->passwordRules(),
+            'privacy' => ['accepted'],
             'website' => ['prohibited'], // Honeypot field
-        ])->validate();
+        ], attributes: ['privacy' => __('Privacy Policy')])->validate();
 
         return User::create([
             'name' => $input['name'],

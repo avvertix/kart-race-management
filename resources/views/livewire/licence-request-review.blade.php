@@ -333,6 +333,10 @@
                         <div class="space-y-1">
                             <h4 class="text-sm font-medium text-zinc-700">{{ __('Parent or guardian :number', ['number' => $parentIndex + 1]) }}</h4>
                             @include('livewire.licence-request-review.person', ['person' => $parent])
+                            <dl class="grid grid-cols-3 gap-x-4 gap-y-1 text-sm">
+                                <dt class="text-zinc-500">{{ __('Licence number') }}</dt>
+                                <dd class="col-span-2 font-mono break-all">{{ $parent->licence_number ?? '—' }}</dd>
+                            </dl>
                         </div>
                     @endforeach
                     @include('livewire.licence-request-review.comments', ['sections' => [LicenceRequestSection::Parents], 'target' => 'section:parents'])

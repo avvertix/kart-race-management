@@ -30,7 +30,13 @@
                 @if ($enrollment->competitorLicence)
                     <p>{{ $enrollment->competitorLicence->holder->fullName() }} &middot; <span class="font-mono">{{ $enrollment->competitorLicence->number }}</span></p>
                 @elseif ($competitorParent && $enrollment->requiresCompetitor())
-                    <p>{{ $competitorParent->fullName() }} &middot; <span class="text-zinc-600">{{ __('parent or guardian, from the licence request') }}</span></p>
+                    <p>
+                        {{ $competitorParent->fullName() }}
+                        @if ($competitorParent->licence_number)
+                            &middot; <span class="font-mono">{{ $competitorParent->licence_number }}</span>
+                        @endif
+                        &middot; <span class="text-zinc-600">{{ __('parent or guardian, from the licence request') }}</span>
+                    </p>
                 @elseif ($enrollment->requiresCompetitor() && $enrollment->licence === null)
                     <p class="text-zinc-600">{{ __('The driver is underage: the parent or guardian you enter in the licence request acts as competitor.') }}</p>
                 @elseif ($enrollment->requiresCompetitor())

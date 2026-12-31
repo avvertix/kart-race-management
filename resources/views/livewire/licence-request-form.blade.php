@@ -145,6 +145,12 @@
                                         @endif
                                     </div>
                                     @include('livewire.licence-request-form.person-fields', ['prefix' => "parents.{$parentIndex}"])
+                                    <div>
+                                        <x-label for="parents_{{ $parentIndex }}_licence_number" value="{{ __('Licence number') }}" />
+                                        <x-input id="parents_{{ $parentIndex }}_licence_number" type="text" wire:model="parents.{{ $parentIndex }}.licence_number" class="mt-1 block w-full" />
+                                        <p class="mt-1 text-sm text-zinc-500">{{ __('The parent or guardian\'s own licence. Leave it empty if they have none.') }}</p>
+                                        <x-input-error for="parents.{{ $parentIndex }}.licence_number" class="mt-1" />
+                                    </div>
                                 </div>
                             @endforeach
 

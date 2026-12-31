@@ -18,6 +18,9 @@ use Spatie\LaravelData\Data;
  */
 class HolderData extends Data
 {
+    /**
+     * @param  ?string  $licence_number  the own licence of a parent or guardian, when they have one; null for a holder, whose number is on the Licence
+     */
     public function __construct(
         public string $first_name,
         public string $last_name,
@@ -29,6 +32,7 @@ class HolderData extends Data
         public string $email,
         public string $phone,
         public AddressData $residence_address,
+        public ?string $licence_number = null,
     ) {}
 
     /**
@@ -89,6 +93,7 @@ class HolderData extends Data
                 province: $validated['residence_address']['province'] ?? null,
                 postal_code: $validated['residence_address']['postal_code'],
             ),
+            licence_number: filled($validated['licence_number'] ?? null) ? mb_trim($validated['licence_number']) : null,
         );
     }
 

@@ -26,4 +26,5 @@ You get a notification, by email and in the app, when the organizer confirms or 
 - A declared licence can't be changed or removed while it is enrolled, as driver or competitor.
 - If the licence request is rejected, the enrollment stays: choose another licence or renew again from its page. What you paid, and the race number, stay with it.
 - For a refund of a paid enrollment that is withdrawn or rejected, email the organizer.
+- If you delete your account, enrollments without payments are withdrawn. Those paid or confirmed stay with the organizer, but you can no longer recover them or their refund from an account. While a payment proof waits for review the account can't be deleted.
 - Your category isn't fixed by the enrollment. You choose it at each race registration, and points don't transfer between categories.

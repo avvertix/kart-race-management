@@ -65,7 +65,7 @@
                             <p>{{ $item->provider->label() }} &middot; {{ $item->licenceTypeLabel() }}</p>
                         </td>
                         <td class="whitespace-nowrap px-3 py-4 text-sm text-zinc-500">{{ $item->validity_year }}</td>
-                        <td class="px-3 py-4 text-sm text-zinc-500">{{ $item->user?->name }}</td>
+                        <td class="px-3 py-4 text-sm text-zinc-500">{{ $item->user?->name ?? __('Deleted account') }}</td>
                         <td class="whitespace-nowrap px-3 py-4 text-sm text-zinc-500">@include('my-licence.partials.status', ['licence' => $item])</td>
                         <td class="relative whitespace-nowrap py-4 pl-3 pr-4 text-right text-sm font-medium sm:pr-6">
                             <a href="{{ route('licences.show', $item) }}" class="text-orange-600 hover:text-orange-900">{{ __('Open') }}<span class="sr-only">, {{ $item->number }}</span></a>

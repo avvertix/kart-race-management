@@ -38,7 +38,7 @@ use Spatie\LaravelData\DataCollection;
  * A request for a first licence or a renewal, made by a User for themselves or someone they act for. It is paid on its own, or by the Enrollment that covers it.
  *
  * @property string $ulid
- * @property int $user_id
+ * @property ?int $user_id Null once the account is deleted
  * @property ?LicenceProvider $provider
  * @property ?int $validity_year
  * @property ?string $licence_type
@@ -77,7 +77,7 @@ use Spatie\LaravelData\DataCollection;
  * @property ?CarbonImmutable $reminded_at
  * @property CarbonImmutable $created_at
  * @property CarbonImmutable $updated_at
- * @property-read User $user
+ * @property-read ?User $user
  * @property-read ?Payment $latestPayment
  * @property-read ?Licence $licence
  * @property-read \Illuminate\Database\Eloquent\Collection<int, LicenceRequestDocument> $documents

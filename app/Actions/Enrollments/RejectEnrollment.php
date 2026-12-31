@@ -42,7 +42,7 @@ class RejectEnrollment
             return $locked;
         });
 
-        $rejected->user->notify(new EnrollmentRejected($rejected));
+        $rejected->user?->notify(new EnrollmentRejected($rejected));
 
         return $rejected;
     }

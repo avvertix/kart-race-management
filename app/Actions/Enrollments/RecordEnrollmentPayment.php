@@ -65,7 +65,7 @@ class RecordEnrollmentPayment
 
         ($this->grantEnrollmentEntitlements)($recorded);
 
-        $recorded->user->notify(new EnrollmentPaymentConfirmed($recorded));
+        $recorded->user?->notify(new EnrollmentPaymentConfirmed($recorded));
 
         return $recorded;
     }

@@ -90,7 +90,7 @@
         @include('partials.first-licence-badge')
         <span>{{ $licenceRequest->licenceTypeLabel() ?? __('Licence not chosen yet') }}</span>
         <span>&middot; {{ __('For :year', ['year' => $licenceRequest->validity_year]) }}</span>
-        <span>&middot; {{ __('Account: :user', ['user' => $licenceRequest->user->name]) }}</span>
+        <span>&middot; {{ __('Account: :user', ['user' => $licenceRequest->user?->name ?? __('Deleted account')]) }}</span>
         @if ($licenceRequest->submitted_at)
             <span>&middot; {{ __('Started') }} <x-time :value="$licenceRequest->submitted_at" /></span>
         @endif

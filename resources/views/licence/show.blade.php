@@ -16,7 +16,7 @@
                 </form>
             @endcan
         </div>
-        <p class="text-sm text-zinc-500">{{ __('Managed by :user', ['user' => $licence->user?->name]) }}</p>
+        <p class="text-sm text-zinc-500">{{ __('Managed by :user', ['user' => $licence->user?->name ?? __('Deleted account')]) }}</p>
     </x-slot>
 
     <div class="pt-3 pb-12 px-4 sm:px-6 lg:px-8 space-y-6">

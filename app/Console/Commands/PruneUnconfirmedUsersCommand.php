@@ -39,9 +39,9 @@ class PruneUnconfirmedUsersCommand extends Command
             ->whereNull('email_verified_at')
             ->whereNull('password')
             ->whereDoesntHave('oneTimePasswords', fn (Builder $query) => $query->where('expires_at', '>', now()))
-            ->whereNotIn('id', Enrollment::query()->select('user_id'))
-            ->whereNotIn('id', LicenceRequest::query()->select('user_id'))
-            ->whereNotIn('id', Licence::query()->select('user_id'))
+            ->whereNotIn('id', Enrollment::query()->whereNotNull('user_id')->select('user_id'))
+            ->whereNotIn('id', LicenceRequest::query()->whereNotNull('user_id')->select('user_id'))
+            ->whereNotIn('id', Licence::query()->whereNotNull('user_id')->select('user_id'))
             ->get();
 
         $users->each(fn (User $user) => $deleteUser($user));

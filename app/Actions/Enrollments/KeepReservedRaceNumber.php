@@ -108,7 +108,7 @@ class KeepReservedRaceNumber
 
         $hash = $renewed?->previous_licence_number_hash;
 
-        if ($renewed === null || $hash === null) {
+        if ($hash === null || $renewed->user_id === null) {
             return null;
         }
 

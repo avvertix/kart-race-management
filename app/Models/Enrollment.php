@@ -37,7 +37,7 @@ use Laravel\Pennant\Feature;
  * @property ?int $licence_id
  * @property ?int $licence_request_id
  * @property ?int $competitor_licence_id
- * @property int $user_id
+ * @property ?int $user_id Null once the account is deleted
  * @property EnrollmentStatus $status
  * @property ?int $enrollment_option_id
  * @property int $amount
@@ -60,7 +60,7 @@ use Laravel\Pennant\Feature;
  * @property-read ?Licence $licence
  * @property-read ?LicenceRequest $licenceRequest
  * @property-read ?Licence $competitorLicence
- * @property-read User $user
+ * @property-read ?User $user
  * @property-read ?EnrollmentOption $option
  * @property-read ?PromoCode $creditPromoCode
  */

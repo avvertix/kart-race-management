@@ -45,7 +45,7 @@ class ConfirmEnrollment
 
         EnrollmentConfirmed::dispatch($enrollment);
 
-        $enrollment->user->notify(new EnrollmentConfirmedNotification($enrollment));
+        $enrollment->user?->notify(new EnrollmentConfirmedNotification($enrollment));
 
         return $enrollment;
     }

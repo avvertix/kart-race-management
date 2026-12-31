@@ -11,6 +11,7 @@ use App\Features\LicencesAndEnrollments;
 use App\Features\PromoCodes;
 use App\Models\User;
 use App\Rules\ValidRole;
+use App\Support\AccountRecords;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Laravel\Pennant\Feature;
@@ -76,6 +77,7 @@ class UserController extends Controller
             'roles' => $this->availableRoles(),
             'hasLicencesAndEnrollments' => Feature::for($user)->active(LicencesAndEnrollments::class),
             'hasPromoCodes' => Feature::for($user)->active(PromoCodes::class),
+            'accountRecords' => AccountRecords::of($user->getKey()),
         ]);
     }
 
@@ -117,7 +119,7 @@ class UserController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(User $user, DeleteUser $deleteUser)
+    public function destroy(Request $request, User $user, DeleteUser $deleteUser)
     {
         if ($user->getKey() === auth()->id()) {
             return redirect()->route('users.edit', $user)
@@ -131,7 +133,9 @@ class UserController extends Controller
                 ->with('flash.bannerStyle', 'danger');
         }
 
-        $deleteUser($user);
+        $request->validate(['acknowledged' => 'nullable|string']);
+
+        $deleteUser($user, $request->input('acknowledged'));
 
         return redirect()->route('users.index')
             ->with('flash.banner', __(':name deleted.', ['name' => $user->name]));

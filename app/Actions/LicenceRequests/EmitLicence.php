@@ -153,7 +153,7 @@ class EmitLicence
 
         $this->grantEntitlementsOf($licence);
 
-        $licence->user->notify(new LicenceEmitted($licence));
+        $licence->user?->notify(new LicenceEmitted($licence));
 
         return $licence;
     }

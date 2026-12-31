@@ -2006,5 +2006,15 @@
     "Keep it: I still need the licence": "Tenerla: la licenza mi serve ancora",
     "Delete it, with the documents uploaded": "Eliminarla, con i documenti caricati",
     "Choose the licence, fill in the holder's details and upload the documents. You can stop at any time and come back later.": "Scegli la licenza, compila i dati del titolare e carica i documenti. Puoi fermarti in qualsiasi momento e riprendere più tardi.",
-    "The organizer checks each part as you add it, and may ask you to fix something.": "L'organizzatore controlla ogni parte appena la aggiungi e può chiederti di correggere qualcosa."
+    "The organizer checks each part as you add it, and may ask you to fix something.": "L'organizzatore controlla ogni parte appena la aggiungi e può chiederti di correggere qualcosa.",
+    "Issued licences": "Licenze emesse",
+    "Paid: :amount": "Pagato: :amount",
+    "Deleted account": "Account eliminato",
+    "The account was deleted.": "L'account è stato eliminato.",
+    "A payment proof waits for the organizer's review: the account can be deleted once it is confirmed or rejected.": "Una ricevuta di pagamento è in attesa di verifica da parte dell'organizzatore: l'account si può eliminare dopo la conferma o il rifiuto.",
+    "Read what can't be recovered and tick the box to confirm.": "Leggi che cosa non si potrà recuperare e spunta la casella per confermare.",
+    "I understand that I can't recover the refund or the licence": "Ho capito che non potrò recuperare il rimborso o la licenza",
+    "I understand that this person can't recover the refund or the licence": "Ho capito che questa persona non potrà recuperare il rimborso o la licenza",
+    "These stay with the organizer and can no longer be recovered from an account, refunds included:": "Questi restano all'organizzatore e non si potranno più recuperare da un account, rimborsi compresi:",
+    "What is still open and not paid is closed: enrollments are withdrawn and their race numbers become free, licence requests are closed and their documents deleted, licences not issued here are removed.": "Ciò che è ancora aperto e non pagato viene chiuso: le iscrizioni sono ritirate e i loro numeri di gara tornano liberi, le richieste di licenza sono chiuse e i loro documenti eliminati, le licenze non emesse qui sono rimosse."
 }

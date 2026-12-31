@@ -38,6 +38,7 @@ class RemindEnrollmentBalanceCommand extends Command
 
         Enrollment::query()
             ->toRemindOfBalance(self::DAYS_BEFORE)
+            ->whereNotNull('user_id')
             ->with(['championship', 'user', 'licence', 'licenceRequest', 'option.championship', 'payments'])
             ->lazyById()
             ->each(function (Enrollment $enrollment) use (&$count): void {
@@ -46,7 +47,7 @@ class RemindEnrollmentBalanceCommand extends Command
                 }
 
                 $enrollment->update(['balance_reminded_at' => now()]);
-                $enrollment->user->notify(new EnrollmentBalanceDue($enrollment));
+                $enrollment->user?->notify(new EnrollmentBalanceDue($enrollment));
 
                 $count++;
             });

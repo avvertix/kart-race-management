@@ -27,7 +27,7 @@ class SendLicenceRequestComments
 
             LicenceRequest::withoutTimestamps(fn () => $locked->update(['changes_requested_at' => now()]));
 
-            $locked->user->notify(new LicenceRequestChangesRequested($locked));
+            $locked->user?->notify(new LicenceRequestChangesRequested($locked));
 
             return true;
         });

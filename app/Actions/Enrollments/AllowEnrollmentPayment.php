@@ -36,7 +36,7 @@ class AllowEnrollmentPayment
             return $locked;
         });
 
-        $allowed->user->notify(new EnrollmentPaymentAllowed($allowed));
+        $allowed->user?->notify(new EnrollmentPaymentAllowed($allowed));
 
         return $allowed;
     }

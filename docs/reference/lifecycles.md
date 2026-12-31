@@ -95,3 +95,22 @@ Pending reservations don't expire. Reservations created by the organizer may hav
 | Claimed | Claimed for one Licence valid in the championship's year, or for a licence number typed in a race registration; has become an Entitlement |
 
 A licence number claim moves to a Licence with that number once the Licence is emitted or verified. The championship's year is the year it starts.
+
+## Deleted accounts
+
+A User deletes their own account from **Settings**, or an admin deletes it from the user's page. Both follow the same rule:
+
+| What the account has | What happens |
+|---|---|
+| A payment proof waiting for review, on an active Enrollment or an open Licence Request | The account can't be deleted until the organizer confirms or rejects it |
+| A confirmed Enrollment, also with nothing to pay | Listed in a warning to accept. Stays confirmed, with its race number |
+| A submitted Enrollment with a payment | Listed in the warning. Stays submitted, with its race number and Licence Request: the organizer decides what to do |
+| A withdrawn or rejected Enrollment whose payment was not turned into a promo code | Listed in the warning. Stays, with its payment |
+| A paid Licence Request no Licence was issued from | Listed in the warning. Stays as it is |
+| An issued Licence | Listed in the warning. Stays |
+| Promo codes not used up, or issued for its Enrollments and not claimed | Listed in the warning |
+| A submitted Enrollment without payments | Withdrawn, and its race numbers become free |
+| Any other open Licence Request | Deleted when it was never complete, otherwise rejected. Its documents are deleted at once |
+| A declared Licence, or one taken from a race | Deleted, unless an Enrollment that stays names it |
+
+When something listed changes before the deletion is confirmed, e.g. a payment arrives, the warning is shown again. What stays has no owner: the organizer sees *Deleted account* and can still act on it, and nobody is notified. Holder details, payments and Licences stay; documents follow the usual retention period.

@@ -26,7 +26,7 @@ class CreateEnrollment
      *
      * @throws ValidationException when the Licence or request is already enrolled, or the option is not of the championship
      */
-    public function __invoke(User $user, Championship $championship, ?Licence $licence, ?LicenceRequest $licenceRequest, ?Licence $competitorLicence, ?EnrollmentOption $option = null): Enrollment
+    public function __invoke(?User $user, Championship $championship, ?Licence $licence, ?LicenceRequest $licenceRequest, ?Licence $competitorLicence, ?EnrollmentOption $option = null): Enrollment
     {
         if (! $championship->enrollment->enabled) {
             throw ValidationException::withMessages(['enrollment' => __('The championship does not accept enrollments.')]);
@@ -61,7 +61,7 @@ class CreateEnrollment
                 'licence_id' => $licence?->getKey(),
                 'licence_request_id' => $licence === null ? $licenceRequest?->getKey() : null,
                 'competitor_licence_id' => $competitorLicence?->getKey(),
-                'user_id' => $user->getKey(),
+                'user_id' => $user?->getKey(),
                 'status' => EnrollmentStatus::Submitted,
                 'enrollment_option_id' => $option?->getKey(),
                 'amount' => $option->amount ?? 0,

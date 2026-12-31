@@ -250,6 +250,20 @@ class LicenceRequestReviewTest extends TestCase
             ->assertSeeInOrder(['Medical certificate', 'To fix', 'Blurred photo.']);
     }
 
+    public function test_the_comment_field_shows_only_while_commenting(): void
+    {
+        $organizer = User::factory()->organizer()->create();
+        $licenceRequest = LicenceRequest::factory()->submitted()->create();
+
+        $this->review($licenceRequest, $organizer)
+            ->assertSee('No document uploaded yet.')
+            ->assertDontSee('Add comment')
+            ->call('startComment', 'section:holder')
+            ->assertSee('Add comment')
+            ->call('cancelComment')
+            ->assertDontSee('Add comment');
+    }
+
     public function test_removed_comments_are_not_sent(): void
     {
         $organizer = User::factory()->organizer()->create();

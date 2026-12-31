@@ -1,5 +1,5 @@
 {{-- The field to write a comment on $target, while it is the one being commented --}}
-@if ($commentingOn === $target)
+@if ($target !== null && $commentingOn === $target)
     <form wire:submit="saveComment" class="space-y-2" wire:key="comment-form-{{ $target }}">
         <x-label for="comment" value="{{ __('What needs fixing? The driver sees it straight away, and gets it by email.') }}" />
         <x-textarea id="comment" wire:model="comment" rows="2" maxlength="1000" required autofocus />
